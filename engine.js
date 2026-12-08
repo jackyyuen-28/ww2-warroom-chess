@@ -52,68 +52,15 @@ const $ = id => document.getElementById(id);
 /* ==========================================================================
  * 1. WWII Authentic Web Audio Foley Engine
  * ========================================================================== */
-function playTacticalSfx(kind) {
+function playTacticalSfx(kind, unitType) {
   if (!soundEnabled) return;
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const now = audioCtx.currentTime;
-
-    const osc = (type, f1, f2, dur, gainVal, delay) => {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(f1, now + (delay || 0));
-      if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + (delay || 0) + dur);
-      g.gain.setValueAtTime(gainVal, now + (delay || 0));
-      g.gain.exponentialRampToValueAtTime(0.001, now + (delay || 0) + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(now + (delay || 0)); o.stop(now + (delay || 0) + dur);
-    };
-
-    const noiseBurst = (dur, cutoff, gainVal, delay) => {
-      const len = Math.floor(audioCtx.sampleRate * dur);
-      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
-      const src = audioCtx.createBufferSource();
-      src.buffer = buf;
-      const filt = audioCtx.createBiquadFilter();
-      filt.type = "lowpass";
-      filt.frequency.setValueAtTime(cutoff, now + (delay || 0));
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(gainVal, now + (delay || 0));
-      g.gain.exponentialRampToValueAtTime(0.001, now + (delay || 0) + dur);
-      src.connect(filt); filt.connect(g); g.connect(audioCtx.destination);
-      src.start(now + (delay || 0));
-    };
-
-    if (kind === "select") {
-      osc("triangle", 420, 560, 0.04, 0.05, 0);
-    } else if (kind === "move") {
-      /* Wooden/brass war-room counter clack */
-      osc("triangle", 190, 82, 0.075, 0.14, 0);
-      noiseBurst(0.04, 900, 0.08, 0);
-    } else if (kind === "capture") {
-      /* Muffled WWII artillery impact thump */
-      noiseBurst(0.36, 480, 0.28, 0);
-      osc("sawtooth", 115, 34, 0.26, 0.16, 0);
-    } else if (kind === "order") {
-      /* Brass bugle triad */
-      osc("triangle", 392, 392, 0.12, 0.11, 0);
-      osc("triangle", 523, 523, 0.12, 0.11, 0.11);
-      osc("triangle", 659, 659, 0.26, 0.14, 0.22);
-    } else if (kind === "telegraph") {
-      /* Morse code radio clicks */
-      [0, 0.07, 0.14, 0.26].forEach((d, i) => osc("sine", 780, 780, i === 3 ? 0.09 : 0.04, 0.06, d));
-    } else if (kind === "win") {
-      [523, 659, 784, 1046].forEach((f, i) => osc("triangle", f, f, 0.22, 0.11, i * 0.12));
-    } else if (kind === "lose") {
-      [330, 293, 261, 196].forEach((f, i) => osc("sawtooth", f, f, 0.24, 0.08, i * 0.14));
-    }
-  } catch (e) {}
+  if (typeof WW2Audio !== "undefined") {
+    WW2Audio.unlockOnGesture();
+    if (kind === "move") { WW2Audio.playUnitMove(unitType || "infantry"); return; }
+    if (kind === "capture") { WW2Audio.playUnitCapture(unitType || "tank"); return; }
+    WW2Audio.playEvent(kind);
+    return;
+  }
 }
 
 /* ==========================================================================
@@ -808,14 +755,15 @@ const HK_GEO_OFFSET = {
 };
 
 const HK_SUBMAP_COORDS = {
-  hk_shamchun:     { x: 430, y: 68,  label: "① 深圳河前哨 (12.8)" },
-  hk_gindrinkers:  { x: 355, y: 175, label: "② 醉酒灣防線 (12.9)" },
-  hk_devil:        { x: 675, y: 248, label: "③ 魔鬼山要塞 (12.11)" },
-  hk_kowloon:      { x: 485, y: 258, label: "④ 九龍撤退 (12.12)" },
-  hk_northpoint:   { x: 565, y: 332, label: "⑤ 北角搶灘 (12.18)" },
-  hk_wongnaichung: { x: 495, y: 382, label: "⑥ 黃泥涌峽 (12.19)" },
-  hk_jardine:      { x: 590, y: 375, label: "⑦ 渣甸山嶺 (12.20)" },
-  hk_stanley:      { x: 575, y: 458, label: "⑧ 赤柱半島 (12.24)" },
+  /* Exact real GPS projected onto ArcGIS HK Shaded Relief (lon 113.78..114.48, lat 22.14..22.56) */
+  hk_shamchun:     { x: 476, y: 46,  label: "① 深圳河前哨 (12.8)" },
+  hk_gindrinkers:  { x: 518, y: 222, label: "② 醉酒灣防線 (12.9)" },
+  hk_devil:        { x: 672, y: 326, label: "③ 魔鬼山要塞 (12.11)" },
+  hk_kowloon:      { x: 544, y: 306, label: "④ 九龍撤退 (12.12)" },
+  hk_northpoint:   { x: 604, y: 336, label: "⑤ 北角搶灘 (12.18)" },
+  hk_wongnaichung: { x: 572, y: 382, label: "⑥ 黃泥涌峽 (12.19)" },
+  hk_jardine:      { x: 632, y: 368, label: "⑦ 渣甸山嶺 (12.20)" },
+  hk_stanley:      { x: 626, y: 432, label: "⑧ 赤柱半島 (12.24)" },
 };
 
 function getFilteredBattles() {
@@ -1007,9 +955,13 @@ function hidePinHoverCard() { const c = $("map-hover-card"); if (c) c.classList.
 /* ==========================================================================
  * 6. Screen Switching & Classified Battle Dossier (Briefing Screen)
  * ========================================================================== */
-function showScreen(name, theme) {
+function showScreen(name, theme, factionKey) {
   for (const s of ["map", "brief", "game"]) $("screen-" + s).classList.toggle("hidden", s !== name);
-  document.body.className = "theme-" + (theme || "map");
+  const fClass = (factionKey && typeof getFactionTheme === "function") ? (" " + getFactionTheme(factionKey).cssClass) : "";
+  document.body.className = "theme-" + (theme || "map") + fClass;
+  if (typeof WW2Audio !== "undefined") {
+    WW2Audio.setMusicTheme(name === "map" ? "warroom" : (factionKey || "us"));
+  }
 }
 
 function forceIcons(pieces) {
@@ -1023,7 +975,12 @@ function forceIcons(pieces) {
 function openBrief(bid) {
   briefBid = bid; briefDiff = "veteran";
   const b = BATTLES[bid];
-  showScreen("brief", b.theme);
+  const pFaction = (typeof detectFactionKey === "function") ? detectFactionKey(b.flagP, bid, "player") : "us";
+  const aFaction = (typeof detectFactionKey === "function") ? detectFactionKey(b.flagA, bid, "ai") : "germany";
+  const fTheme = (typeof getFactionTheme === "function") ? getFactionTheme(pFaction) : null;
+  showScreen("brief", b.theme, pFaction);
+  const briefStamp = $("brief-hq-stamp");
+  if (briefStamp && fTheme) briefStamp.textContent = `${fTheme.emblem} ${fTheme.hqTitle} // ${fTheme.stamp}`;
   const natKey = getBattleNationKey(bid);
   const doc = NATION_DOCTRINES[natKey] || NATION_DOCTRINES.allies;
   const aiCards = Object.entries(AI_LEVELS).map(([k, lv]) => `
@@ -1041,14 +998,22 @@ function openBrief(bid) {
   const tempSt = createState(bid, "veteran");
   const renderHeroCards = (side, isAi) => piecesOf(tempSt, side).filter(p => p.hero && WW2_HEROES[p.hero]).map(p => {
     const h = WW2_HEROES[p.hero];
+    const fKey = isAi ? aFaction : pFaction;
+    const uName = (typeof getFactionUnitName === "function") ? getFactionUnitName(p.type, fKey) : PIECE_DEFS[p.type].name;
+    const portHtml = (typeof renderHeroPortraitHTML === "function") ? renderHeroPortraitHTML(h, 58) : "";
     return `<div class="hero-roster-card ${isAi ? "ai-hero-card" : ""}">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="color:${isAi ? "#f09a92" : "var(--accent-bright)"}">${h.name}</b>
-        <span style="font-size:10.5px;color:var(--dim)">${coordName(tempSt, p.r, p.c)} · ${PIECE_DEFS[p.type].name}</span>
+      <div class="hero-card-flex">
+        ${portHtml}
+        <div class="hero-card-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap">
+            <b style="color:${isAi ? "#f09a92" : "var(--accent-bright)"}">${h.name}</b>
+            <span style="font-size:10.5px;color:var(--dim)">${coordName(tempSt, p.r, p.c)} · ${uName}</span>
+          </div>
+          <div style="font-size:11px;color:#b8c7d4;margin:2px 0">${h.rank}</div>
+          <div style="font-size:11px;color:var(--good)">機動：${h.moveDesc}</div>
+          <div style="font-size:11px;color:#e8b36b">絕技${h.skillName}：${h.skillDesc}</div>
+        </div>
       </div>
-      <div style="font-size:11px;color:#b8c7d4;margin:2px 0">${h.rank}</div>
-      <div style="font-size:11px;color:var(--good)">機動：${h.moveDesc}</div>
-      <div style="font-size:11px;color:#e8b36b">絕技${h.skillName}：${h.skillDesc}</div>
     </div>`;
   }).join("");
 
@@ -1144,9 +1109,18 @@ function startBattle(bid, diff) {
   activeHintMove = null;
   lastInspectedSquare = null;
   st = createState(bid, diff);
+  const pFaction = (typeof detectFactionKey === "function") ? detectFactionKey(st.battle.flagP, bid, "player") : "us";
+  const aFaction = (typeof detectFactionKey === "function") ? detectFactionKey(st.battle.flagA, bid, "ai") : "germany";
+  st.playerFaction = pFaction;
+  st.aiFaction = aFaction;
   selected = null; selMoves = []; busy = false;
-  showScreen("game", st.battle.theme);
+  showScreen("game", st.battle.theme, pFaction);
   $("game-title").innerHTML = `${st.battle.flagP} ${st.battle.name}（${st.battle.year}） · ${AI_LEVELS[diff].name}`;
+  const hqPill = $("faction-hq-pill");
+  if (hqPill && typeof getFactionTheme === "function") {
+    const ft = getFactionTheme(pFaction);
+    hqPill.textContent = `${ft.emblem} ${ft.hqTitle}`;
+  }
 
   if (st.loadout === "airdrop") {
     const doc = NATION_DOCTRINES[getBattleNationKey(bid)] || NATION_DOCTRINES.allies;
@@ -1388,20 +1362,26 @@ function finishPlayerMove(mv) {
 
   activeHintMove = null;
   const isCap = !!st.board[mv.tr][mv.tc];
+  const attackerType = st.board[mv.fr][mv.fc] ? st.board[mv.fr][mv.fc].type : "infantry";
   const isWater = terrAt(st, mv.tr, mv.tc)?.water;
   applyMove(st, mv);
 
   if (isCap) {
-    playTacticalSfx("capture");
+    playTacticalSfx("capture", attackerType);
     triggerImpactShake();
-    MapRenderer.spawnCombatEffect($("vfx-canvas"), st, currentSq, mv.tr, mv.tc, isWater, activeHintMove);
+    if (typeof WW2VFX !== "undefined") {
+      WW2VFX.playCapture($("vfx-canvas"), mv.fr, mv.fc, mv.tr, mv.tc, currentSq, attackerType);
+    } else {
+      MapRenderer.spawnCombatEffect($("vfx-canvas"), st, currentSq, mv.tr, mv.tc, isWater, activeHintMove);
+    }
     const mover = st.board[mv.tr][mv.tc];
     if (mover && mover.side === "player" && !mover.vet) {
       mover.vet = true;
-      logMsg(st, `★ 戰功授星：我軍【${PIECE_DEFS[mover.type].name}】晉升為王牌老兵！`, "good");
+      const uName = (typeof getFactionUnitName === "function") ? getFactionUnitName(mover.type, st.playerFaction) : PIECE_DEFS[mover.type].name;
+      logMsg(st, `★ 戰功授星：我軍【${uName}】晉升為王牌老兵！`, "good");
     }
   } else {
-    playTacticalSfx("move");
+    playTacticalSfx("move", attackerType);
   }
 
   st.turn = "ai";
@@ -1414,14 +1394,19 @@ function finishPlayerMove(mv) {
     const mv2 = aiChooseMove(st);
     if (mv2) {
       const aiCap = !!st.board[mv2.tr][mv2.tc];
+      const aiType = st.board[mv2.fr][mv2.fc] ? st.board[mv2.fr][mv2.fc].type : "infantry";
       const aiWater = terrAt(st, mv2.tr, mv2.tc)?.water;
       applyMove(st, mv2);
       if (aiCap) {
-        playTacticalSfx("capture");
+        playTacticalSfx("capture", aiType);
         triggerImpactShake();
-        MapRenderer.spawnCombatEffect($("vfx-canvas"), st, currentSq, mv2.tr, mv2.tc, aiWater, null);
+        if (typeof WW2VFX !== "undefined") {
+          WW2VFX.playCapture($("vfx-canvas"), mv2.fr, mv2.fc, mv2.tr, mv2.tc, currentSq, aiType);
+        } else {
+          MapRenderer.spawnCombatEffect($("vfx-canvas"), st, currentSq, mv2.tr, mv2.tc, aiWater, null);
+        }
       } else {
-        playTacticalSfx("move");
+        playTacticalSfx("move", aiType);
       }
     }
     st.playerTurns++;
@@ -1652,16 +1637,25 @@ function updateSelectedUnitPanel(r, c) {
   lastInspectedSquare = { r, c };
   const p = st.board[r][c], def = PIECE_DEFS[p.type], ter = terrAt(st, r, c);
   if (badge) badge.textContent = `${coordName(st, r, c)} · ${ter.name}`;
+  const fKey = p.side === "player" ? (st.playerFaction || "us") : (st.aiFaction || "germany");
+  const histName = (typeof getFactionUnitName === "function") ? getFactionUnitName(p.type, fKey) : def.name;
+  const unitPhotoHtml = (typeof renderUnitPhotoHTML === "function") ? renderUnitPhotoHTML(p.type, fKey, 76) : "";
   const h = (window.heroSystemEnabled && p.hero) ? WW2_HEROES[p.hero] : null;
+  const heroPort = (h && typeof renderHeroPortraitHTML === "function") ? renderHeroPortraitHTML(h, 54) : "";
   box.innerHTML = (h ? `
-    <div class="hero-roster-card ${p.side === "ai" ? "ai-hero-card" : ""}" style="margin-bottom:6px">
-      <div style="display:flex;justify-content:space-between"><b style="color:${p.side === "ai" ? "#f09a92" : "var(--accent-bright)"}">${h.name}</b><span style="font-size:10.5px;color:var(--dim)">${h.rank}</span></div>
-      <div style="font-size:11px;color:var(--good);margin-top:2px">機動：${h.moveDesc}</div>
-      <div style="font-size:11px;color:#e8b36b">絕技${h.skillName}：${h.skillDesc}</div>
-      <div style="font-size:10.5px;color:var(--dim);margin-top:3px;font-style:italic">${h.quote}</div>
-    </div>` : "") + `
-    <div style="font-size:12px"><b>${def.name}</b>（${p.side === "player" ? "我軍" : "敵軍"}${p.vet ? " · ★王牌" : ""}）· ${def.chess}</div>
-    <div style="font-size:11.5px;color:var(--dim);margin-top:2px;line-height:1.45">${def.desc}</div>`;
+    <div class="hero-roster-card ${p.side === "ai" ? "ai-hero-card" : ""}" style="margin-bottom:7px">
+      <div class="hero-card-flex">
+        ${heroPort}
+        <div class="hero-card-body">
+          <div style="display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap"><b style="color:${p.side === "ai" ? "#f09a92" : "var(--accent-bright)"}">${h.name}</b><span style="font-size:10.5px;color:var(--dim)">${h.rank}</span></div>
+          <div style="font-size:11px;color:var(--good);margin-top:2px">機動：${h.moveDesc}</div>
+          <div style="font-size:11px;color:#e8b36b">絕技${h.skillName}：${h.skillDesc}</div>
+          <div style="font-size:10.5px;color:var(--dim);margin-top:3px;font-style:italic">${h.quote}</div>
+        </div>
+      </div>
+    </div>` : "") + unitPhotoHtml + `
+    <div style="font-size:12.5px"><b>${histName}</b> <span style="font-size:11px;color:var(--accent)">[${def.name}]</span>（${p.side === "player" ? "我軍" : "敵軍"}${p.vet ? " · ★王牌" : ""}）· ${def.chess}</div>
+    <div style="font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.45">${def.desc}</div>`;
 }
 window.updateSelectedUnitPanel = updateSelectedUnitPanel;
 
@@ -1873,16 +1867,29 @@ window.showSaveLoadModal = function(notice) {
 };
 
 window.showCodex = function() {
-  const items = Object.entries(PIECE_DEFS).map(([k, d]) => `
-    <div class="codex-item">
-      <div class="ci-icon">${pieceIcon(k)}</div>
-      <div>
-        <div class="ci-name">${d.name} <span style="color:var(--dim);font-weight:400;font-size:12px">· ${DOMAIN_NAME[d.domain]}軍</span></div>
-        <div class="ci-chess">走法 = ${d.chess}</div>
-        <div class="ci-desc">${d.desc}</div>
+  const fKeys = [
+    ["us", "🇺🇸美"], ["uk", "🇬🇧英"], ["ussr", "☭蘇"], ["china", "🇨🇳中"], ["germany", "🇩🇪德"], ["japan", "🇯🇵日"]
+  ];
+  const items = Object.entries(PIECE_DEFS).map(([k, d]) => {
+    const photo = (typeof renderUnitPhotoHTML === "function") ? renderUnitPhotoHTML(k, st?.playerFaction || "us", 86) : "";
+    const fTags = (typeof getFactionUnitName === "function")
+      ? fKeys.map(([fk, fl]) => `<span class="codex-faction-tag">${fl}：${getFactionUnitName(k, fk)}</span>`).join("")
+      : "";
+    return `
+    <div class="codex-item-rich">
+      ${photo}
+      <div class="codex-item-top">
+        <div class="ci-icon" style="width:44px;height:44px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#5c7049,#313f25);border:2px solid #c5b68a">${pieceIcon(k)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="ci-name">${d.name} <span style="color:var(--dim);font-weight:400;font-size:12px">· ${DOMAIN_NAME[d.domain]}軍</span></div>
+          <div class="ci-chess">走法 = ${d.chess}</div>
+          <div class="ci-desc">${d.desc}</div>
+        </div>
       </div>
-    </div>`).join("");
-  openModal(`<h2>二戰兵種編制圖鑑（共 ${Object.keys(PIECE_DEFS).length} 種）</h2><div class="codex-grid">${items}</div>`,
+      <div class="codex-faction-tags">${fTags}</div>
+    </div>`;
+  }).join("");
+  openModal(`<h2>二戰兵種編制與各國番號圖鑑（共 ${Object.keys(PIECE_DEFS).length} 種）</h2><div class="codex-grid">${items}</div>`,
     [{ label: "關閉", cls: "btn", fn: closeModal }], true);
 };
 
@@ -1895,11 +1902,16 @@ window.showHeroCodex = function(fac) {
   const list = allH.filter(h => (heroCodexFaction === "all" || h.faction === heroCodexFaction) && (!q || `${h.name} ${h.rank} ${h.unit} ${h.bio}`.toLowerCase().includes(q)));
   const tabs = Object.entries(facNames).map(([k, l]) => `<button class="bl-tab ${heroCodexFaction === k ? "active" : ""}" onclick="showHeroCodex('${k}')">${l}</button>`).join("");
   const cards = list.map(h => `<div class="hero-roster-card ${h.faction.startsWith("axis") ? "ai-hero-card" : ""}">
-    <b style="color:${h.faction.startsWith("axis") ? "#f09a92" : "var(--accent-bright)"}">${h.name}</b>
-    <div style="font-size:11px;color:#b8c7d4">${h.rank} · ${h.nation}</div>
-    <div style="font-size:11px;color:var(--good)">機動：${h.moveDesc}</div>
-    <div style="font-size:11px;color:#e8b36b">絕技${h.skillName}：${h.skillDesc}</div>
-    <div style="font-size:10.5px;color:var(--dim);margin-top:3px">${h.bio}</div>
+    <div class="hero-card-flex">
+      ${typeof renderHeroPortraitHTML === "function" ? renderHeroPortraitHTML(h, 62) : ""}
+      <div class="hero-card-body">
+        <b style="color:${h.faction.startsWith("axis") ? "#f09a92" : "var(--accent-bright)"}">${h.name}</b>
+        <div style="font-size:11px;color:#b8c7d4">${h.rank} · ${h.nation}</div>
+        <div style="font-size:11px;color:var(--good)">機動：${h.moveDesc}</div>
+        <div style="font-size:11px;color:#e8b36b">絕技${h.skillName}：${h.skillDesc}</div>
+        <div style="font-size:10.5px;color:var(--dim);margin-top:3px">${h.bio}</div>
+      </div>
+    </div>
   </div>`).join("");
   openModal(`
     <h2>二戰歷史名將錄（共 ${allH.length} 組歷史將帥檔案）</h2>
@@ -2000,6 +2012,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   const toggleSfx = () => {
     soundEnabled = !soundEnabled;
+    if (typeof WW2Audio !== "undefined") WW2Audio.setSfxEnabled(soundEnabled);
     const t = soundEnabled ? "音效：開" : "音效：關";
     $("btn-sfx-map").textContent = t;
     $("btn-sfx-game").textContent = t;
@@ -2007,6 +2020,26 @@ window.addEventListener("DOMContentLoaded", () => {
   };
   $("btn-sfx-map").onclick = toggleSfx;
   $("btn-sfx-game").onclick = toggleSfx;
+
+  const toggleMusic = () => {
+    if (typeof WW2Audio === "undefined") return;
+    const next = !WW2Audio.isMusicEnabled();
+    WW2Audio.setMusicEnabled(next);
+    const t = next ? "音樂：開" : "音樂：關";
+    if ($("btn-music-map")) $("btn-music-map").textContent = t;
+    if ($("btn-music-game")) $("btn-music-game").textContent = t;
+  };
+  if ($("btn-music-map")) $("btn-music-map").onclick = toggleMusic;
+  if ($("btn-music-game")) $("btn-music-game").onclick = toggleMusic;
+
+  /* Unlock Web Audio music & foley on first user gesture */
+  const unlockOnce = () => {
+    if (typeof WW2Audio !== "undefined") WW2Audio.unlockOnGesture();
+    window.removeEventListener("pointerdown", unlockOnce);
+    window.removeEventListener("keydown", unlockOnce);
+  };
+  window.addEventListener("pointerdown", unlockOnce);
+  window.addEventListener("keydown", unlockOnce);
 
   $("bl-search-input").oninput = e => { searchQuery = e.target.value; buildMap(); };
   document.querySelectorAll(".bl-tab").forEach(btn => btn.onclick = () => {
@@ -2021,6 +2054,10 @@ window.addEventListener("DOMContentLoaded", () => {
       activeTheater = "hk";
       document.querySelectorAll(".bl-tab").forEach(x => x.classList.toggle("active", x.dataset.th === "hk"));
     }
+    /* Preview faction War Room aesthetic live on the main map! */
+    const mapFac = { hk: "hk", uk: "uk", us: "us", ussr: "ussr", china: "china", allies: "uk" }[activeNationFilter] || "";
+    document.body.className = "theme-map" + (mapFac && typeof getFactionTheme === "function" ? " " + getFactionTheme(mapFac).cssClass : "");
+    if (typeof WW2Audio !== "undefined") WW2Audio.setMusicTheme(mapFac || "warroom");
     buildMap();
   });
   document.querySelectorAll(".map-legend-item[data-th]").forEach(el => el.onclick = () => {

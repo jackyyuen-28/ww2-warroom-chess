@@ -23,6 +23,7 @@
       <button class="btn ghost sm" id="btn-saveload-map">存檔／讀檔</button>
       <button class="btn ghost sm" id="btn-codex-map">兵種圖鑑</button>
       <button class="btn ghost sm" id="btn-help-map">作戰手冊</button>
+      <button class="btn ghost sm" id="btn-music-map">音樂：開</button>
       <button class="btn ghost sm" id="btn-sfx-map">音效：開</button>
     </div>
   </header>
@@ -97,7 +98,7 @@
 <div id="screen-brief" class="screen hidden">
   <header id="brief-header">
     <button class="btn ghost sm" id="btn-brief-back">← 返回戰略作戰室</button>
-    <span style="font-family:var(--font-mono);font-size:12px;color:var(--dim);letter-spacing:1.5px">OPERATIONAL BRIEFING // 戰前參謀會議</span>
+    <span id="brief-hq-stamp" style="font-family:var(--font-mono);font-size:12px;color:var(--dim);letter-spacing:1.5px">OPERATIONAL BRIEFING // 戰前參謀會議</span>
   </header>
   <div id="brief-body"></div>
 </div>
@@ -107,6 +108,7 @@
   <div id="game-top">
     <button class="btn ghost sm" id="btn-game-back">← 作戰室</button>
     <div id="game-title"></div>
+    <div id="faction-hq-pill" class="faction-hq-pill"></div>
     <div id="turn-box">
       <span id="turn-indicator"></span>
       <span id="thinking" class="hidden">敵方參謀作業中<span class="dots">…</span></span>
@@ -117,6 +119,7 @@
       <button class="btn ghost sm" id="btn-heroes-game">名將錄</button>
       <button class="btn ghost sm" id="btn-saveload-game">存檔／讀檔</button>
       <button class="btn ghost sm" id="btn-codex-game">圖鑑</button>
+      <button class="btn ghost sm" id="btn-music-game">音樂：開</button>
       <button class="btn ghost sm" id="btn-sfx-game">音效：開</button>
       <button class="btn ghost sm" id="btn-restart">重新部署</button>
     </div>
@@ -183,6 +186,8 @@
 <script src="piece-renderer.js"></script>
 <script src="battles-data.js"></script>
 <script src="heroes-data.js"></script>
+<script src="factions-and-media.js"></script>
+<script src="audio-and-vfx.js"></script>
 <script src="map-renderer.js"></script>
 <script src="worldmap-renderer.js"></script>
 <script src="engine.js"></script>
