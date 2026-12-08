@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>烽煙棋局 · 二戰作戰室實感戰略象棋</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-map">
+
+<!-- ============ 畫面一：最高統帥部世界戰略作戰室 ============ -->
+<div id="screen-map" class="screen">
+  <header id="map-header">
+    <div class="hdr-left">
+      <h1>烽煙棋局 <span class="stamp-badge">SUPREME HQ // 機密作戰室</span></h1>
+      <div class="subtitle">第二次世界大戰 · 實景連續地形戰略棋局 <span class="ver">1931 — 1945 · 120場歷史戰役</span></div>
+    </div>
+    <div class="hdr-right">
+      <div id="cmd-rank-pill" class="cmd-rank-pill" title="檢視軍銜與勳章館"></div>
+      <button class="btn sm hero-sys-toggle-btn" id="btn-hero-sys-map">戰將系統：開</button>
+      <button class="btn sm" id="btn-herocodex-map">名將錄</button>
+      <button class="btn sm" id="btn-honors-map">軍銜勳章</button>
+      <button class="btn ghost sm" id="btn-saveload-map">存檔／讀檔</button>
+      <button class="btn ghost sm" id="btn-codex-map">兵種圖鑑</button>
+      <button class="btn ghost sm" id="btn-help-map">作戰手冊</button>
+      <button class="btn ghost sm" id="btn-sfx-map">音效：開</button>
+    </div>
+  </header>
+
+  <div id="map-main">
+    <div id="map-wrap">
+      <div id="map-top-bar">
+        <div class="map-legend-pills">
+          <span style="font-weight:700;color:var(--accent-bright);margin-right:2px">戰區圖釘：</span>
+          <span class="map-legend-item" data-th="all"><span class="map-legend-dot" style="background:#cfa64e"></span>全部</span>
+          <span class="map-legend-item" data-th="hk"><span class="map-legend-dot" style="background:#d95252"></span>香港(8)</span>
+          <span class="map-legend-item" data-th="china"><span class="map-legend-dot" style="background:#e09f3e"></span>中國／印緬</span>
+          <span class="map-legend-item" data-th="europe"><span class="map-legend-dot" style="background:#699ec2"></span>歐洲／北非</span>
+          <span class="map-legend-item" data-th="east"><span class="map-legend-dot" style="background:#c44536"></span>蘇德東線</span>
+          <span class="map-legend-item" data-th="pacific"><span class="map-legend-dot" style="background:#58a894"></span>太平洋</span>
+          <span class="map-legend-item" style="cursor:default"><span class="map-legend-dot" style="background:#78b363"></span>已攻克</span>
+        </div>
+        <div class="map-ctrl-btns">
+          <button class="map-mini-btn active" id="btn-toggle-hkmap" style="display:none">1941香港沙盤</button>
+          <button class="map-mini-btn active" id="btn-toggle-labels">純光點懸停顯名</button>
+          <button class="map-mini-btn active" id="btn-toggle-zoom">戰區自動縮放：開</button>
+        </div>
+      </div>
+
+      <svg id="worldmap" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <!-- Vintage WWII Naval Chart Ocean Gradient -->
+          <radialGradient id="ocean" cx="50%" cy="42%" r="78%">
+            <stop offset="0%" stop-color="#2c4452"/>
+            <stop offset="65%" stop-color="#1e313d"/>
+            <stop offset="100%" stop-color="#132029"/>
+          </radialGradient>
+          <!-- Aged Olive-Parchment Land Gradient -->
+          <linearGradient id="landGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#6b7352"/>
+            <stop offset="50%" stop-color="#586144"/>
+            <stop offset="100%" stop-color="#485038"/>
+          </linearGradient>
+          <filter id="landRelief" x="-5%" y="-5%" width="110%" height="110%">
+            <feDropShadow dx="1.5" dy="2" stdDeviation="2.2" flood-color="#0b141a" flood-opacity="0.72"/>
+          </filter>
+        </defs>
+
+        <rect x="0" y="0" width="1000" height="520" fill="url(#ocean)"/>
+        <!-- Graticule Gridlines -->
+        <g stroke="#8ba3ab" stroke-width="0.45" opacity="0.24" id="gridlines"></g>
+
+        <!-- Cartographic Ocean Watermark Labels -->
+        <g fill="#9ab5bf" opacity="0.22" font-family="Georgia, serif" font-style="italic" letter-spacing="5" font-size="13" pointer-events="none">
+          <text x="355" y="210" text-anchor="middle">ATLANTIC OCEAN</text>
+          <text x="140" y="345" text-anchor="middle">PACIFIC OCEAN</text>
+          <text x="920" y="215" text-anchor="middle">PACIFIC</text>
+          <text x="690" y="330" text-anchor="middle">INDIAN OCEAN</text>
+        </g>
+
+        <!-- Continents (WWII War Room Relief Cartography) -->
+        <g id="land" fill="url(#landGrad)" stroke="#b3a682" stroke-width="1.15" filter="url(#landRelief)">
+          <path d="M72,64 L120,48 L170,42 L226,52 L262,72 L252,100 L286,116 L276,146 L246,158 L238,190 L214,206 L206,178 L176,158 L132,146 L96,118 L70,92 Z"/>
+          <path d="M214,206 L232,214 L246,232 L236,238 L218,222 Z"/>
+          <path d="M246,232 L280,226 L302,248 L300,288 L280,336 L262,388 L246,400 L240,356 L248,306 L228,264 Z"/>
+          <path d="M334,32 L382,24 L400,48 L376,74 L344,66 Z"/>
+          <path d="M452,102 L448,84 L462,70 L490,58 L528,52 L556,62 L548,80 L566,74 L610,52 L672,42 L742,46 L806,58 L856,78 L866,104 L836,124 L848,152 L812,176 L772,168 L748,196 L712,214 L688,186 L652,172 L640,148 L614,158 L596,142 L572,132 L556,110 L560,92 L540,102 L528,120 L508,126 L492,118 L478,132 L466,124 Z"/>
+          <path d="M444,78 L452,70 L458,82 L452,94 L444,90 Z"/>
+          <path d="M858,112 L870,122 L866,140 L856,132 Z"/>
+          <path d="M462,152 L500,142 L540,146 L566,160 L580,190 L566,232 L548,282 L526,328 L508,338 L496,300 L482,252 L462,204 L454,172 Z"/>
+          <path d="M596,290 L606,282 L612,304 L600,316 Z"/>
+          <path d="M744,220 L776,214 L792,228 L764,238 Z"/>
+          <path d="M790,240 L818,236 L826,252 L798,254 Z"/>
+          <path d="M798,318 L846,306 L874,326 L866,362 L830,382 L802,364 L792,338 Z"/>
+          <path d="M906,388 L916,382 L920,402 L908,406 Z"/>
+        </g>
+
+        <!-- 1941 Hong Kong Topographical Campaign Submap Layer -->
+        <g id="hk-submap-layer" style="display:none">
+          <rect x="0" y="0" width="1000" height="520" fill="url(#ocean)"/>
+          <path class="hk-land" d="M 120,0 L 820,0 L 840,55 L 770,95 L 720,85 L 680,130 L 745,180 L 710,235 L 690,268 L 635,255 L 580,252 L 535,265 L 485,278 L 455,255 L 445,215 L 395,205 L 330,195 L 255,210 L 185,185 L 140,125 L 110,55 Z"/>
+          <path d="M 140,72 Q 310,85 450,62 T 775,55" fill="none" stroke="#4d8da8" stroke-width="4" opacity="0.8"/>
+          <ellipse cx="385" cy="155" rx="18" ry="9" fill="#3a748f" stroke="#9ec5d4" stroke-width="1"/>
+          <polygon class="hk-hill" points="310,135 345,95 380,135"/>
+          <polygon class="hk-hill" points="480,190 510,155 540,190"/>
+          <polygon class="hk-hill" points="585,195 618,158 650,195"/>
+          <polygon class="hk-hill" points="655,252 680,220 705,252"/>
+          <rect class="hk-urban" x="462" y="210" width="85" height="58" rx="4"/>
+          <path class="hk-gindrinkers" d="M 325,192 Q 445,165 565,195 T 688,255"/>
+          <path class="hk-land" d="M 135,310 L 235,275 L 295,285 L 305,325 L 245,380 L 145,395 L 105,360 Z"/>
+          <path class="hk-land" d="M 335,235 L 365,230 L 370,252 L 340,255 Z"/>
+          <path class="hk-land" d="M 395,335 L 455,318 L 525,322 L 595,318 L 665,335 L 690,375 L 665,435 L 635,445 L 620,410 L 588,425 L 595,478 L 560,482 L 548,432 L 505,425 L 465,415 L 420,390 L 388,362 Z"/>
+          <polygon class="hk-hill" points="415,368 442,336 470,368"/>
+          <polygon class="hk-hill" points="472,378 498,348 525,378"/>
+          <polygon class="hk-hill" points="545,375 578,342 612,375"/>
+          <polygon class="hk-hill" points="518,415 545,388 572,415"/>
+          <path class="hk-land" d="M 355,425 L 395,418 L 405,468 L 365,478 Z"/>
+          <polyline class="hk-trail" points="430,68 355,175 675,248 485,258 565,332 495,382 590,375 575,458"/>
+          <text class="hk-geo-label" x="435" y="45" text-anchor="middle">深圳河防線 · 羅湖橋</text>
+          <text class="hk-geo-label" x="305" y="122" text-anchor="middle">大帽山 (957m)</text>
+          <text class="hk-geo-label" x="495" y="162" text-anchor="middle" style="fill:#e87b74">═══ 醉酒灣防線 (GIN DRINKERS' LINE) ═══</text>
+          <text class="hk-geo-label" x="505" y="232" text-anchor="middle">九龍半島 · 啟德</text>
+          <text class="hk-geo-label" x="745" y="268" text-anchor="start">鯉魚門海峽</text>
+          <text class="hk-water-label" x="515" y="303" text-anchor="middle">維 多 利 亞 港 (VICTORIA HARBOUR)</text>
+          <text class="hk-geo-label" x="215" y="340" text-anchor="middle">大嶼山</text>
+          <text class="hk-geo-label" x="435" y="358" text-anchor="middle">太平山</text>
+          <text class="hk-geo-label" x="520" y="445" text-anchor="middle">淺水灣</text>
+          <text class="hk-water-label" x="230" y="465" text-anchor="middle">南 中 國 海 · 博 寮 海 峽</text>
+        </g>
+
+        <!-- Equator -->
+        <line x1="0" y1="291" x2="1000" y2="291" stroke="#b5aa88" stroke-width="0.9" stroke-dasharray="6 6" opacity="0.35"/>
+
+        <!-- Brass Cartographic Compass Rose -->
+        <g id="compass" transform="translate(932,452)" opacity="0.82">
+          <circle r="30" fill="rgba(16,22,20,.45)" stroke="#c7a960" stroke-width="1.2"/>
+          <circle r="24" fill="none" stroke="#8a7442" stroke-width="0.7" stroke-dasharray="2 2"/>
+          <path d="M0,-24 L5,0 L0,24 L-5,0 Z" fill="#cfa64e"/>
+          <path d="M-24,0 L0,-5 L24,0 L0,5 Z" fill="#82734f"/>
+          <text y="-33" text-anchor="middle" fill="#e6d39c" font-family="Georgia,serif" font-weight="700" font-size="11">N</text>
+        </g>
+
+        <g id="pins"></g>
+      </svg>
+
+      <div id="map-hover-card"></div>
+      <div id="map-hint">游標移至戰略圖釘檢視情報 · 點擊進入作戰簡報</div>
+    </div>
+
+    <aside id="battle-list">
+      <div class="bl-head">戰役作戰檔案<small>120 場二戰戰役 · 1931–1945</small></div>
+      <div class="bl-filter-wrap">
+        <input type="text" class="bl-search-input" id="bl-search-input" placeholder="搜尋戰役、年份或將領 (如 諾曼第、1941、朱可夫)..." />
+        <div class="bl-theater-tabs">
+          <button class="bl-tab active" data-th="all">全部(120)</button>
+          <button class="bl-tab" data-th="hk">香港(8)</button>
+          <button class="bl-tab" data-th="china">中國／印緬(22)</button>
+          <button class="bl-tab" data-th="europe">歐洲／北非(41)</button>
+          <button class="bl-tab" data-th="east">蘇德東線(23)</button>
+          <button class="bl-tab" data-th="pacific">太平洋(26)</button>
+        </div>
+        <div class="bl-nation-tabs">
+          <button class="bl-ntab active" data-nat="all">全部陣營</button>
+          <button class="bl-ntab" data-nat="hk">駐港守軍</button>
+          <button class="bl-ntab" data-nat="uk">大英帝國</button>
+          <button class="bl-ntab" data-nat="us">美軍</button>
+          <button class="bl-ntab" data-nat="ussr">蘇聯紅軍</button>
+          <button class="bl-ntab" data-nat="china">中國抗戰</button>
+          <button class="bl-ntab" data-nat="allies">歐洲盟軍</button>
+        </div>
+      </div>
+      <div id="battle-list-items"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- ============ 畫面二：作戰檔案簡報 ============ -->
+<div id="screen-brief" class="screen hidden">
+  <header id="brief-header">
+    <button class="btn ghost sm" id="btn-brief-back">← 返回戰略作戰室</button>
+    <span style="font-family:var(--font-mono);font-size:12px;color:var(--dim);letter-spacing:1.5px">OPERATIONAL BRIEFING // 戰前參謀會議</span>
+  </header>
+  <div id="brief-body"></div>
+</div>
+
+<!-- ============ 畫面三：連續實景戰場指揮畫面 ============ -->
+<div id="screen-game" class="screen hidden">
+  <div id="game-top">
+    <button class="btn ghost sm" id="btn-game-back">← 作戰室</button>
+    <div id="game-title"></div>
+    <div id="turn-box">
+      <span id="turn-indicator"></span>
+      <span id="thinking" class="hidden">敵方參謀作業中<span class="dots">…</span></span>
+    </div>
+    <div class="top-btns">
+      <button class="btn ghost sm" id="btn-map-style" title="切換連續實景航空圖／二戰參謀紙地圖 [G]">圖資：實景航空</button>
+      <button class="btn sm hero-sys-toggle-btn" id="btn-hero-sys-game">戰將：開</button>
+      <button class="btn ghost sm" id="btn-heroes-game">名將錄</button>
+      <button class="btn ghost sm" id="btn-saveload-game">存檔／讀檔</button>
+      <button class="btn ghost sm" id="btn-codex-game">圖鑑</button>
+      <button class="btn ghost sm" id="btn-sfx-game">音效：開</button>
+      <button class="btn ghost sm" id="btn-restart">重新部署</button>
+    </div>
+  </div>
+
+  <div id="game-main">
+    <div id="board-area">
+      <div id="weather-telegraph-bar"></div>
+      <div id="ai-banner" class="army-banner"></div>
+      <div id="board-with-labels">
+        <div id="row-labels"></div>
+        <div id="board-stage">
+          <canvas id="terrain-canvas"></canvas>
+          <div id="board"></div>
+          <canvas id="vfx-canvas"></canvas>
+        </div>
+        <div id="col-labels"></div>
+      </div>
+      <div id="player-banner" class="army-banner"></div>
+      <div id="recon-bar">偵察游標：移至地圖格位檢視座標、地形掩護與單位情報</div>
+    </div>
+
+    <div id="side-panel">
+      <div class="panel-card" id="cmd-console-card">
+        <div class="card-title"><span>指揮官戰術控制台</span></div>
+        <div id="cmd-console-body"></div>
+      </div>
+      <div class="panel-card" id="sel-card">
+        <div class="card-title">
+          <span>選中單位與將領情報</span>
+          <span id="sel-coord-badge" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:400">點擊單位</span>
+        </div>
+        <div id="sel-box" style="font-size:12px;color:var(--dim);line-height:1.5">點擊棋盤上任一單位檢視詳細情報。</div>
+      </div>
+      <div class="panel-card" id="obj-card">
+        <div class="card-title"><span>作戰任務目標</span></div>
+        <div id="obj-text"></div>
+        <div id="obj-progress"></div>
+      </div>
+      <div class="panel-card" id="terrain-card">
+        <div class="card-title"><span>戰場地形圖例</span></div>
+        <div id="terrain-legend"></div>
+      </div>
+      <div class="panel-card" id="forces-card">
+        <div class="card-title"><span>雙方兵力編制</span></div>
+        <div id="forces-lists"></div>
+      </div>
+      <div class="panel-card grow" id="log-card">
+        <div class="card-title"><span>前線電報戰報</span></div>
+        <div id="battle-log"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 彈窗 ============ -->
+<div id="modal-overlay" class="hidden">
+  <div id="modal-box">
+    <div id="modal-content"></div>
+    <div id="modal-btns"></div>
+  </div>
+</div>
+
+<script src="piece-renderer.js"></script>
+<script src="battles-data.js"></script>
+<script src="heroes-data.js"></script>
+<script src="map-renderer.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>
