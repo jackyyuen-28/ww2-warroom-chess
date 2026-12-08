@@ -793,11 +793,11 @@ function recordBattleVictory(stObj) {
  * ========================================================================== */
 const THEATER_META = {
   all:     { name: "全球戰區", viewBox: "0 0 1000 520", scale: 1.0 },
-  hk:      { name: "1941 香港保衛戰", viewBox: "745 175 125 75", scale: 0.42 },
-  china:   { name: "中國／印緬戰區", viewBox: "650 95 235 155", scale: 0.58 },
-  europe:  { name: "歐洲／北非戰區", viewBox: "385 38 235 162", scale: 0.58 },
-  east:    { name: "蘇德東線戰區", viewBox: "495 38 215 135", scale: 0.56 },
-  pacific: { name: "太平洋戰區", viewBox: "665 80 325 240", scale: 0.72 },
+  hk:      { name: "1941 香港保衛戰", viewBox: "720 172 154 80", scale: 0.42 },
+  china:   { name: "中國／印緬戰區", viewBox: "620 92 300 156", scale: 0.58 },
+  europe:  { name: "歐洲／北非戰區", viewBox: "360 36 300 156", scale: 0.58 },
+  east:    { name: "蘇德東線戰區", viewBox: "470 36 260 135", scale: 0.56 },
+  pacific: { name: "太平洋戰區", viewBox: "580 76 420 218", scale: 0.72 },
 };
 
 const HK_GEO_OFFSET = {
@@ -865,24 +865,10 @@ function computeDeoverlappedPositions(filtered, scale) {
 }
 
 function buildMap() {
-  const grid = $("gridlines");
-  if (grid && !grid.innerHTML.trim()) {
-    let g = "";
-    for (let x = 50; x < 1000; x += 50) g += `<line x1="${x}" y1="0" x2="${x}" y2="520"/>`;
-    for (let y = 40; y < 520; y += 40) g += `<line x1="0" y1="${y}" x2="1000" y2="${y}"/>`;
-    grid.innerHTML = g;
-  }
-
   const filtered = getFilteredBattles();
   const worldmap = $("worldmap");
+  const wmCanvas = $("worldmap-canvas");
   const isHKSubmap = (activeTheater === "hk" && hkDetailMapMode);
-  const landLayer = $("land");
-  const hkLayer = $("hk-submap-layer");
-
-  if (landLayer && hkLayer) {
-    landLayer.style.display = isHKSubmap ? "none" : "";
-    hkLayer.style.display = isHKSubmap ? "" : "none";
-  }
 
   const thMeta = isHKSubmap ? { name: "1941 香港全境作戰圖", viewBox: "0 0 1000 520", scale: 1.0 }
     : ((autoZoomTheater && THEATER_META[activeTheater]) ? THEATER_META[activeTheater] : THEATER_META.all);
@@ -892,6 +878,14 @@ function buildMap() {
     worldmap.setAttribute("viewBox", thMeta.viewBox);
     worldmap.classList.toggle("show-major-labels", showMajorLabels);
     worldmap.classList.toggle("hk-detail-mode", isHKSubmap);
+  }
+  const compass = $("compass");
+  if (compass) compass.style.display = (thMeta.viewBox === "0 0 1000 520") ? "" : "none";
+
+  /* Render continuous procedural WWII relief cartography on synced canvas */
+  if (wmCanvas && typeof WorldMapRenderer !== "undefined") {
+    if (isHKSubmap) WorldMapRenderer.renderHKMap(wmCanvas);
+    else WorldMapRenderer.renderWorldMap(wmCanvas, thMeta.viewBox);
   }
 
   const hkToggleBtn = $("btn-toggle-hkmap");
