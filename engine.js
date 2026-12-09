@@ -1601,9 +1601,11 @@ function renderTacticalUI() {
         ${alive.map(p => {
           const h = WW2_HEROES[p.hero];
           const ok = st.turn === "player" && !busy && !st.over && !p.heroSkillUsed;
+          const pUrl = (typeof getHeroPortraitUrl === "function") ? getHeroPortraitUrl(h.id) : "";
+          const thumb = pUrl ? `<span class="skill-hero-thumb"><img src="${pUrl}" alt="${h.short}" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'"/></span>` : "";
           return `<button class="hero-skill-btn" onclick="triggerHeroSkill('${h.id}')" ${ok ? "" : "disabled"} title="${h.skillDesc}">
-            <span><b>${h.short}</b> · ${h.skillName} (${coordName(st, p.r, p.c)})</span>
-            <span>${p.heroSkillUsed ? "已施展" : "發動"}</span>
+            <span style="display:flex;align-items:center;min-width:0">${thumb}<span><b>${h.short}</b> · ${h.skillName} (${coordName(st, p.r, p.c)})</span></span>
+            <span style="flex-shrink:0;margin-left:6px">${p.heroSkillUsed ? "已施展" : "發動"}</span>
           </button>`;
         }).join("")}
       </div>`;
@@ -2031,6 +2033,15 @@ window.addEventListener("DOMContentLoaded", () => {
   };
   if ($("btn-music-map")) $("btn-music-map").onclick = toggleMusic;
   if ($("btn-music-game")) $("btn-music-game").onclick = toggleMusic;
+
+  const cycleClassicalTrack = () => {
+    if (typeof WW2Audio === "undefined") return;
+    WW2Audio.nextTrack();
+    if ($("btn-music-map")) $("btn-music-map").textContent = "音樂：開";
+    if ($("btn-music-game")) $("btn-music-game").textContent = "音樂：開";
+  };
+  if ($("music-track-map")) $("music-track-map").onclick = cycleClassicalTrack;
+  if ($("music-track-game")) $("music-track-game").onclick = cycleClassicalTrack;
 
   /* Unlock Web Audio music & foley on first user gesture */
   const unlockOnce = () => {

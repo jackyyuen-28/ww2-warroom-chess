@@ -7,6 +7,34 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="theme-map">
+<!-- Museum Oil-Painting SVG Filter Pipeline (Rembrandt Glaze + Impasto Brushstroke + Linen Canvas) -->
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+  <defs>
+    <filter id="ww2-oil-paint" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+      <!-- Subtle painterly smoothing -->
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.45" result="soft"/>
+      <!-- Warm Rembrandt oil-pigment colorization (golden ochre highlights, rich umber shadows) -->
+      <feColorMatrix in="soft" type="matrix" values="
+        1.16  0.14  0.04  0  0.02
+        0.09  1.04  0.02  0  0.00
+        0.02  0.06  0.80  0 -0.02
+        0     0     0     1  0" result="warmOil"/>
+      <!-- Subtle impasto edge sharpening -->
+      <feConvolveMatrix in="warmOil" order="3" kernelMatrix="
+         0  -0.35   0
+        -0.35 2.40 -0.35
+         0  -0.35   0" preserveAlpha="true" result="painted"/>
+      <!-- Fine woven linen canvas texture -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" seed="7" result="weave"/>
+      <feColorMatrix in="weave" type="matrix" values="
+        0 0 0 0 0.52
+        0 0 0 0 0.46
+        0 0 0 0 0.36
+        0 0 0 0.09 0" result="weaveTint"/>
+      <feBlend in="painted" in2="weaveTint" mode="overlay"/>
+    </filter>
+  </defs>
+</svg>
 
 <!-- ============ 畫面一：最高統帥部世界戰略作戰室 ============ -->
 <div id="screen-map" class="screen">
@@ -23,6 +51,7 @@
       <button class="btn ghost sm" id="btn-saveload-map">存檔／讀檔</button>
       <button class="btn ghost sm" id="btn-codex-map">兵種圖鑑</button>
       <button class="btn ghost sm" id="btn-help-map">作戰手冊</button>
+      <span id="music-track-map" class="music-track-pill" title="點擊切換下一首古典交響配樂">♪ 貝多芬 第七號交響曲</span>
       <button class="btn ghost sm" id="btn-music-map">音樂：開</button>
       <button class="btn ghost sm" id="btn-sfx-map">音效：開</button>
     </div>
@@ -119,6 +148,7 @@
       <button class="btn ghost sm" id="btn-heroes-game">名將錄</button>
       <button class="btn ghost sm" id="btn-saveload-game">存檔／讀檔</button>
       <button class="btn ghost sm" id="btn-codex-game">圖鑑</button>
+      <span id="music-track-game" class="music-track-pill" title="點擊切換下一首古典交響配樂">♪ 交響配樂</span>
       <button class="btn ghost sm" id="btn-music-game">音樂：開</button>
       <button class="btn ghost sm" id="btn-sfx-game">音效：開</button>
       <button class="btn ghost sm" id="btn-restart">重新部署</button>

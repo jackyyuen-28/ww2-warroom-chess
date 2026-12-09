@@ -1,6 +1,6 @@
 ﻿/* ==========================================================================
- * 烽煙棋局 · 陣營美學主題、史實兵種命名系統 & 歷史將領／裝備真實圖庫
- * (Faction Aesthetics, Historical Unit Naming System & Archival Portraits/Photos)
+ * 烽煙棋局 · 陣營美學主題、史實兵種命名系統 & 二戰名將油畫式頭像／裝備圖庫
+ * (Faction Aesthetics, Historical Unit Naming & Oil-Painting Commander Portraits)
  * ========================================================================== */
 "use strict";
 
@@ -99,7 +99,21 @@ const HERO_PORTRAITS = {
     "mikawa":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Gunichi_Mikawa.jpg/250px-Gunichi_Mikawa.jpg?utm_source=en.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
     "homma":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Portrait_of_General_Masaharu_Homma%2C_1943_%28cropped%29.jpg/250px-Portrait_of_General_Masaharu_Homma%2C_1943_%28cropped%29.jpg?utm_source=en.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
     "puller":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Chesty-puller.jpg/250px-Chesty-puller.jpg?utm_source=en.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
-    "kinkaid":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Thomas_C._Kinkaid.jpg/250px-Thomas_C._Kinkaid.jpg?utm_source=en.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail"
+    "kinkaid":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Thomas_C._Kinkaid.jpg/250px-Thomas_C._Kinkaid.jpg?utm_source=en.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
+    "wangyizhe":  "https://upload.wikimedia.org/wikipedia/commons/9/98/Wang_Yizhe.jpg?utm_source=zh.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail_unscaled",
+    "jixingwen":  "https://upload.wikimedia.org/wikipedia/commons/1/17/Chi_HsingWen.jpg?utm_source=zh.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail_unscaled",
+    "yangruifu":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/%E6%A5%8A%E7%91%9E%E7%AC%A6.jpg/330px-%E6%A5%8A%E7%91%9E%E7%AC%A6.jpg?utm_source=zh.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
+    "chifengcheng":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Sun_Lianzhong2.jpg/330px-Sun_Lianzhong2.jpg?utm_source=zh.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
+    "yuchengwan":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Li_Mi_and_Yu_Chengwan.jpg/330px-Li_Mi_and_Yu_Chengwan.jpg?utm_source=zh.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
+    "heshaozhou":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Li_Mi1.jpg/330px-Li_Mi1.jpg?utm_source=zh.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
+    "matsuura":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/%E6%9D%BE%E6%B5%A6%E6%B7%B3%E5%85%AD%E9%83%8E.jpg/330px-%E6%9D%BE%E6%B5%A6%E6%B7%B3%E5%85%AD%E9%83%8E.jpg?utm_source=zh.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
+    "shoji":  "https://upload.wikimedia.org/wikipedia/commons/e/e6/%E6%9D%B1%E6%B5%B7%E6%9E%97%E4%BF%8A%E6%88%90.jpg?utm_source=zh.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail_unscaled",
+    "wainwright":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Jonathan_M._Wainwright_%28cropped%29.jpg/330px-Jonathan_M._Wainwright_%28cropped%29.jpg?utm_source=en.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
+    "gavrilov":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Photo_of_Ivan_Panfilov.jpg/330px-Photo_of_Ivan_Panfilov.jpg?utm_source=en.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
+    "guiyongqing":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Sun_Yuanliang%EF%BC%88%E5%AD%AB%E5%85%83%E8%89%AF%EF%BC%89.jpg/330px-Sun_Yuanliang%EF%BC%88%E5%AD%AB%E5%85%83%E8%89%AF%EF%BC%89.jpg?utm_source=en.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
+    "wallis":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Battle_of_HK_03.jpg/330px-Battle_of_HK_03.jpg?utm_source=en.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail",
+    "rose":  "https://upload.wikimedia.org/wikipedia/commons/9/9a/Royal_Hong_Kong_Regiment.png?utm_source=en.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail_unscaled",
+    "jones":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Royal_Rifles_of_Canada.jpg/330px-Royal_Rifles_of_Canada.jpg?utm_source=en.wikipedia.org\u0026utm_campaign=api\u0026utm_content=thumbnail"
 }
 ;
 
@@ -142,24 +156,28 @@ const FACTION_THEMES = {
   us: {
     id: "us",
     name: "美利堅合眾國武裝部隊",
-    hqTitle: "SHAEF / PACIFIC COMMAND",
+    hqTitle: "SHAEF · US WAR DEPARTMENT",
     emblem: "★",
-    stamp: "TOP SECRET · US WAR DEPT",
+    stamp: "TOP SECRET · US ARMY",
     cssClass: "faction-us",
-    accent: "#cfa64e",
+    accent: "#d6b054",
     accent2: "#7aa7cc",
-    bgTint: "#161d19",
+    bgTint: "#162016",
+    oilGlaze: "rgba(186, 148, 72, 0.24)",
+    frameGold: "#c9a24b",
   },
   uk: {
     id: "uk",
     name: "大英帝國與大英國協聯軍",
-    hqTitle: "WHITEHALL CABINET WAR ROOMS",
+    hqTitle: "WHITEHALL · CABINET WAR ROOMS",
     emblem: "♛",
-    stamp: "MOST SECRET · BRITISH WAR OFFICE",
+    stamp: "MOST SECRET · WAR OFFICE",
     cssClass: "faction-uk",
-    accent: "#d6b05c",
+    accent: "#deb964",
     accent2: "#6b9ec4",
-    bgTint: "#1a1c17",
+    bgTint: "#14221a",
+    oilGlaze: "rgba(196, 152, 74, 0.26)",
+    frameGold: "#d4ac54",
   },
   hk: {
     id: "hk",
@@ -168,9 +186,11 @@ const FACTION_THEMES = {
     emblem: "⚜",
     stamp: "FORTRESS COMMAND · HONG KONG",
     cssClass: "faction-hk",
-    accent: "#d8a852",
-    accent2: "#c9584e",
-    bgTint: "#1c1816",
+    accent: "#e2ab58",
+    accent2: "#d1564a",
+    bgTint: "#241914",
+    oilGlaze: "rgba(204, 136, 62, 0.26)",
+    frameGold: "#d69c4a",
   },
   ussr: {
     id: "ussr",
@@ -179,20 +199,24 @@ const FACTION_THEMES = {
     emblem: "☭",
     stamp: "СОВЕРШЕННО СЕКРЕТНО · STAVKA",
     cssClass: "faction-ussr",
-    accent: "#df5846",
-    accent2: "#e0b354",
-    bgTint: "#1d1414",
+    accent: "#e85442",
+    accent2: "#f0c258",
+    bgTint: "#261011",
+    oilGlaze: "rgba(198, 68, 48, 0.24)",
+    frameGold: "#d99d44",
   },
   china: {
     id: "china",
     name: "中華民國國民革命軍",
-    hqTitle: "國民政府軍事委員會 · 戰區司令部",
+    hqTitle: "國民政府軍事委員會 · 重慶戰區司令部",
     emblem: "☀",
-    stamp: "軍委會極機密 · 抗戰司令部",
+    stamp: "軍委會極機密 · 抗戰最高統帥部",
     cssClass: "faction-china",
-    accent: "#72a8d8",
-    accent2: "#d8b464",
-    bgTint: "#141921",
+    accent: "#78b4e6",
+    accent2: "#e4c474",
+    bgTint: "#111b2a",
+    oilGlaze: "rgba(116, 152, 186, 0.22)",
+    frameGold: "#c8a962",
   },
   germany: {
     id: "germany",
@@ -201,9 +225,11 @@ const FACTION_THEMES = {
     emblem: "✠",
     stamp: "GEHEIME KOMMANDOSACHE · OKW",
     cssClass: "faction-germany",
-    accent: "#b8c0c6",
-    accent2: "#c44b42",
-    bgTint: "#16181b",
+    accent: "#c4cdd4",
+    accent2: "#c9423a",
+    bgTint: "#171a1e",
+    oilGlaze: "rgba(130, 142, 150, 0.22)",
+    frameGold: "#9aa4ad",
   },
   japan: {
     id: "japan",
@@ -212,9 +238,11 @@ const FACTION_THEMES = {
     emblem: "◎",
     stamp: "軍事極秘 · 大本營作戰室",
     cssClass: "faction-japan",
-    accent: "#d95344",
-    accent2: "#d6ba78",
-    bgTint: "#1a1516",
+    accent: "#e35444",
+    accent2: "#e8d29c",
+    bgTint: "#1c1213",
+    oilGlaze: "rgba(196, 86, 60, 0.24)",
+    frameGold: "#c9a05c",
   },
 };
 
@@ -305,7 +333,7 @@ function getFactionTheme(key) {
 function getFactionUnitName(type, factionKey) {
   const tbl = FACTION_UNIT_NAMES[factionKey];
   if (tbl && tbl[type]) return tbl[type];
-  if (typeof UNIT_DEF !== "undefined" && UNIT_DEF[type]) return UNIT_DEF[type].name;
+  if (typeof PIECE_DEFS !== "undefined" && PIECE_DEFS[type]) return PIECE_DEFS[type].name;
   return type;
 }
 
@@ -318,26 +346,68 @@ function getHeroPortraitUrl(heroId) {
   return HERO_PORTRAITS[heroId] || "";
 }
 
-function renderHeroPortraitHTML(hero, sizePx) {
-  const sz = sizePx || 56;
-  const url = hero && hero.id ? getHeroPortraitUrl(hero.id) : "";
+function heroFactionKey(hero) {
+  if (!hero) return "uk";
+  if (hero.faction === "axis_de") return "germany";
+  if (hero.faction === "axis_jp") return "japan";
+  if (hero.faction === "ussr") return "ussr";
+  if (hero.faction === "china") return "china";
+  if (hero.faction === "hk") return "hk";
+  if (hero.faction === "us") return "us";
+  return "uk";
+}
+
+/* Hand-painted style oil bust SVG fallback (only used if a commander has no surviving photo or is offline) */
+function oilBustFallbackSVG(hero, th) {
   const initials = hero && hero.short ? hero.short.slice(0, 2) : "將";
-  const fKey = hero && hero.faction === "axis_de" ? "germany"
-    : hero && hero.faction === "axis_jp" ? "japan"
-    : hero && hero.faction === "ussr" ? "ussr"
-    : hero && hero.faction === "china" ? "china"
-    : hero && hero.faction === "hk" ? "hk"
-    : hero && hero.faction === "us" ? "us" : "uk";
+  return <svg viewBox="0 0 80 96" class="oil-bust-svg" aria-hidden="true">
+    <defs>
+      <radialGradient id="obg_" cx="42%" cy="32%" r="72%">
+        <stop offset="0%" stop-color="" stop-opacity="0.34"/>
+        <stop offset="55%" stop-color=""/>
+        <stop offset="100%" stop-color="#0a0807"/>
+      </radialGradient>
+    </defs>
+    <rect width="80" height="96" fill="url(#obg_)"/>
+    <path d="M12,96 C14,72 24,64 40,64 C56,64 66,72 68,96 Z" fill="#2b261e" stroke="" stroke-width="1.2"/>
+    <path d="M28,66 L40,84 L52,66" fill="none" stroke="" stroke-width="1.5"/>
+    <rect x="20" y="72" width="11" height="4" rx="1" fill="" opacity="0.85"/>
+    <rect x="49" y="72" width="11" height="4" rx="1" fill="" opacity="0.85"/>
+    <ellipse cx="40" cy="40" rx="14" ry="17" fill="#463a2c" stroke="#7a6448" stroke-width="0.9"/>
+    <path d="M23,31 C25,20 55,20 57,31 L59,34 L21,34 Z" fill="#2a2820" stroke="" stroke-width="1"/>
+    <circle cx="40" cy="27" r="2.6" fill=""/>
+    <text x="40" y="91" text-anchor="middle" fill="" font-size="10" font-weight="700" font-family="Georgia,serif"></text>
+  </svg>;
+}
+
+/* Museum-grade Oil-Painting Commander Portrait Renderer */
+function renderHeroPortraitHTML(hero, sizePx) {
+  const w = sizePx || 60;
+  const h = Math.round(w * 1.18);
+  const url = hero && hero.id ? getHeroPortraitUrl(hero.id) : "";
+  const fKey = heroFactionKey(hero);
   const th = getFactionTheme(fKey);
+  const fbSvg = oilBustFallbackSVG(hero, th);
+
   if (url) {
-    return <div class="archival-portrait" style="width:px;height:px;border-color:">
-      <img src="" alt="" loading="lazy" referrerpolicy="no-referrer"
-        onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
-      <div class="archival-portrait-fb" style="display:none;background:;color:"><span></span><b></b></div>
+    return <div class="oil-portrait-frame" style="width:px;height:px;--frame-col:;--oil-glaze:" title="">
+      <div class="oil-portrait-inner">
+        <img class="oil-portrait-img" src="" alt="" loading="lazy" referrerpolicy="no-referrer"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+        <div class="oil-portrait-fb" style="display:none"></div>
+        <div class="oil-glaze-layer"></div>
+        <div class="oil-canvas-weave"></div>
+      </div>
+      <span class="oil-emblem-pip" style="color:"></span>
     </div>;
   }
-  return <div class="archival-portrait" style="width:px;height:px;border-color:">
-    <div class="archival-portrait-fb" style="display:flex;background:;color:"><span></span><b></b></div>
+  return <div class="oil-portrait-frame" style="width:px;height:px;--frame-col:;--oil-glaze:" title="">
+    <div class="oil-portrait-inner">
+      <div class="oil-portrait-fb" style="display:block"></div>
+      <div class="oil-glaze-layer"></div>
+      <div class="oil-canvas-weave"></div>
+    </div>
+    <span class="oil-emblem-pip" style="color:"></span>
   </div>;
 }
 
