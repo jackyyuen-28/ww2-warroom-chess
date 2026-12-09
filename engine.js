@@ -85,9 +85,10 @@ function createState(bid, aiDiff) {
     playerDir: rawBattle.aiDir,
     aiDir: (rawBattle.aiDir === rawBattle.playerDir) ? -rawBattle.playerDir : rawBattle.playerDir,
     promoRows: swappedPromo,
-    zones: null,
+    zones: {},
     kind: "destroy",
-    track: null,
+    track: [],
+    aiEval: null,
     pieces: { player: rawBattle.pieces.ai, ai: rawBattle.pieces.player },
     objectiveText: `【歷史假想】扮演 ${rawBattle.aiSide}：殲滅或將死敵方司令部／旗艦，改寫 ${rawBattle.year} 年戰史！`,
     loseText: "我方司令部／旗艦被攻陷，或回合耗盡。",
@@ -594,7 +595,9 @@ function evaluate(stObj) {
       }
     }
   }
-  if (stObj.battle.aiEval) v += stObj.battle.aiEval(stObj);
+  if (stObj.battle.aiEval) {
+    try { v += stObj.battle.aiEval(stObj); } catch (e) {}
+  }
   return v;
 }
 
@@ -1546,44 +1549,49 @@ function finishPlayerMove(mv) {
 
   busy = true; renderTurn();
   setTimeout(() => {
-    const mv2 = aiChooseMove(st);
-    if (mv2) {
-      const aiDefSnap = st.board[mv2.tr][mv2.tc] ? { ...st.board[mv2.tr][mv2.tc] } : null;
-      const aiAtkSnap = st.board[mv2.fr][mv2.fc] ? { ...st.board[mv2.fr][mv2.fc] } : null;
-      const aiCap = !!aiDefSnap;
-      const aiType = aiAtkSnap ? aiAtkSnap.type : "infantry";
-      const aiWater = terrAt(st, mv2.tr, mv2.tc)?.water;
-      applyMove(st, mv2);
-      if (aiCap) {
-        st.cp = Math.min(100, (st.cp || 0) + 15);
-        playTacticalSfx("capture", aiType);
-        triggerImpactShake();
-        if (typeof ClashCutin !== "undefined") ClashCutin.show(aiAtkSnap, aiDefSnap, st);
-        if (typeof WeatherLayer !== "undefined") WeatherLayer.addBattleSmoke(mv2.tr, mv2.tc, currentSq);
-        if (typeof WW2VFX !== "undefined") {
-          WW2VFX.playCapture($("vfx-canvas"), mv2.fr, mv2.fc, mv2.tr, mv2.tc, currentSq, aiType);
+    try {
+      const mv2 = aiChooseMove(st);
+      if (mv2) {
+        const aiDefSnap = st.board[mv2.tr][mv2.tc] ? { ...st.board[mv2.tr][mv2.tc] } : null;
+        const aiAtkSnap = st.board[mv2.fr][mv2.fc] ? { ...st.board[mv2.fr][mv2.fc] } : null;
+        const aiCap = !!aiDefSnap;
+        const aiType = aiAtkSnap ? aiAtkSnap.type : "infantry";
+        const aiWater = terrAt(st, mv2.tr, mv2.tc)?.water;
+        applyMove(st, mv2);
+        if (aiCap) {
+          st.cp = Math.min(100, (st.cp || 0) + 15);
+          playTacticalSfx("capture", aiType);
+          triggerImpactShake();
+          if (typeof ClashCutin !== "undefined") ClashCutin.show(aiAtkSnap, aiDefSnap, st);
+          if (typeof WeatherLayer !== "undefined") WeatherLayer.addBattleSmoke(mv2.tr, mv2.tc, currentSq);
+          if (typeof WW2VFX !== "undefined") {
+            WW2VFX.playCapture($("vfx-canvas"), mv2.fr, mv2.fc, mv2.tr, mv2.tc, currentSq, aiType);
+          } else {
+            MapRenderer.spawnCombatEffect($("vfx-canvas"), st, currentSq, mv2.tr, mv2.tc, aiWater, null);
+          }
         } else {
-          MapRenderer.spawnCombatEffect($("vfx-canvas"), st, currentSq, mv2.tr, mv2.tc, aiWater, null);
+          playTacticalSfx("move", aiType);
         }
-      } else {
-        playTacticalSfx("move", aiType);
       }
+      st.playerTurns++;
+      st.cp = Math.min(100, (st.cp || 0) + 12);
+      if (st.cmdCoverTurns > 0) st.cmdCoverTurns--;
+      if (st.playerTurns === 3 && !st.telegraphFired) {
+        st.telegraphFired = true;
+        st.cmdCoverTurns = Math.max(st.cmdCoverTurns, 1);
+        playTacticalSfx("telegraph");
+        logMsg(st, "電報急訊：最高統帥部截獲敵軍電文，我軍本回合獲得遠程防彈掩護！", "good");
+      }
+    } catch (err) {
+      console.error("AI turn error:", err);
+    } finally {
+      st.turn = "player";
+      busy = false;
+      renderAll();
+      saveBattleSlot("auto", true);
+      const end2 = checkGameEnd(st);
+      if (end2) showResult(end2);
     }
-    st.playerTurns++;
-    st.cp = Math.min(100, (st.cp || 0) + 12);
-    if (st.cmdCoverTurns > 0) st.cmdCoverTurns--;
-    if (st.playerTurns === 3 && !st.telegraphFired) {
-      st.telegraphFired = true;
-      st.cmdCoverTurns = Math.max(st.cmdCoverTurns, 1);
-      playTacticalSfx("telegraph");
-      logMsg(st, "電報急訊：最高統帥部截獲敵軍電文，我軍本回合獲得遠程防彈掩護！", "good");
-    }
-    st.turn = "player";
-    busy = false;
-    renderAll();
-    saveBattleSlot("auto", true);
-    const end2 = checkGameEnd(st);
-    if (end2) showResult(end2);
   }, 460);
 }
 
@@ -1925,12 +1933,13 @@ function renderObjectives() {
     const survive = b.kind === "survive";
     html += `<div class="pg-row"><span>${survive ? "堅守回合" : "回合進度"}</span><b class="acc">${Math.min(st.playerTurns, b.turnLimit)} / ${b.turnLimit}</b></div>`;
   }
-  if (b.zones.evacRow != null) html += `<div class="pg-row"><span>已登船撤離</span><b class="good">${st.evac} / ${b.zones.evacNeed}</b></div>`;
-  if (b.zones.flags) {
-    html += zoneChips(b.zones.flags, "據點");
-    if (b.zones.holdNeed) html += `<div class="pg-row"><span>連續固守</span><b class="acc">${st.holdCount} / ${b.zones.holdNeed}</b></div>`;
+  const z = b.zones || {};
+  if (z.evacRow != null) html += `<div class="pg-row"><span>已登船撤離</span><b class="good">${st.evac} / ${z.evacNeed}</b></div>`;
+  if (z.flags) {
+    html += zoneChips(z.flags, "據點");
+    if (z.holdNeed) html += `<div class="pg-row"><span>連續固守</span><b class="acc">${st.holdCount} / ${z.holdNeed}</b></div>`;
   }
-  if (b.zones.bunkers) html += zoneChips(b.zones.bunkers, "碉堡");
+  if (z.bunkers) html += zoneChips(z.bunkers, "碉堡");
   for (const t of (b.track || [])) {
     const n = piecesOf(st, t.side).filter(p => t.types.includes(p.type)).length;
     html += `<div class="pg-row"><span>${t.label}</span><b class="${t.zeroGood && n === 0 ? "good" : ""}">${n} / ${t.total}</b></div>`;
