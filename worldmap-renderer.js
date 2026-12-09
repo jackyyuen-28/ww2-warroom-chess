@@ -231,6 +231,46 @@ const WorldMapRenderer = (function() {
     }
     ctx.setLineDash([]);
 
+    /* Strategic WWII Campaign Frontline Advance Arrows (HoI4 Grease-Pencil Style) */
+    const drawFrontArrow = (pts, color, widthScale) => {
+      if (pts.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = (widthScale || 1.6) / Math.sqrt(scaleX);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.setLineDash([5 / Math.sqrt(scaleX), 3 / Math.sqrt(scaleX)]);
+      ctx.beginPath();
+      pts.forEach(([lo, la], idx) => {
+        const px = lonToX(lo), py = latToY(la);
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+      /* Arrowhead at final leg */
+      const [lo1, la1] = pts[pts.length - 2];
+      const [lo2, la2] = pts[pts.length - 1];
+      const x1 = lonToX(lo1), y1 = latToY(la1), x2 = lonToX(lo2), y2 = latToY(la2);
+      const a = Math.atan2(y2 - y1, x2 - x1);
+      const hl = 5.5 / Math.sqrt(scaleX);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - hl * Math.cos(a - 0.45), y2 - hl * Math.sin(a - 0.45));
+      ctx.lineTo(x2 - hl * Math.cos(a + 0.45), y2 - hl * Math.sin(a + 0.45));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+    /* Allied Western Offensive: UK -> Normandy -> Berlin */
+    drawFrontArrow([[-2, 51], [-0.8, 49.4], [2.4, 48.8], [13.4, 52.5]], "rgba(116, 178, 224, 0.48)", 1.7);
+    /* Red Army Counteroffensive: Stalingrad -> Kursk -> Warsaw -> Berlin */
+    drawFrontArrow([[44.5, 48.7], [36.2, 51.7], [21.0, 52.2], [13.4, 52.5]], "rgba(226, 92, 78, 0.50)", 1.7);
+    /* Pacific Island-Hopping: Hawaii -> Midway -> Leyte -> Iwo Jima -> Okinawa */
+    drawFrontArrow([[-157.8, 21.3], [-177.4, 28.2], [160.0, -9.4], [141.3, 24.8], [127.8, 26.3]], "rgba(96, 196, 168, 0.46)", 1.6);
+    /* China-Burma-India Counteroffensive */
+    drawFrontArrow([[96.2, 21.9], [102.7, 25.0], [113.0, 28.2], [114.2, 22.3]], "rgba(228, 178, 86, 0.45)", 1.5);
+
     /* Theater cartographic watermarks */
     const labels = [
       { txt: "NORTH ATLANTIC", lon: -38, lat: 41, sz: 10 },
@@ -308,6 +348,39 @@ const WorldMapRenderer = (function() {
     ctx.setLineDash([4, 4]);
     ctx.stroke();
     ctx.setLineDash([]);
+
+    /* 1941 Battle of Hong Kong Chronological Advance Arrows (Dec 8 -> Dec 25) */
+    const hkLegs = [
+      [[476, 46], [518, 222]],   /* 12.8 Shenzhen -> 12.9 Gin Drinkers' Line */
+      [[518, 222], [544, 306]],  /* -> 12.12 Kowloon */
+      [[518, 222], [672, 326]],  /* -> 12.11 Devil's Peak */
+      [[672, 326], [604, 336]],  /* -> 12.18 North Point Crossing */
+      [[604, 336], [572, 382]],  /* -> 12.19 Wong Nai Chung Gap */
+      [[604, 336], [632, 368]],  /* -> 12.20 Jardine's Lookout */
+      [[572, 382], [626, 432]],  /* -> 12.24 Stanley Peninsula */
+    ];
+    ctx.save();
+    for (const [[x1, y1], [x2, y2]] of hkLegs) {
+      const mx = (x1 + x2) / 2 + (y1 - y2) * 0.12;
+      const my = (y1 + y2) / 2 + (x2 - x1) * 0.12;
+      ctx.strokeStyle = "rgba(232, 96, 76, 0.62)";
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(mx, my, x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const a = Math.atan2(y2 - my, x2 - mx);
+      ctx.fillStyle = "rgba(244, 118, 92, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 8 * Math.cos(a - 0.42), y2 - 8 * Math.sin(a - 0.42));
+      ctx.lineTo(x2 - 8 * Math.cos(a + 0.42), y2 - 8 * Math.sin(a + 0.42));
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
 
     /* Authentic 1941 British War Office Cartographic Labels */
     const hkLabels = [

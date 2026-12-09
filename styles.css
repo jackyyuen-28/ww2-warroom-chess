@@ -1320,3 +1320,239 @@ body.faction-japan .brief-card {
   border-top: 3px solid #d44234;
   box-shadow: inset 0 1px 0 rgba(245, 223, 176, 0.14), 0 4px 14px rgba(0,0,0,0.52);
 }
+
+
+/* ==========================================================================
+ * P0 / P1 / P2 UPGRADE STYLES:
+ * Clash Cut-in, Wartime Newspaper AAR, Weather/Intent Canvases, CP Gauge,
+ * On-Board Hero Medallion, Flanking/Isolation Badges & Fog of War
+ * ========================================================================== */
+
+#weather-canvas, #intent-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#weather-canvas { z-index: 2; }
+#board { z-index: 3; }
+#intent-canvas { z-index: 4; }
+#vfx-canvas { z-index: 5; }
+
+/* On-Board Circular Gilded Hero Oil-Portrait Medallion */
+.piece-hero-medallion {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid #f0ca69;
+  background: #16110a;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.9);
+  pointer-events: none;
+  z-index: 7;
+}
+.piece.ai .piece-hero-medallion { border-color: #e06a5e; }
+.piece-hero-medallion img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  filter: url(#ww2-oil-paint) contrast(1.12);
+  display: block;
+}
+
+/* Flanking / Isolation Status Micro Badge */
+.flank-badge {
+  position: absolute;
+  bottom: 11px;
+  right: -4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 2px;
+  background: #6b1a14;
+  border: 1px solid #f27c6e;
+  color: #ffe2dc;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 13px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.85);
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* Fog of War Overlay */
+.cell.fogged::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(12, 16, 18, 0.72) 0%, rgba(8, 11, 13, 0.86) 100%);
+  pointer-events: none;
+  z-index: 8;
+}
+.cell.fogged .piece.ai {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* Command Momentum CP Gauge */
+.cp-gauge-box {
+  background: rgba(10, 12, 9, 0.7);
+  border: 1px solid var(--line-brass);
+  border-radius: 2px;
+  padding: 6px 8px;
+  margin-bottom: 7px;
+}
+.cp-gauge-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-bright);
+  margin-bottom: 4px;
+}
+.cp-gauge-bar {
+  height: 6px;
+  background: rgba(0,0,0,0.55);
+  border: 1px solid var(--line);
+  border-radius: 1px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.cp-gauge-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9b6b20, #e5b84f, #fae08c);
+  transition: width 0.28s ease;
+}
+.cp-actions-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.cp-btn {
+  background: #1b2016;
+  color: var(--accent-bright);
+  border: 1px solid var(--line-brass);
+  border-radius: 2px;
+  padding: 4px 3px;
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: filter .14s;
+}
+.cp-btn:hover:not(:disabled) { filter: brightness(1.2); }
+.cp-btn:disabled { opacity: 0.36; cursor: not-allowed; filter: grayscale(0.8); }
+
+/* Tactical Clash Cut-in Banner (Filmstrip Style) */
+.clash-cutin-banner {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  margin-bottom: 5px;
+  background: linear-gradient(90deg, rgba(24, 34, 22, 0.96) 0%, rgba(18, 16, 14, 0.98) 50%, rgba(44, 18, 16, 0.96) 100%);
+  border: 1px solid var(--line-brass);
+  border-top: 2px solid var(--accent-bright);
+  border-bottom: 2px solid #c94438;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.78);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+.clash-cutin-banner.visible { opacity: 1; transform: translateY(0); }
+.clash-cutin-banner.fade-out { opacity: 0; transform: translateY(-4px); }
+.clash-side { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; }
+.clash-def { justify-content: flex-end; }
+.clash-thumb {
+  width: 44px; height: 48px; flex-shrink: 0; border-radius: 2px; overflow: hidden;
+  border: 1.5px solid var(--accent); background: #100e0b;
+}
+.clash-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; filter: url(#ww2-oil-paint); }
+.clash-thumb.defeated img { filter: grayscale(0.9) contrast(1.25) brightness(0.62); }
+.clash-tag { font-family: var(--font-mono); font-size: 10px; color: var(--accent); letter-spacing: 0.8px; }
+.clash-unit { font-family: var(--font-serif); font-size: 13px; font-weight: 800; color: #f6ebd2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clash-quote { font-size: 10.5px; color: var(--dim); font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clash-vs { font-size: 20px; color: var(--accent-bright); text-shadow: 0 0 10px rgba(240,196,90,0.6); }
+.clash-kia-stamp {
+  display: inline-block; margin-top: 2px; padding: 1px 6px;
+  border: 1.5px solid #e64a3c; color: #ff8e84; font-family: var(--font-mono);
+  font-size: 10px; font-weight: 800; letter-spacing: 1px; transform: rotate(-2deg);
+}
+
+/* 1940s Wartime Newspaper After-Action Report */
+.wartime-newspaper {
+  background: linear-gradient(180deg, #e7dec8 0%, #d8ccb0 100%);
+  color: #1c1914;
+  border: 2px solid #594b34;
+  padding: 18px 22px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 36px rgba(72, 54, 28, 0.25);
+  font-family: var(--font-serif);
+}
+.news-masthead {
+  text-align: center;
+  border-top: 3px double #2b241a;
+  border-bottom: 3px double #2b241a;
+  padding: 6px 0 8px;
+  margin-bottom: 12px;
+}
+.news-meta-line {
+  display: flex; justify-content: space-between; font-family: var(--font-mono);
+  font-size: 10.5px; color: #4d4232; border-bottom: 1px solid #8a7a60;
+  padding-bottom: 3px; margin-bottom: 5px;
+}
+.news-paper-title { font-size: 26px; font-weight: 900; letter-spacing: 4px; color: #17130e; }
+.news-paper-sub { font-size: 11px; letter-spacing: 2px; color: #594a36; margin-top: 2px; }
+.news-headline-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  border-bottom: 2px solid #2b241a; padding-bottom: 10px; margin-bottom: 12px;
+}
+.news-headline { font-size: 22px; font-weight: 900; line-height: 1.25; color: #14100c; }
+.news-grade-stamp {
+  flex-shrink: 0; width: 68px; height: 68px; border-radius: 50%;
+  border: 3px double #9e261e; color: #9e261e;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transform: rotate(-10deg); background: rgba(158, 38, 30, 0.07);
+}
+.news-grade-stamp.grade-S, .news-grade-stamp.grade-A { border-color: #1f5c2e; color: #1f5c2e; background: rgba(31, 92, 46, 0.08); }
+.news-grade-stamp b { font-size: 28px; line-height: 1; }
+.news-grade-stamp span { font-size: 9.5px; font-weight: 800; }
+.news-columns { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; margin-bottom: 10px; }
+@media (max-width: 680px) { .news-columns { grid-template-columns: 1fr; } }
+.news-lead { font-size: 14px; color: #1a1510 !important; margin-bottom: 6px; line-height: 1.6 !important; }
+.news-body { font-size: 13px; color: #362e23 !important; line-height: 1.65 !important; }
+.news-stats-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px;
+  border-top: 1px dashed #7a6b52; padding-top: 8px; text-align: center;
+}
+.news-stats-strip small { display: block; font-size: 10px; color: #5c4e3a; font-family: var(--font-mono); }
+.news-stats-strip b { font-size: 15px; color: #1a1510; font-family: var(--font-mono); }
+.news-mvp-box {
+  background: rgba(42, 34, 22, 0.09); border: 1px solid #7d6d52;
+  padding: 9px 10px; border-radius: 2px;
+}
+.news-mvp-title {
+  font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #6e1e18;
+  border-bottom: 1px solid #8c7b60; padding-bottom: 4px; margin-bottom: 7px;
+}
+.news-mvp-body { display: flex; gap: 10px; align-items: center; }
+.news-mvp-body b { display: block; font-size: 13.5px; color: #17130e; }
+.news-mvp-body small { display: block; font-size: 11px; color: #4f4230; margin-top: 2px; }
+.news-history-box {
+  border-top: 1px solid #7d6d52; padding-top: 8px; margin-top: 10px;
+}
+.news-history-box h4 { margin: 0 0 4px; font-size: 12px; color: #594932; letter-spacing: 1px; }
+.news-history-box p { font-size: 12px !important; color: #3b3226 !important; line-height: 1.6 !important; margin: 0 !important; }
+.wartime-newspaper .promo-toast-box {
+  background: rgba(138, 102, 32, 0.14); border-color: #7d5b1e; color: #1e1810;
+}
+.wartime-newspaper .promo-toast-box h4 { color: #6b4610; }

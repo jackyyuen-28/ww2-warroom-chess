@@ -38,6 +38,9 @@ let showMajorLabels = false;
 let autoZoomTheater = true;
 let hkDetailMapMode = true;
 let showThreatMap = false;
+let showEnemyIntent = false;
+let playAsAxis = false;
+let fogOfWarEnabled = false;
 let activeHintMove = null;
 let moveHistoryStack = [];
 let lastInspectedSquare = null;
@@ -67,9 +70,25 @@ function playTacticalSfx(kind, unitType) {
  * 2. Core Chess + WWII Terrain + Commander Rules Engine
  * ========================================================================== */
 function createState(bid, aiDiff) {
-  const battle = BATTLES[bid];
+  const rawBattle = BATTLES[bid];
+  const swapped = !!(playAsAxis && rawBattle && !rawBattle.isPuzzle);
+  const battle = swapped ? {
+    ...rawBattle,
+    flagP: rawBattle.flagA,
+    flagA: rawBattle.flagP,
+    playerSide: rawBattle.aiSide,
+    aiSide: rawBattle.playerSide,
+    playerDir: rawBattle.aiDir,
+    aiDir: rawBattle.playerDir,
+    pieces: { player: rawBattle.pieces.ai, ai: rawBattle.pieces.player },
+    objectiveText: `【歷史假想】扮演 ${rawBattle.aiSide}：殲滅或將死敵方司令部／旗艦，改寫 ${rawBattle.year} 年戰史！`,
+    loseText: "我方司令部／旗艦被攻陷，或回合耗盡。",
+    endCheck: null,
+  } : rawBattle;
+
   const stObj = {
     bid, battle, aiDiff: aiDiff || "veteran",
+    swapped,
     rows: battle.rows, cols: battle.cols,
     board: Array.from({ length: battle.rows }, () => Array(battle.cols).fill(null)),
     turn: "player",
@@ -84,6 +103,8 @@ function createState(bid, aiDiff) {
     cmdOrdersLeft: (selectedLoadout === "radio") ? 2 : 1,
     cmdCoverTurns: 0,
     telegraphFired: false,
+    cp: 35,
+    fogOfWar: !!(fogOfWarEnabled && !battle.isPuzzle),
   };
   for (const side of ["player", "ai"]) {
     for (const spec of battle.pieces[side]) {
@@ -101,8 +122,9 @@ function createState(bid, aiDiff) {
 function assignHeroesToBoard(stateObj) {
   if (!stateObj || !stateObj.battle || typeof WW2_HEROES === "undefined") return;
   const b = stateObj.battle;
-  const roster = (typeof BATTLE_HERO_MAP !== "undefined" && BATTLE_HERO_MAP[stateObj.bid])
+  const rawRoster = (typeof BATTLE_HERO_MAP !== "undefined" && BATTLE_HERO_MAP[stateObj.bid])
     || { p: b.p_heroes || [], a: b.a_heroes || [] };
+  const roster = stateObj.swapped ? { p: rawRoster.a || [], a: rawRoster.p || [] } : rawRoster;
 
   for (const side of ["player", "ai"]) {
     const heroIds = (side === "player" ? roster.p : roster.a) || [];
@@ -160,15 +182,46 @@ function canStand(def, ter, heroId) {
   return true;
 }
 
+function isFlanked(stObj, piece) {
+  if (!piece || !stObj) return false;
+  let adj = 0;
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const nr = piece.r + dr, nc = piece.c + dc;
+      if (!inBounds(stObj, nr, nc)) continue;
+      const o = stObj.board[nr][nc];
+      if (o && o.side !== piece.side && PIECE_DEFS[o.type]?.domain !== "air") adj++;
+    }
+  }
+  return adj >= 2;
+}
+
+function isEncircled(stObj, piece) {
+  if (!piece || !stObj || PIECE_DEFS[piece.type]?.domain === "air") return false;
+  let blocked = 0;
+  for (const [dr, dc] of DELTAS.rook) {
+    const nr = piece.r + dr, nc = piece.c + dc;
+    if (!inBounds(stObj, nr, nc)) { blocked++; continue; }
+    const o = stObj.board[nr][nc];
+    if (o && o.side !== piece.side) { blocked++; continue; }
+    const ter = terrAt(stObj, nr, nc);
+    if (ter && !canStand(PIECE_DEFS[piece.type], ter, piece.hero) && PIECE_DEFS[piece.type].domain === "land") blocked++;
+  }
+  return blocked === 4;
+}
+
 function isProtectedByCover(stObj, attacker, tr, tc) {
   const target = stObj.board[tr][tc];
-  if (!target || target.side !== "player" || attacker.side !== "ai") return false;
+  if (!target || target.side === attacker.side) return false;
   if (attacker.r == null || attacker.c == null) return false;
+  /* Flanking breakthrough: 2+ adjacent enemy ground units shatter ranged cover! */
+  if (isFlanked(stObj, target)) return false;
   const dist = Math.max(Math.abs(tr - attacker.r), Math.abs(tc - attacker.c));
-  if (stObj.cmdCoverTurns && stObj.cmdCoverTurns > 0 && dist > 2 && !PIECE_DEFS[target.type].isKing) return true;
+  if (target.side === "player" && stObj.cmdCoverTurns && stObj.cmdCoverTurns > 0 && dist > 2 && !PIECE_DEFS[target.type].isKing) return true;
   const tCode = terrCode(stObj, tr, tc);
   const isFort = (tCode === "B" || tCode === "H" || tCode === "t") ||
-    (stObj.loadout === "defense" && (tCode === "h" || tCode === "f"));
+    (target.side === "player" && stObj.loadout === "defense" && (tCode === "h" || tCode === "f"));
   if (isFort && dist > 3 && !PIECE_DEFS[target.type].vehicle && !PIECE_DEFS[target.type].isKing && attacker.type !== "bomber") {
     return true;
   }
@@ -959,6 +1012,7 @@ function showScreen(name, theme, factionKey) {
   for (const s of ["map", "brief", "game"]) $("screen-" + s).classList.toggle("hidden", s !== name);
   const fClass = (factionKey && typeof getFactionTheme === "function") ? (" " + getFactionTheme(factionKey).cssClass) : "";
   document.body.className = "theme-" + (theme || "map") + fClass;
+  if (name !== "game" && typeof WeatherLayer !== "undefined") WeatherLayer.stop();
   if (typeof WW2Audio !== "undefined") {
     WW2Audio.setMusicTheme(name === "map" ? "warroom" : (factionKey || "us"));
   }
@@ -975,8 +1029,10 @@ function forceIcons(pieces) {
 function openBrief(bid) {
   briefBid = bid; briefDiff = "veteran";
   const b = BATTLES[bid];
-  const pFaction = (typeof detectFactionKey === "function") ? detectFactionKey(b.flagP, bid, "player") : "us";
-  const aFaction = (typeof detectFactionKey === "function") ? detectFactionKey(b.flagA, bid, "ai") : "germany";
+  const effFlagP = (playAsAxis && !b.isPuzzle) ? b.flagA : b.flagP;
+  const effFlagA = (playAsAxis && !b.isPuzzle) ? b.flagP : b.flagA;
+  const pFaction = (typeof detectFactionKey === "function") ? detectFactionKey(effFlagP, playAsAxis ? "" : bid, "player") : "us";
+  const aFaction = (typeof detectFactionKey === "function") ? detectFactionKey(effFlagA, playAsAxis ? bid : "", "ai") : "germany";
   const fTheme = (typeof getFactionTheme === "function") ? getFactionTheme(pFaction) : null;
   showScreen("brief", b.theme, pFaction);
   const briefStamp = $("brief-hq-stamp");
@@ -1067,6 +1123,16 @@ function openBrief(bid) {
         </div>
         <div class="brief-card"><h3>戰前戰術配給</h3><div class="loadout-pick">${loadoutHtml}</div></div>
         <div class="brief-card"><h3>敵方參謀 AI 難度</h3><div class="ai-pick">${aiCards}</div></div>
+        <div class="brief-card"><h3>進階戰場模式（歷史假想／情報戰）</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sm ${playAsAxis ? "" : "ghost"}" id="btn-toggle-axis" style="flex:1">
+              ${playAsAxis ? "✓ 歷史假想：扮演敵方（軸心／對手）" : "陣營切換：史實預設陣營"}
+            </button>
+            <button class="btn sm ${fogOfWarEnabled ? "" : "ghost"}" id="btn-toggle-fow" style="flex:1">
+              ${fogOfWarEnabled ? "✓ 戰爭迷霧：開啟（偵察視野）" : "戰爭迷霧：關閉"}
+            </button>
+          </div>
+        </div>
         <div id="btn-start-row"><button class="btn big" id="btn-start">下達作戰命令 · 開戰</button></div>
       </div>
     </div>`;
@@ -1098,6 +1164,16 @@ function openBrief(bid) {
     playTacticalSfx("select"); selectedLoadout = el.dataset.ld;
     $("brief-body").querySelectorAll(".loadout-card").forEach(x => x.classList.toggle("selected", x === el));
   });
+  if ($("btn-toggle-axis")) $("btn-toggle-axis").onclick = () => {
+    playTacticalSfx("select");
+    playAsAxis = !playAsAxis;
+    openBrief(briefBid);
+  };
+  if ($("btn-toggle-fow")) $("btn-toggle-fow").onclick = () => {
+    playTacticalSfx("select");
+    fogOfWarEnabled = !fogOfWarEnabled;
+    openBrief(briefBid);
+  };
   $("btn-start").onclick = () => startBattle(briefBid, briefDiff);
 }
 
@@ -1135,6 +1211,8 @@ function startBattle(bid, diff) {
 
   buildBoard();
   buildLegend();
+  if (typeof applyCoreCampaignBonuses === "function") applyCoreCampaignBonuses(st);
+  if (typeof WeatherLayer !== "undefined") WeatherLayer.start($("weather-canvas"), st.battle);
   logMsg(st, `—— 作戰命令啟動：${st.battle.name}（${st.battle.year}）——`, "good");
   logMsg(st, `任務：${st.battle.objectiveText}`);
   const k = findKing(st, "player");
@@ -1179,8 +1257,13 @@ function computeSq() {
     stage.style.width = (st.cols * currentSq) + "px";
     stage.style.height = (st.rows * currentSq) + "px";
   }
+  const wc = $("weather-canvas");
+  if (wc) { wc.width = st.cols * currentSq; wc.height = st.rows * currentSq; }
+  const ic = $("intent-canvas");
+  if (ic) { ic.width = st.cols * currentSq; ic.height = st.rows * currentSq; }
   MapRenderer.renderTerrain($("terrain-canvas"), st.battle, currentSq);
   MapRenderer.renderVfxLayer($("vfx-canvas"), st, currentSq, activeHintMove);
+  renderEnemyIntentArrows();
 }
 window.addEventListener("resize", () => { if (st) computeSq(); });
 
@@ -1253,18 +1336,48 @@ function renderPieces() {
       if (window.heroSystemEnabled && p.hero && WW2_HEROES[p.hero]) {
         const h = WW2_HEROES[p.hero];
         div.classList.add("is-hero");
+        const pUrl = (typeof getHeroPortraitUrl === "function") ? getHeroPortraitUrl(h.id) : "";
+        if (pUrl) {
+          div.insertAdjacentHTML("beforeend", `<span class="piece-hero-medallion" title="${h.name}"><img src="${pUrl}" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'"/></span>`);
+        }
         div.insertAdjacentHTML("beforeend", `<span class="hero-tag">${h.short}</span>`);
       }
       if (p.vet) div.insertAdjacentHTML("beforeend", `<span class="vet-star" title="王牌老兵">★</span>`);
 
       const tCode = terrCode(st, r, c);
-      const isFort = ["B", "H", "t"].includes(tCode) || (st.loadout === "defense" && ["h", "f"].includes(tCode));
-      if (p.side === "player" && ((isFort && !def.vehicle) || st.cmdCoverTurns > 0)) {
+      const isFort = ["B", "H", "t"].includes(tCode) || (p.side === "player" && st.loadout === "defense" && ["h", "f"].includes(tCode));
+      const flanked = isFlanked(st, p);
+      if (flanked) {
+        div.insertAdjacentHTML("beforeend", `<span class="flank-badge" title="遭兩翼夾擊：遠程掩體失效！">破</span>`);
+      } else if (isEncircled(st, p)) {
+        div.insertAdjacentHTML("beforeend", `<span class="flank-badge" title="四面受阻：孤立狀態">孤</span>`);
+      } else if (p.side === "player" && ((isFort && !def.vehicle) || st.cmdCoverTurns > 0)) {
         div.insertAdjacentHTML("beforeend", `<span class="entrench-badge" title="掩體防護生效">盾</span>`);
       }
       cell.appendChild(div);
     }
   }
+
+  /* Optional Fog of War visibility overlay */
+  if (st.fogOfWar) {
+    const vis = Array.from({ length: st.rows }, () => Array(st.cols).fill(false));
+    for (const u of piecesOf(st, "player")) {
+      const rad = ["fighter", "bomber", "destroyer", "partisan", "commando", "mtb"].includes(u.type) ? 5 : 3;
+      for (let rr = Math.max(0, u.r - rad); rr <= Math.min(st.rows - 1, u.r + rad); rr++) {
+        for (let cc = Math.max(0, u.c - rad); cc <= Math.min(st.cols - 1, u.c + rad); cc++) {
+          if (Math.max(Math.abs(rr - u.r), Math.abs(cc - u.c)) <= rad) vis[rr][cc] = true;
+        }
+      }
+    }
+    for (let rr = 0; rr < st.rows; rr++) {
+      for (let cc = 0; cc < st.cols; cc++) {
+        const ce = cellEl(rr, cc);
+        if (ce) ce.classList.toggle("fogged", !vis[rr][cc]);
+      }
+    }
+  }
+
+  renderEnemyIntentArrows();
 
   if (st.lastMove) {
     cellEl(st.lastMove.fr, st.lastMove.fc).classList.add("lastmove");
@@ -1361,14 +1474,19 @@ function finishPlayerMove(mv) {
   if (moveHistoryStack.length > 15) moveHistoryStack.shift();
 
   activeHintMove = null;
-  const isCap = !!st.board[mv.tr][mv.tc];
-  const attackerType = st.board[mv.fr][mv.fc] ? st.board[mv.fr][mv.fc].type : "infantry";
+  const defenderSnap = st.board[mv.tr][mv.tc] ? { ...st.board[mv.tr][mv.tc] } : null;
+  const attackerSnap = st.board[mv.fr][mv.fc] ? { ...st.board[mv.fr][mv.fc] } : null;
+  const isCap = !!defenderSnap;
+  const attackerType = attackerSnap ? attackerSnap.type : "infantry";
   const isWater = terrAt(st, mv.tr, mv.tc)?.water;
   applyMove(st, mv);
 
   if (isCap) {
+    st.cp = Math.min(100, (st.cp || 0) + 20);
     playTacticalSfx("capture", attackerType);
     triggerImpactShake();
+    if (typeof ClashCutin !== "undefined") ClashCutin.show(attackerSnap, defenderSnap, st);
+    if (typeof WeatherLayer !== "undefined") WeatherLayer.addBattleSmoke(mv.tr, mv.tc, currentSq);
     if (typeof WW2VFX !== "undefined") {
       WW2VFX.playCapture($("vfx-canvas"), mv.fr, mv.fc, mv.tr, mv.tc, currentSq, attackerType);
     } else {
@@ -1393,13 +1511,18 @@ function finishPlayerMove(mv) {
   setTimeout(() => {
     const mv2 = aiChooseMove(st);
     if (mv2) {
-      const aiCap = !!st.board[mv2.tr][mv2.tc];
-      const aiType = st.board[mv2.fr][mv2.fc] ? st.board[mv2.fr][mv2.fc].type : "infantry";
+      const aiDefSnap = st.board[mv2.tr][mv2.tc] ? { ...st.board[mv2.tr][mv2.tc] } : null;
+      const aiAtkSnap = st.board[mv2.fr][mv2.fc] ? { ...st.board[mv2.fr][mv2.fc] } : null;
+      const aiCap = !!aiDefSnap;
+      const aiType = aiAtkSnap ? aiAtkSnap.type : "infantry";
       const aiWater = terrAt(st, mv2.tr, mv2.tc)?.water;
       applyMove(st, mv2);
       if (aiCap) {
+        st.cp = Math.min(100, (st.cp || 0) + 15);
         playTacticalSfx("capture", aiType);
         triggerImpactShake();
+        if (typeof ClashCutin !== "undefined") ClashCutin.show(aiAtkSnap, aiDefSnap, st);
+        if (typeof WeatherLayer !== "undefined") WeatherLayer.addBattleSmoke(mv2.tr, mv2.tc, currentSq);
         if (typeof WW2VFX !== "undefined") {
           WW2VFX.playCapture($("vfx-canvas"), mv2.fr, mv2.fc, mv2.tr, mv2.tc, currentSq, aiType);
         } else {
@@ -1410,6 +1533,7 @@ function finishPlayerMove(mv) {
       }
     }
     st.playerTurns++;
+    st.cp = Math.min(100, (st.cp || 0) + 12);
     if (st.cmdCoverTurns > 0) st.cmdCoverTurns--;
     if (st.playerTurns === 3 && !st.telegraphFired) {
       st.telegraphFired = true;
@@ -1611,18 +1735,96 @@ function renderTacticalUI() {
       </div>`;
     }
   }
+  const cpVal = Math.min(100, Math.max(0, st.cp || 0));
+  const myTurn = st.turn === "player" && !busy && !st.over;
   body.innerHTML = `
+    <div class="cp-gauge-box">
+      <div class="cp-gauge-head"><span>戰意指揮點數 (CP)</span><b>${cpVal} / 100</b></div>
+      <div class="cp-gauge-bar"><div class="cp-gauge-fill" style="width:${cpVal}%"></div></div>
+      <div class="cp-actions-row">
+        <button class="cp-btn" onclick="spendCP('cover')" ${myTurn && cpVal >= 30 ? "" : "disabled"} title="花費 30 CP：全軍獲得 2 回合遠程防彈掩護">30CP 掩體</button>
+        <button class="cp-btn" onclick="spendCP('recharge')" ${myTurn && cpVal >= 45 ? "" : "disabled"} title="花費 45 CP：重整全場將領主動絕技">45CP 充能</button>
+        <button class="cp-btn" onclick="spendCP('order')" ${myTurn && cpVal >= 65 ? "" : "disabled"} title="花費 65 CP：補發 1 次統帥部作戰指令">65CP 指令</button>
+      </div>
+    </div>
     <button class="cmd-order-btn" onclick="triggerCommanderOrder()" ${canOrder ? "" : "disabled"} title="${doc.orderDesc}">
       <span>${doc.orderName}</span>
       <span style="font-family:var(--font-mono);font-size:11px">餘 ${st.cmdOrdersLeft} 次</span>
     </button>
     ${heroHtml}
-    <div class="tactical-tools-row">
-      <button class="tac-tool-btn" onclick="undoLastTurn()" ${!busy && moveHistoryStack.length ? "" : "disabled"}>悔棋 (${moveHistoryStack.length})</button>
-      <button class="tac-tool-btn ${showThreatMap ? "active" : ""}" onclick="toggleThreatOverlay()">敵軍威脅網</button>
-      <button class="tac-tool-btn" onclick="requestTacticalHint()" ${st.turn === "player" && !busy && !st.over ? "" : "disabled"}>參謀建議</button>
+    <div class="tactical-tools-row" style="grid-template-columns:repeat(4,1fr)">
+      <button class="tac-tool-btn" onclick="undoLastTurn()" ${!busy && moveHistoryStack.length ? "" : "disabled"}>悔棋(${moveHistoryStack.length})</button>
+      <button class="tac-tool-btn ${showThreatMap ? "active" : ""}" onclick="toggleThreatOverlay()">威脅網</button>
+      <button class="tac-tool-btn ${showEnemyIntent ? "active" : ""}" onclick="toggleEnemyIntent()">敵意圖</button>
+      <button class="tac-tool-btn" onclick="requestTacticalHint()" ${myTurn ? "" : "disabled"}>參謀</button>
     </div>`;
 }
+
+window.spendCP = function(kind) {
+  if (!st || st.over || busy || st.turn !== "player") return;
+  if (kind === "cover" && (st.cp || 0) >= 30) {
+    st.cp -= 30;
+    st.cmdCoverTurns = Math.max(st.cmdCoverTurns || 0, 2);
+    playTacticalSfx("order");
+    logMsg(st, "戰意消耗 30 CP：緊急構築野戰工事，全軍獲得 2 回合遠程防彈掩護！", "good");
+    renderAll();
+  } else if (kind === "recharge" && (st.cp || 0) >= 45) {
+    st.cp -= 45;
+    for (const p of piecesOf(st, "player")) if (p.hero) p.heroSkillUsed = false;
+    playTacticalSfx("order");
+    logMsg(st, "戰意消耗 45 CP：前線士氣沸騰，所有存活將領主動絕技已重新充能！", "good");
+    renderAll();
+  } else if (kind === "order" && (st.cp || 0) >= 65) {
+    st.cp -= 65;
+    st.cmdOrdersLeft = (st.cmdOrdersLeft || 0) + 1;
+    playTacticalSfx("order");
+    logMsg(st, "戰意消耗 65 CP：最高統帥部批准增援，獲得額外 1 次陣營作戰指令！", "good");
+    renderAll();
+  }
+};
+
+function renderEnemyIntentArrows() {
+  const canvas = $("intent-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!showEnemyIntent || !st || st.over) return;
+
+  /* Find top 2 highest-value enemy capture threats (Into the Breach style) */
+  const aiMoves = allLegalMoves(st, "ai").filter(m => m.capture);
+  aiMoves.sort((a, b) => {
+    const va = PIECE_DEFS[st.board[a.tr][a.tc]?.type]?.value || 0;
+    const vb = PIECE_DEFS[st.board[b.tr][b.tc]?.type]?.value || 0;
+    return vb - va;
+  });
+  const top = aiMoves.slice(0, 2);
+  ctx.save();
+  for (const mv of top) {
+    const x1 = (mv.fc + 0.5) * currentSq, y1 = (mv.fr + 0.5) * currentSq;
+    const x2 = (mv.tc + 0.5) * currentSq, y2 = (mv.tr + 0.5) * currentSq;
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    ctx.strokeStyle = "rgba(245, 78, 66, 0.88)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255, 94, 78, 0.95)";
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 12 * Math.cos(a - 0.42), y2 - 12 * Math.sin(a - 0.42));
+    ctx.lineTo(x2 - 12 * Math.cos(a + 0.42), y2 - 12 * Math.sin(a + 0.42));
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+window.toggleEnemyIntent = function() {
+  showEnemyIntent = !showEnemyIntent;
+  playTacticalSfx("select");
+  renderTacticalUI();
+  renderEnemyIntentArrows();
+};
 
 function updateSelectedUnitPanel(r, c) {
   const box = $("sel-box"), badge = $("sel-coord-badge");
@@ -1748,28 +1950,41 @@ function showResult(end) {
   st.over = end;
   playTacticalSfx(end.result === "win" ? "win" : "lose");
   let honorHtml = "";
+  let campNextBid = null;
   if (end.result === "win") {
-    const res = recordBattleVictory(st);
-    const items = [res.isFirstClear ? `首次攻克【${st.battle.name}】！` : `再次告捷【${st.battle.name}】！`];
-    res.promotions.forEach(p => items.push(p));
-    res.newMedals.forEach(m => items.push(`獲頒勳章：<b>${m.name}</b>（${m.desc}）`));
-    honorHtml = `<div class="promo-toast-box"><h4>最高統帥部戰功通報</h4><ul>${items.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+    if (st.battle.isPuzzle && typeof markPuzzleSolved === "function") {
+      markPuzzleSolved(st.bid);
+    } else {
+      const res = recordBattleVictory(st);
+      const items = [res.isFirstClear ? `首次攻克【${st.battle.name}】！` : `再次告捷【${st.battle.name}】！`];
+      res.promotions.forEach(p => items.push(p));
+      res.newMedals.forEach(m => items.push(`獲頒勳章：<b>${m.name}</b>（${m.desc}）`));
+      if (typeof recordCampaignStageWin === "function") {
+        const cres = recordCampaignStageWin(st);
+        if (cres) {
+          campNextBid = cres.nextBid;
+          items.push(`核心軍團連戰推進：${cres.cur.stageIdx}/${cres.camp.stages.length}（王牌老兵已繼承！）`);
+        }
+      }
+      honorHtml = `<div class="promo-toast-box"><h4>最高統帥部戰功通報</h4><ul>${items.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+    }
   }
   renderAll();
-  const b = st.battle;
-  const map = { win: "作戰勝利", lose: "作戰失利", draw: "雙方停戰" };
-  openModal(`
-    <div class="result-big ${end.result}">${map[end.result]}</div>
-    <p style="text-align:center;color:var(--accent-bright)">${end.reason || ""}</p>
-    <p style="text-align:center">${end.result === "win" ? b.resultText.win : b.resultText.lose}</p>
-    ${honorHtml}
-    <h3>歷史檔案</h3>
-    <p class="dim">${b.history}</p>
-  `, [
-    { label: "再戰一場", cls: "btn", fn: () => { closeModal(); startBattle(st.bid, st.aiDiff); } },
-    { label: "調整難度與配給", cls: "btn ghost", fn: () => { closeModal(); openBrief(st.bid); } },
-    { label: "返回戰略作戰室", cls: "btn ghost", fn: () => { closeModal(); showScreen("map"); } },
-  ], false, true);
+  const modalHtml = (typeof NewspaperAAR !== "undefined")
+    ? NewspaperAAR.renderHTML(st, end, honorHtml)
+    : `<div class="result-big ${end.result}">${end.result === "win" ? "作戰勝利" : "作戰失利"}</div><p style="text-align:center">${end.reason || ""}</p>${honorHtml}`;
+  const btns = [];
+  if (campNextBid) {
+    btns.push({ label: "前進下一連戰戰役 →", cls: "btn", fn: () => { closeModal(); openBrief(campNextBid); } });
+  }
+  btns.push({ label: "再戰一場", cls: campNextBid ? "btn ghost" : "btn", fn: () => { closeModal(); startBattle(st.bid, st.aiDiff); } });
+  if (!st.battle.isPuzzle) {
+    btns.push({ label: "調整難度與配給", cls: "btn ghost", fn: () => { closeModal(); openBrief(st.bid); } });
+  } else {
+    btns.push({ label: "挑戰其他殘局", cls: "btn ghost", fn: () => { closeModal(); showPuzzlesModal(); } });
+  }
+  btns.push({ label: "返回戰略作戰室", cls: "btn ghost", fn: () => { closeModal(); showScreen("map"); } });
+  openModal(modalHtml, btns, true);
 }
 
 function updateHeaderRankBadge() {
@@ -2000,6 +2215,8 @@ window.addEventListener("DOMContentLoaded", () => {
   $("btn-honors-map").onclick = showHonorsModal;
   $("btn-saveload-map").onclick = () => showSaveLoadModal();
   $("btn-herocodex-map").onclick = () => showHeroCodex();
+  if ($("btn-campaigns-map")) $("btn-campaigns-map").onclick = () => showCoreCampaignsModal();
+  if ($("btn-puzzles-map")) $("btn-puzzles-map").onclick = () => showPuzzlesModal();
   $("btn-hero-sys-map").onclick = toggleHeroSystem;
   $("cmd-rank-pill").onclick = showHonorsModal;
 

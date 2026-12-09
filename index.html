@@ -46,6 +46,8 @@
     <div class="hdr-right">
       <div id="cmd-rank-pill" class="cmd-rank-pill" title="檢視軍銜與勳章館"></div>
       <button class="btn sm hero-sys-toggle-btn" id="btn-hero-sys-map">戰將系統：開</button>
+      <button class="btn sm" id="btn-campaigns-map">核心連戰</button>
+      <button class="btn sm" id="btn-puzzles-map">戰術殘局</button>
       <button class="btn sm" id="btn-herocodex-map">名將錄</button>
       <button class="btn sm" id="btn-honors-map">軍銜勳章</button>
       <button class="btn ghost sm" id="btn-saveload-map">存檔／讀檔</button>
@@ -158,12 +160,15 @@
   <div id="game-main">
     <div id="board-area">
       <div id="weather-telegraph-bar"></div>
+      <div id="clash-cutin-banner" class="clash-cutin-banner hidden"></div>
       <div id="ai-banner" class="army-banner"></div>
       <div id="board-with-labels">
         <div id="row-labels"></div>
         <div id="board-stage">
           <canvas id="terrain-canvas"></canvas>
+          <canvas id="weather-canvas"></canvas>
           <div id="board"></div>
+          <canvas id="intent-canvas"></canvas>
           <canvas id="vfx-canvas"></canvas>
         </div>
         <div id="col-labels"></div>
@@ -218,6 +223,8 @@
 <script src="heroes-data.js"></script>
 <script src="factions-and-media.js"></script>
 <script src="audio-and-vfx.js"></script>
+<script src="tactical-fx-ui.js"></script>
+<script src="campaigns-and-puzzles.js"></script>
 <script src="map-renderer.js"></script>
 <script src="worldmap-renderer.js"></script>
 <script src="engine.js"></script>
