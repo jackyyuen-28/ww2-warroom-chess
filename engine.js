@@ -82,8 +82,8 @@ function createState(bid, aiDiff) {
     flagA: rawBattle.flagP,
     playerSide: rawBattle.aiSide,
     aiSide: rawBattle.playerSide,
-    playerDir: (rawBattle.aiDir === rawBattle.playerDir) ? -rawBattle.aiDir : rawBattle.aiDir,
-    aiDir: rawBattle.playerDir,
+    playerDir: rawBattle.aiDir,
+    aiDir: (rawBattle.aiDir === rawBattle.playerDir) ? -rawBattle.playerDir : rawBattle.playerDir,
     promoRows: swappedPromo,
     zones: null,
     kind: "destroy",
@@ -541,6 +541,14 @@ function allLegalMoves(stObj, side) {
 
 function checkGameEnd(stObj) {
   if (stObj.over) return stObj.over;
+  if (!findKing(stObj, "ai")) {
+    stObj.over = { result: "win", reason: `${stObj.battle.aiSide}司令部／旗艦已被徹底摧毀！` };
+    return stObj.over;
+  }
+  if (!findKing(stObj, "player")) {
+    stObj.over = { result: "lose", reason: `${stObj.battle.playerSide}司令部／旗艦已被摧毀！` };
+    return stObj.over;
+  }
   const obj = stObj.battle.endCheck ? stObj.battle.endCheck(stObj) : null;
   if (obj) { stObj.over = obj; return obj; }
   const side = stObj.turn;

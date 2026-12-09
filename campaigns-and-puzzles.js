@@ -286,7 +286,7 @@ const TACTICAL_PUZZLES = [
     playerDir: -1, aiDir: 1, promotion: false,
     pieces: {
       player: [P("hq", 6, 4), P("commando", 4, 2), P("commando", 4, 5), P("partisan", 3, 3), P("artillery", 6, 1)],
-      ai:     [P("hq", 0, 4), P("tank", 1, 3), P("infantry", 1, 2), P("infantry", 2, 5)],
+      ai:     [P("hq", 0, 4), P("tank", 1, 2), P("infantry", 1, 1), P("infantry", 2, 5)],
     },
     briefing: "日軍戰車堵住正街，但台兒莊廢墟與民房正是大刀敢死隊躍進奇襲的絕佳掩護！",
     objectiveText: "在 4 回合內突襲並殲滅日軍指揮部！",
