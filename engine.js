@@ -72,14 +72,22 @@ function playTacticalSfx(kind, unitType) {
 function createState(bid, aiDiff) {
   const rawBattle = BATTLES[bid];
   const swapped = !!(playAsAxis && rawBattle && !rawBattle.isPuzzle);
+  const swappedPromo = (rawBattle && rawBattle.promoRows) ? {
+    player: rawBattle.promoRows.ai != null && rawBattle.promoRows.ai >= 0 ? rawBattle.promoRows.ai : undefined,
+    ai: rawBattle.promoRows.player != null && rawBattle.promoRows.player >= 0 ? rawBattle.promoRows.player : undefined,
+  } : undefined;
   const battle = swapped ? {
     ...rawBattle,
     flagP: rawBattle.flagA,
     flagA: rawBattle.flagP,
     playerSide: rawBattle.aiSide,
     aiSide: rawBattle.playerSide,
-    playerDir: rawBattle.aiDir,
+    playerDir: (rawBattle.aiDir === rawBattle.playerDir) ? -rawBattle.aiDir : rawBattle.aiDir,
     aiDir: rawBattle.playerDir,
+    promoRows: swappedPromo,
+    zones: null,
+    kind: "destroy",
+    track: null,
     pieces: { player: rawBattle.pieces.ai, ai: rawBattle.pieces.player },
     objectiveText: `【歷史假想】扮演 ${rawBattle.aiSide}：殲滅或將死敵方司令部／旗艦，改寫 ${rawBattle.year} 年戰史！`,
     loseText: "我方司令部／旗艦被攻陷，或回合耗盡。",
@@ -318,11 +326,18 @@ function genPieceMoves(stObj, r, c) {
   if (def.move === "pawn") {
     const dir = pawnDir(stObj, piece.side);
     const one = r + dir;
+    const fwdBlockedByTerrain = !inBounds(stObj, one, c) || (!stObj.board[one][c] && !canEnter(stObj, piece, one, c));
     if (inBounds(stObj, one, c) && canEnter(stObj, piece, one, c) && !stObj.board[one][c]) {
       push(one, c);
       const two = r + 2 * dir;
       if (r === piece.startR && inBounds(stObj, two, c) && !stObj.board[two][c] && canEnter(stObj, piece, two, c))
         push(two, c);
+    } else if (fwdBlockedByTerrain) {
+      /* Tactical riverbank/minefield/edge sidestep: infantry blocked by water/mines/edge can maneuver 1 tile laterally to reach a bridge or flank */
+      for (const dc of [-1, 1]) {
+        const tc = c + dc;
+        if (inBounds(stObj, r, tc) && !stObj.board[r][tc] && canEnter(stObj, piece, r, tc)) push(r, tc);
+      }
     }
     for (const dc of [-1, 1]) {
       const tc = c + dc;
@@ -339,6 +354,13 @@ function genPieceMoves(stObj, r, c) {
       const tr = r + dr, tc = c + dc;
       if (inBounds(stObj, tr, tc) && canEnter(stObj, piece, tr, tc)) push(tr, tc);
     }
+    /* MTB torpedo boats can also glide 1 tile orthogonally in narrow coastal channels */
+    if (piece.type === "mtb") {
+      for (const [dr, dc] of DELTAS.rook) {
+        const tr = r + dr, tc = c + dc;
+        if (inBounds(stObj, tr, tc) && !stObj.board[tr][tc] && canEnter(stObj, piece, tr, tc)) push(tr, tc);
+      }
+    }
   } else {
     for (const [dr, dc] of DELTAS[def.move]) {
       let tr = r + dr, tc = c + dc;
@@ -347,6 +369,13 @@ function genPieceMoves(stObj, r, c) {
         push(tr, tc);
         if (stObj.board[tr][tc]) break;
         tr += dr; tc += dc;
+      }
+    }
+    /* Artillery 1-step orthogonal tow/redeploy & diagonal warships 1-step coastal channel glide */
+    if (piece.type === "artillery" || piece.type === "cruiser" || piece.type === "sub") {
+      for (const [dr, dc] of DELTAS.rook) {
+        const tr = r + dr, tc = c + dc;
+        if (inBounds(stObj, tr, tc) && !stObj.board[tr][tc] && canEnter(stObj, piece, tr, tc)) push(tr, tc);
       }
     }
   }

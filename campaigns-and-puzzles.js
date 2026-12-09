@@ -175,7 +175,7 @@ const TACTICAL_PUZZLES = [
     terrain: [
       "~~~~~~~~",
       "~~~~~~~~",
-      "~~~..~~~",
+      "~~....~~",
       "~~~~~~~~",
       "~~....~~",
       "..cccc..",
@@ -217,8 +217,8 @@ const TACTICAL_PUZZLES = [
     ],
     playerDir: -1, aiDir: 1, promotion: false,
     pieces: {
-      player: [P("hq", 6, 4), P("katyusha", 5, 2), P("tank", 4, 5), P("infantry", 2, 4), P("infantry", 2, 3), P("commando", 4, 2)],
-      ai:     [P("hq", 1, 4), P("tank", 2, 5), P("artillery", 0, 3), P("infantry", 1, 3)],
+      player: [P("hq", 6, 4), P("katyusha", 5, 2), P("tank", 4, 5), P("infantry", 2, 4), P("infantry", 3, 3), P("commando", 4, 2)],
+      ai:     [P("hq", 1, 4), P("tank", 2, 3), P("artillery", 0, 3), P("infantry", 1, 3)],
     },
     briefing: "德軍司令部躲在碉堡掩體中！利用兩翼步兵側翼夾擊破除掩體防護，再用喀秋莎與 T-34 一舉殲滅！",
     objectiveText: "在 4 回合內攻陷德軍司令部（提示：兩名步兵鄰接夾擊可破除掩體）！",
@@ -286,7 +286,7 @@ const TACTICAL_PUZZLES = [
     playerDir: -1, aiDir: 1, promotion: false,
     pieces: {
       player: [P("hq", 6, 4), P("commando", 4, 2), P("commando", 4, 5), P("partisan", 3, 3), P("artillery", 6, 1)],
-      ai:     [P("hq", 0, 4), P("tank", 1, 4), P("infantry", 1, 2), P("infantry", 2, 5)],
+      ai:     [P("hq", 0, 4), P("tank", 1, 3), P("infantry", 1, 2), P("infantry", 2, 5)],
     },
     briefing: "日軍戰車堵住正街，但台兒莊廢墟與民房正是大刀敢死隊躍進奇襲的絕佳掩護！",
     objectiveText: "在 4 回合內突襲並殲滅日軍指揮部！",
@@ -319,8 +319,8 @@ const TACTICAL_PUZZLES = [
     ],
     playerDir: -1, aiDir: 1, promotion: false,
     pieces: {
-      player: [P("hq", 5, 3), P("engineer", 3, 2), P("commando", 3, 5), P("battleship", 5, 1), P("fighter", 4, 6)],
-      ai:     [P("hq", 0, 5), P("artillery", 0, 2), P("tank", 1, 5), P("infantry", 2, 4)],
+      player: [P("flagship", 5, 3), P("engineer", 3, 2), P("commando", 3, 5), P("battleship", 5, 1), P("fighter", 4, 6)],
+      ai:     [P("hq", 0, 5), P("artillery", 0, 2), P("tank", 1, 4), P("infantry", 2, 4)],
     },
     briefing: "海灘佈滿雷區與混凝土碉堡！以戰鬥工兵掃雷、遊騎兵躍上懸崖，配合戰列艦重炮粉碎大西洋壁壘！",
     objectiveText: "在 4 回合內摧毀德軍懸崖指揮部！",
