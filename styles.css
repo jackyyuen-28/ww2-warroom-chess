@@ -1650,8 +1650,9 @@ body.faction-japan .brief-card {
   #row-labels span, #col-labels span { font-size: 9.5px; }
 }
 
-/* ---------- 對局＋地圖：橫向矮屏（手機橫放） ---------- */
-@media (orientation: landscape) and (max-height: 500px) {
+/* ---------- 對局＋地圖：橫向矮屏（手機橫放，連 960x540 斷點空隙） ---------- */
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: landscape) and (max-height: 600px) and (max-width: 1100px) {
   #game-top { padding: 4px 8px; gap: 8px; min-height: 0; flex-wrap: nowrap; }
   #btn-game-back { min-height: 32px; flex: none; }
   #game-title {
@@ -1703,4 +1704,51 @@ body.faction-japan .brief-card {
   #battle-list-items { flex-direction: column; flex-wrap: nowrap; }
   .bl-item { flex: none; }
   #brief-body { padding: 10px 14px 28px; }
+}
+
+/* ==========================================================================
+ * MOBILE SCROLL FIX (2026-12-12 v2)
+ * 用戶實測：手機無法滑動畫面。根源：body overflow:hidden + .screen 鎖死
+ * 100dvh，成版唔捲得，淨係靠細面板內部捲——手指撳喺地圖／棋盤／按鈕
+ * 上面滑就完全唔郁，面板內捲又會俾重繪重置。改法：直向手機成版自然
+ * 捲動（棋盤置頂、面板喺下面全高展開，喺邊度滑都捲到），橫向矮屏
+ * 保留並排但明示 touch-action: pan-y。桌面版不變。
+ * ========================================================================== */
+@media (max-width: 980px) and (orientation: portrait) {
+  html, body { overflow-x: hidden; overflow-y: auto; height: auto; }
+  body { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  .screen { height: auto; min-height: 100vh; min-height: 100dvh; }
+
+  /* 地圖：成版捲，戰役列表全高展開唔再困喺細框內捲 */
+  #map-main { flex: none; }
+  #battle-list { flex: none; max-height: none; }
+  #battle-list-items { overflow: visible; flex: none; flex-direction: column; flex-wrap: nowrap; }
+  .bl-item { flex: none; width: 100%; }
+  .bl-filter-wrap { position: sticky; top: 0; z-index: 25; background: var(--panel, #171a14); padding: 6px 0; }
+
+  /* 簡報：成版捲，頂欄黏頂方便返轉頭 */
+  #brief-header { position: sticky; top: 0; z-index: 30; }
+  #brief-body { flex: none; overflow: visible; }
+
+  /* 對局：棋盤置頂、面板全高喺下面，成版捲；頂欄黏頂 */
+  #game-top { position: sticky; top: 0; z-index: 30; }
+  #game-main { flex: none; overflow: visible; }
+  #side-panel { overflow: visible; flex: none; height: auto; }
+  .panel-card.grow { min-height: 170px; }
+  #battle-log { max-height: 260px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+
+  /* 邊度撳住滑都要捲到：棋盤／地圖／按鈕一律容許直向平移 */
+  #board-area, #board-with-labels, #board, .cell, #map-wrap, #worldmap-stage,
+  #side-panel, .panel-card, button, .btn, .bl-item, .map-legend-item {
+    touch-action: pan-y;
+  }
+  button, .btn, .cell, .bl-item { touch-action: manipulation; }
+}
+
+/* 橫向矮屏（連 960x540 呢類斷點空隙）：並排保留，面板／列表明示可觸控捲 */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1100px) {
+  #side-panel, #battle-list-items, #brief-body, #modal-box, #battle-log {
+    touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  }
+  button, .btn, .cell, .bl-item { touch-action: manipulation; }
 }

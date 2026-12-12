@@ -1008,7 +1008,7 @@ function buildMap() {
   const headSmall = document.querySelector("#battle-list .bl-head small");
   if (headSmall) headSmall.textContent = `戰役檔案 ${filtered.length} / ${BATTLE_ORDER.length} · 已攻克 ${Object.keys(userProfile.wonBattles).length} 役`;
   const hint = $("map-hint");
-  if (hint) hint.innerHTML = `當前視角：<b>${thMeta.name}</b> · 游標移至圖釘檢視情報，點擊進入作戰簡報`;
+  if (hint) hint.innerHTML = `當前視角：<b>${thMeta.name}</b> · 點擊圖釘或下方戰役檔案進入作戰簡報 · 可上下滑動畫面`;
 }
 
 function highlightPin(bid, on) {
@@ -1050,6 +1050,7 @@ function hidePinHoverCard() { const c = $("map-hover-card"); if (c) c.classList.
  * ========================================================================== */
 function showScreen(name, theme, factionKey) {
   for (const s of ["map", "brief", "game"]) $("screen-" + s).classList.toggle("hidden", s !== name);
+  window.scrollTo(0, 0); // 手機成版捲動：切換畫面返去頂，唔好停喺上一版捲落嘅位置
   const fClass = (factionKey && typeof getFactionTheme === "function") ? (" " + getFactionTheme(factionKey).cssClass) : "";
   document.body.className = "theme-" + (theme || "map") + fClass;
   if (name !== "game" && typeof WeatherLayer !== "undefined") WeatherLayer.stop();
@@ -1305,9 +1306,9 @@ function computeSq() {
     }
     availW = area.clientWidth - frameW;
     if (getComputedStyle(main).flexDirection === "column") {
-      // 直向：棋盤置頂，預留至少約 200px 俾下方可捲動面板；
-      // 天氣欄／雙方橫幅喺 buildBoard 時未填內容，量度會偏細，要設下限
-      availH = main.clientHeight - 200 - Math.max(siblingsH, 90) - frameH;
+      // 直向：成版捲動，面板喺棋盤下面全高展開，唔使喺一屏內預留面板位；
+      // 棋盤高度上限約六成畫面，確保下方控制面板露到頭、知可以向下滑
+      availH = Math.round(window.innerHeight * 0.60) - frameH;
     } else {
       // 橫向矮屏／平板：棋盤區高度就係上限（同樣預留橫幅高度下限）
       availH = area.clientHeight - Math.max(siblingsH, 68) - frameH;
@@ -1331,9 +1332,19 @@ function computeSq() {
   MapRenderer.renderVfxLayer($("vfx-canvas"), st, currentSq, activeHintMove);
   renderEnemyIntentArrows();
 }
-window.addEventListener("resize", () => { if (st) computeSq(); });
-window.addEventListener("orientationchange", () => { setTimeout(() => { if (st) computeSq(); }, 120); });
-if (window.visualViewport) window.visualViewport.addEventListener("resize", () => { if (st) computeSq(); });
+// 手機捲動時瀏覽器工具列收合會觸發 resize/visualViewport resize，闊度冇變
+// 就唔好重算棋盤，否則滑動途中棋盤會跳大跳細
+let lastWinW = window.innerWidth;
+function onWinResize() {
+  if (!st) return;
+  const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  if (coarse && Math.abs(window.innerWidth - lastWinW) < 2) return;
+  lastWinW = window.innerWidth;
+  computeSq();
+}
+window.addEventListener("resize", onWinResize);
+window.addEventListener("orientationchange", () => { setTimeout(() => { lastWinW = window.innerWidth; if (st) computeSq(); }, 120); });
+if (window.visualViewport) window.visualViewport.addEventListener("resize", onWinResize);
 
 function cellEl(r, c) { return $("board").querySelector(`.cell[data-r="${r}"][data-c="${c}"]`); }
 
