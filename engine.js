@@ -1008,7 +1008,7 @@ function buildMap() {
   const headSmall = document.querySelector("#battle-list .bl-head small");
   if (headSmall) headSmall.textContent = `戰役檔案 ${filtered.length} / ${BATTLE_ORDER.length} · 已攻克 ${Object.keys(userProfile.wonBattles).length} 役`;
   const hint = $("map-hint");
-  if (hint) hint.innerHTML = `當前視角：<b>${thMeta.name}</b> · 點擊圖釘或下方戰役檔案進入作戰簡報 · 可上下滑動畫面`;
+  if (hint) hint.innerHTML = `當前視角：<b>${thMeta.name}</b> · 點按圖釘或下方戰役檔案進入作戰簡報`;
 }
 
 function highlightPin(bid, on) {
@@ -1053,6 +1053,7 @@ function showScreen(name, theme, factionKey) {
   window.scrollTo(0, 0); // 手機成版捲動：切換畫面返去頂，唔好停喺上一版捲落嘅位置
   const fClass = (factionKey && typeof getFactionTheme === "function") ? (" " + getFactionTheme(factionKey).cssClass) : "";
   document.body.className = "theme-" + (theme || "map") + fClass;
+  document.body.classList.add("screen-" + name);
   if (name !== "game" && typeof WeatherLayer !== "undefined") WeatherLayer.stop();
   if (typeof WW2Audio !== "undefined") {
     WW2Audio.setMusicTheme(name === "map" ? "warroom" : (factionKey || "us"));
@@ -1306,9 +1307,9 @@ function computeSq() {
     }
     availW = area.clientWidth - frameW;
     if (getComputedStyle(main).flexDirection === "column") {
-      // 直向：成版捲動，面板喺棋盤下面全高展開，唔使喺一屏內預留面板位；
-      // 棋盤高度上限約六成畫面，確保下方控制面板露到頭、知可以向下滑
-      availH = Math.round(window.innerHeight * 0.60) - frameH;
+      // 直向一屏作戰：頂欄 48 + 底部操作列約 64 + 分頁面板至少約 170，
+      // 棋盤用餘下高度（多數闊度受限，面板用盡剩餘空間，唔使成版滑）
+      availH = window.innerHeight - 48 - 64 - 176 - siblingsH - frameH;
     } else {
       // 橫向矮屏／平板：棋盤區高度就係上限（同樣預留橫幅高度下限）
       availH = area.clientHeight - Math.max(siblingsH, 68) - frameH;
@@ -2381,7 +2382,7 @@ window.addEventListener("DOMContentLoaded", () => {
   $("btn-toggle-labels").onclick = () => {
     showMajorLabels = !showMajorLabels;
     $("btn-toggle-labels").classList.toggle("active", !showMajorLabels);
-    $("btn-toggle-labels").textContent = showMajorLabels ? "常駐重點地標" : "純光點懸停顯名";
+    $("btn-toggle-labels").textContent = showMajorLabels ? "常駐重點地標" : "純光點・點按顯名";
     buildMap();
   };
   $("btn-toggle-zoom").onclick = () => {
@@ -2415,3 +2416,142 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+/* ==========================================================================
+ * 手機一屏作戰 UI（2026-12-12 v3）
+ * 直向 ≤980px：底部操作列切換分頁面板，面板內容係搬入嘅原有卡片
+ * （技能=控制台卡、情報=選中單位/地形/兵力、任務=目標/戰報、
+ * 更多=頂欄掣列），唔複製掣，CP／技能／悔棋狀態永遠同原版同步。
+ * 選棋小卡同頂欄回合/CP chips 由 interval 同步 st 狀態。
+ * 轉返桌面／橫向時卡片自動搬回原位。
+ * ========================================================================== */
+(function mobileOneScreen() {
+  const mq = window.matchMedia("(max-width: 980px) and (orientation: portrait)");
+  const SHEETS = {
+    skills:  { title: "⚔ 技能 · 指揮控制台", cards: ["cmd-console-card"] },
+    info:    { title: "情報 · 單位與戰場", cards: ["sel-card", "terrain-card", "forces-card"] },
+    mission: { title: "任務 · 目標與戰報", cards: ["obj-card", "log-card"] },
+    more:    { title: "更多 · 作戰室功能", cards: [] } // top-btns 另行搬入
+  };
+  let openName = null;
+  const sheetBodyEl = document.getElementById("m-sheet-body");
+  let autoOpenedFor = null;
+  const homes = new Map(); // el -> {parent, next}
+  function remember(el) {
+    if (el && !homes.has(el)) homes.set(el, { parent: el.parentNode, next: el.nextSibling });
+  }
+  function restoreAll() {
+    for (const [el, h] of homes) {
+      if (h.next && h.next.parentNode === h.parent) h.parent.insertBefore(el, h.next);
+      else h.parent.appendChild(el);
+    }
+    homes.clear();
+  }
+  function closeSheet() {
+    openName = null;
+    restoreAll();
+    const sh = document.getElementById("m-sheet");
+    if (sh) sh.classList.add("hidden");
+    document.querySelectorAll(".m-act[data-sheet]").forEach(b => b.classList.remove("active"));
+  }
+  function openSheet(name) {
+    if (!mq.matches) return;
+    if (openName === name) { closeSheet(); return; }
+    restoreAll();
+    openName = name;
+    const body = document.getElementById("m-sheet-body");
+    const title = document.getElementById("m-sheet-title");
+    if (!body) return;
+    title.textContent = SHEETS[name].title;
+    for (const id of SHEETS[name].cards) {
+      const el = document.getElementById(id);
+      if (el) { remember(el); body.appendChild(el); }
+    }
+    if (name === "more") {
+      const tb = document.querySelector("#game-top .top-btns");
+      if (tb) { remember(tb); body.appendChild(tb); }
+    }
+    document.getElementById("m-sheet").classList.remove("hidden");
+    body.scrollTop = 0;
+    document.querySelectorAll(".m-act[data-sheet]").forEach(b =>
+      b.classList.toggle("active", b.dataset.sheet === name));
+  }
+  window.__mOpenSheet = openSheet;
+  window.__mCloseSheet = closeSheet;
+
+  document.querySelectorAll(".m-act[data-sheet]").forEach(b =>
+    b.addEventListener("click", () => openSheet(b.dataset.sheet)));
+  const closeBtn = document.getElementById("m-sheet-close");
+  if (closeBtn) closeBtn.addEventListener("click", closeSheet);
+  const undoBtn = document.getElementById("m-undo");
+  if (undoBtn) undoBtn.addEventListener("click", () => { if (typeof undoLastTurn === "function") undoLastTurn(); });
+  const peek = document.getElementById("m-peek");
+  if (peek) peek.addEventListener("click", () => openSheet("info"));
+
+  /* 面板內手動觸控拖捲：唔靠瀏覽器內部捲（實測有啲環境拖唔郁），
+     手指拖幾多、scrollTop 跟幾多；拖過門檻就唔觸發掣嘅 click */
+  if (sheetBodyEl) {
+    let ty = null, moved = 0;
+    sheetBodyEl.addEventListener("touchstart", e => {
+      ty = e.touches[0].clientY; moved = 0;
+    }, { passive: true });
+    sheetBodyEl.addEventListener("touchmove", e => {
+      if (ty == null) return;
+      const y = e.touches[0].clientY, dy = y - ty;
+      if (Math.abs(dy) > 2) {
+        sheetBodyEl.scrollTop -= dy;
+        moved += Math.abs(dy);
+        ty = y;
+        e.preventDefault();
+      }
+    }, { passive: false });
+    sheetBodyEl.addEventListener("click", e => {
+      if (moved > 12) { e.stopPropagation(); e.preventDefault(); moved = 0; }
+    }, true);
+  }
+
+  /* 喺技能面板發動技能/CP/指令/工具後自動收面板，即刻睇到棋盤結果 */
+  if (sheetBodyEl) sheetBodyEl.addEventListener("click", e => {
+    if (e.target.closest(".hero-skill-btn, .cmd-order-btn, .cp-btn, .tac-tool-btn")) {
+      setTimeout(closeSheet, 60);
+    }
+  });
+
+  function sync() {
+    const gameVisible = !document.getElementById("screen-game").classList.contains("hidden");
+    if (!mq.matches) { if (openName) closeSheet(); return; }
+    if (!gameVisible) return;
+    // 入對局預設開技能面板一次（棋盤下有位，唔遮棋盤）；用戶收起後唔好自動再開
+    if (st && autoOpenedFor !== st) { autoOpenedFor = st; if (!openName) openSheet("skills"); }
+    const tc = document.getElementById("m-turn-chip");
+    const cc = document.getElementById("m-cp-chip");
+    if (st && tc && cc) {
+      const lim = st.battle && st.battle.turnLimit;
+      tc.textContent = st.over ? "戰役結束"
+        : busy ? "敵軍思考中…"
+        : `回合 ${st.playerTurns + 1}${lim ? "/" + lim : ""} · 我軍`;
+      tc.className = "m-chip " + (st.over ? "" : busy ? "foe" : "you");
+      cc.textContent = `CP ${Math.min(100, Math.max(0, st.cp || 0))}`;
+    }
+    if (undoBtn) {
+      const n = (typeof moveHistoryStack !== "undefined") ? moveHistoryStack.length : 0;
+      undoBtn.textContent = n ? `悔棋(${n})` : "悔棋";
+      undoBtn.disabled = !n || busy;
+    }
+    if (peek) {
+      const p = (st && selected) ? st.board[selected.r][selected.c] : null;
+      if (p) {
+        const def = PIECE_DEFS[p.type];
+        const h = (window.heroSystemEnabled && p.hero && WW2_HEROES[p.hero]) ? WW2_HEROES[p.hero] : null;
+        const caps = selMoves.filter(m => m.capture).length;
+        peek.innerHTML = `<b>${h ? h.short + " · " : ""}${def.name}</b> ${coordName(st, selected.r, selected.c)}`
+          + ` <span class="peek-sub">可移動 ${selMoves.length} 格${caps ? ` · 可殲敵 ${caps}` : ""} · 點綠格移動，點此睇情報</span>`;
+        peek.classList.remove("hidden");
+      } else {
+        peek.classList.add("hidden");
+      }
+    }
+  }
+  setInterval(sync, 250);
+  if (mq.addEventListener) mq.addEventListener("change", () => { if (!mq.matches) closeSheet(); else sync(); });
+})();

@@ -1752,3 +1752,158 @@ body.faction-japan .brief-card {
   }
   button, .btn, .cell, .bl-item { touch-action: manipulation; }
 }
+
+/* ==========================================================================
+ * MOBILE ONE-SCREEN BATTLE (2026-12-12 v3「一屏作戰版」)
+ * 用戶：成版滑動玩得到但唔 user friendly——棋盤同面板上下分離，每回合
+ * 滑落去用技能／睇情報再滑返上去。改法：直向對局鎖定一屏（100dvh，
+ * 唔使成版滑）：頂部一列狀態（戰役名／回合／CP）、棋盤按闊度最大、
+ * 棋盤下固定分頁面板（技能／情報／任務／更多，原有卡片搬入抽屜區，
+ * 內部觸控捲）、選棋小卡、底部拇指操作列。棋盤闊度受限、高度有餘，
+ * 面板用盡餘下高度，開關面板唔會遮／推走棋盤。桌面版不變。
+ * ========================================================================== */
+#m-actionbar, #m-sheet, #m-peek, .m-chip { display: none; }
+
+@media (max-width: 980px) and (orientation: portrait) {
+  /* ---- 對局一屏鎖定 ---- */
+  body.screen-game { overflow: hidden; height: 100vh; height: 100dvh; }
+  #screen-game { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  #game-top {
+    position: static; flex-wrap: nowrap; gap: 6px; padding: 5px 8px;
+    min-height: 48px; max-height: 48px; overflow: hidden;
+  }
+  #btn-game-back { min-height: 38px; flex: none; padding: 5px 8px; }
+  #game-title {
+    flex: 1 1 auto; min-width: 0; font-size: 13px; letter-spacing: .3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #faction-hq-pill, #turn-box, #game-top .top-btns { display: none; }
+  .m-chip {
+    display: inline-flex; align-items: center; flex: none;
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+    color: var(--accent-bright); border: 1px solid var(--line-brass);
+    border-radius: 999px; padding: 4px 8px; background: rgba(0,0,0,.35);
+    white-space: nowrap;
+  }
+  #m-turn-chip.you { color: #8cd474; }
+  #m-turn-chip.foe { color: #e86158; }
+
+  #game-main { flex: 0 0 auto; flex-direction: column; gap: 0; padding: 6px 8px 2px; overflow: visible; }
+  #board-area { flex: 0 0 auto; width: 100%; justify-content: flex-start; gap: 3px; min-height: 0; }
+  #weather-telegraph-bar, #recon-bar { display: none; }
+  .army-banner {
+    font-size: 11px; gap: 3px 6px; flex-wrap: nowrap; max-width: 100%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 18px;
+  }
+  .army-banner .lost svg { width: 13px; height: 13px; }
+  #board-with-labels { grid-template-columns: 18px auto; grid-template-rows: auto 16px; padding: 4px 6px 2px 2px; }
+  #row-labels span, #col-labels span { font-size: 9.5px; }
+  #side-panel { display: none; }
+
+  /* ---- 分頁面板（棋盤下，餘下高度，內部捲） ---- */
+  #m-sheet {
+    display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0;
+    margin: 4px 8px 0; border: 1px solid var(--line-brass); border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, var(--panel), var(--panel2));
+    overflow: hidden;
+  }
+  #m-sheet.hidden { display: none; }
+  #m-sheet-head {
+    flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 12px; border-bottom: 1px dashed var(--line);
+    font-family: var(--font-serif); font-weight: 700; letter-spacing: 2px;
+    color: var(--accent-bright); font-size: 13.5px;
+  }
+  #m-sheet-close {
+    width: 38px; height: 34px; font-size: 15px; cursor: pointer;
+    background: rgba(0,0,0,.3); color: var(--text);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  #m-sheet-body {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    overscroll-behavior: contain; padding: 8px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  #m-sheet-body .panel-card { padding: 8px 10px; flex: none; }
+  #m-sheet-body .panel-card.grow { min-height: 0; }
+  #m-sheet-body #battle-log { max-height: none; overflow: visible; }
+  #m-sheet-body .cmd-order-btn, #m-sheet-body .hero-skill-btn,
+  #m-sheet-body .tac-tool-btn, #m-sheet-body .cp-btn { min-height: 44px; font-size: 13px; }
+  #m-sheet-body .top-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  #m-sheet-body .top-btns .btn { flex: 1 1 30%; min-height: 46px; font-size: 13px; }
+  #m-sheet-body .music-track-pill { display: inline-flex; align-items: center; min-height: 46px; }
+
+  /* ---- 選棋小卡 ---- */
+  #m-peek {
+    display: block; flex: none; margin: 6px 8px 0; padding: 8px 12px;
+    min-height: 50px; text-align: left; cursor: pointer;
+    background: linear-gradient(180deg, #2b2110, #171106);
+    border: 1px solid #c9a14a; border-radius: 6px; color: var(--text);
+    font-family: inherit; font-size: 13px; line-height: 1.4;
+    touch-action: manipulation;
+  }
+  #m-peek.hidden { display: none; }
+  #m-peek b { color: var(--accent-bright); font-size: 14.5px; }
+  #m-peek .peek-sub { color: var(--dim); font-size: 11.5px; }
+
+  /* ---- 底部拇指操作列 ---- */
+  #m-actionbar {
+    display: flex; flex: none; gap: 6px;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, #1d2119, #101208);
+    border-top: 2px solid var(--line-brass);
+  }
+  .m-act {
+    flex: 1; min-height: 50px; cursor: pointer; touch-action: manipulation;
+    font-family: var(--font-serif); font-weight: 700; font-size: 14.5px;
+    letter-spacing: 1px; color: var(--text);
+    background: linear-gradient(180deg, #262b1e, #171b12);
+    border: 1px solid var(--line-brass); border-radius: 6px;
+  }
+  .m-act.primary {
+    flex: 1.35; color: #181309;
+    background: linear-gradient(180deg, #d8b25c, #a88233);
+    border-color: #ebcc7c;
+  }
+  .m-act.active { outline: 2px solid var(--accent-bright); outline-offset: -2px; }
+  .m-act:disabled { opacity: .38; }
+
+  /* ---- 地圖第一屏壓縮 ---- */
+  #map-header { padding: 6px 10px; gap: 4px; }
+  #map-header h1 { font-size: 18px; letter-spacing: 3px; }
+  .subtitle { font-size: 10px; }
+  .hdr-right .btn, .hdr-right .cmd-rank-pill { min-height: 32px; }
+  #map-top-bar {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  #map-top-bar::-webkit-scrollbar { display: none; }
+  .map-legend-pills, .map-ctrl-btns { flex: none; flex-wrap: nowrap; white-space: nowrap; }
+  #map-hint { font-size: 10.5px; padding: 3px 8px; margin-top: 4px; }
+  #map-wrap { padding: 6px 8px; }
+
+  /* ---- 簡報：開戰掣黏底 ---- */
+  #btn-start-row {
+    position: fixed; left: 12px; right: 12px; bottom: 0; z-index: 40;
+    padding: 14px 0 calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, transparent, var(--bg) 40%);
+  }
+  #brief-body { padding-bottom: 110px; }
+}
+
+/* 橫向矮屏：保留並排一屏，唔出底部操作列（面板喺右邊） */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1100px) {
+  #m-actionbar, #m-sheet, #m-peek, .m-chip { display: none !important; }
+}
+
+@media (max-width: 980px) and (orientation: portrait) {
+  #m-sheet-body, #m-sheet-body * { touch-action: pan-y; }
+}
+
+@media (max-width: 980px) and (orientation: portrait) {
+  #m-sheet-body .card-title { display: none; } /* 面板頂已有標題 */
+  #m-sheet-body .cp-gauge-box { padding: 6px 8px; }
+  #m-sheet-body .hero-skill-btn { padding: 4px 8px; }
+  #m-sheet-body .hero-skill-bar { margin: 4px 0; padding: 4px 6px; }
+}

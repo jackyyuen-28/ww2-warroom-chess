@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>烽煙棋局 · 二戰作戰室實感戰略象棋</title>
-<link rel="stylesheet" href="styles.css?v=20261212s">
+<link rel="stylesheet" href="styles.css?v=20261212o">
 </head>
 <body class="theme-map">
 <!-- Museum Oil-Painting SVG Filter Pipeline (Rembrandt Glaze + Impasto Brushstroke + Linen Canvas) -->
@@ -41,7 +41,7 @@
   <header id="map-header">
     <div class="hdr-left">
       <h1>烽煙棋局 <span class="stamp-badge">SUPREME HQ // 機密作戰室</span></h1>
-      <div class="subtitle">第二次世界大戰 · 實景連續地形戰略棋局 <span class="ver">1931 — 1945 · 120場歷史戰役 · 手機滑動版 v20261212s</span></div>
+      <div class="subtitle">第二次世界大戰 · 實景連續地形戰略棋局 <span class="ver">1931 — 1945 · 120場歷史戰役 · 一屏作戰版 v20261212o</span></div>
     </div>
     <div class="hdr-right">
       <div id="cmd-rank-pill" class="cmd-rank-pill" title="檢視軍銜與勳章館"></div>
@@ -74,7 +74,7 @@
         </div>
         <div class="map-ctrl-btns">
           <button class="map-mini-btn active" id="btn-toggle-hkmap" style="display:none">1941香港沙盤</button>
-          <button class="map-mini-btn active" id="btn-toggle-labels">純光點懸停顯名</button>
+          <button class="map-mini-btn active" id="btn-toggle-labels">純光點・點按顯名</button>
           <button class="map-mini-btn active" id="btn-toggle-zoom">戰區自動縮放：開</button>
         </div>
       </div>
@@ -95,7 +95,7 @@
       </div>
 
       <div id="map-hover-card"></div>
-      <div id="map-hint">點擊戰略圖釘或下方戰役檔案進入作戰簡報 · 可上下滑動畫面</div>
+      <div id="map-hint">點按戰略圖釘或下方戰役檔案進入作戰簡報</div>
     </div>
 
     <aside id="battle-list">
@@ -144,6 +144,8 @@
       <span id="turn-indicator"></span>
       <span id="thinking" class="hidden">敵方參謀作業中<span class="dots">…</span></span>
     </div>
+    <span id="m-turn-chip" class="m-chip"></span>
+    <span id="m-cp-chip" class="m-chip"></span>
     <div class="top-btns">
       <button class="btn ghost sm" id="btn-map-style" title="切換連續實景航空圖／二戰參謀紙地圖 [G]">圖資：實景航空</button>
       <button class="btn sm hero-sys-toggle-btn" id="btn-hero-sys-game">戰將：開</button>
@@ -208,6 +210,20 @@
       </div>
     </div>
   </div>
+
+  <!-- 手機一屏作戰：分頁面板（原有卡片搬入，唔複製掣）+ 選棋小卡 + 底部操作列 -->
+  <div id="m-sheet" class="hidden">
+    <div id="m-sheet-head"><span id="m-sheet-title">技能</span><button id="m-sheet-close" aria-label="關閉面板">✕</button></div>
+    <div id="m-sheet-body"></div>
+  </div>
+  <button id="m-peek" class="hidden"></button>
+  <nav id="m-actionbar">
+    <button class="m-act primary" data-sheet="skills">⚔ 技能</button>
+    <button class="m-act" data-sheet="info">情報</button>
+    <button class="m-act" data-sheet="mission">任務</button>
+    <button class="m-act" id="m-undo">悔棋</button>
+    <button class="m-act" data-sheet="more">更多</button>
+  </nav>
 </div>
 
 <!-- ============ 彈窗 ============ -->
@@ -227,6 +243,6 @@
 <script src="campaigns-and-puzzles.js?v=20261209"></script>
 <script src="map-renderer.js?v=20261209"></script>
 <script src="worldmap-renderer.js?v=20261209"></script>
-<script src="engine.js?v=20261212s"></script>
+<script src="engine.js?v=20261212o"></script>
 </body>
 </html>
