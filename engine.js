@@ -1288,9 +1288,35 @@ function buildBoard() {
 
 function computeSq() {
   if (!st) return;
-  const availH = window.innerHeight - 215;
-  const availW = window.innerWidth - 415;
-  currentSq = Math.max(30, Math.min(Math.floor(availH / st.rows), Math.floor(availW / st.cols), 70));
+  let availH, availW, minSq = 30;
+  const main = $("game-main"), area = $("board-area");
+  if (window.innerWidth > 980 && window.innerHeight > 500) {
+    // 桌面版：維持原本算法同尺寸
+    availH = window.innerHeight - 215;
+    availW = window.innerWidth - 415;
+  } else if (main && area && area.clientWidth > 0) {
+    // 手機／窄屏：按棋盤區實際可用空間計，唔再假設桌面側欄闊度
+    // （舊算法 innerWidth-415 喺 390px 手機係負數，棋盤會被裁走）
+    minSq = 16;
+    const frameW = 38, frameH = 34; // 座標標籤 + 棋盤框 padding/border
+    let siblingsH = 0;
+    for (const el of area.children) {
+      if (el.id !== "board-with-labels" && el.offsetHeight) siblingsH += el.offsetHeight + 4;
+    }
+    availW = area.clientWidth - frameW;
+    if (getComputedStyle(main).flexDirection === "column") {
+      // 直向：棋盤置頂，預留至少約 200px 俾下方可捲動面板；
+      // 天氣欄／雙方橫幅喺 buildBoard 時未填內容，量度會偏細，要設下限
+      availH = main.clientHeight - 200 - Math.max(siblingsH, 90) - frameH;
+    } else {
+      // 橫向矮屏／平板：棋盤區高度就係上限（同樣預留橫幅高度下限）
+      availH = area.clientHeight - Math.max(siblingsH, 68) - frameH;
+    }
+  } else {
+    availH = window.innerHeight - 215;
+    availW = window.innerWidth - 415;
+  }
+  currentSq = Math.max(minSq, Math.min(Math.floor(availH / st.rows), Math.floor(availW / st.cols), 70));
   document.documentElement.style.setProperty("--sq", currentSq + "px");
   const stage = $("board-stage");
   if (stage) {
@@ -1306,6 +1332,8 @@ function computeSq() {
   renderEnemyIntentArrows();
 }
 window.addEventListener("resize", () => { if (st) computeSq(); });
+window.addEventListener("orientationchange", () => { setTimeout(() => { if (st) computeSq(); }, 120); });
+if (window.visualViewport) window.visualViewport.addEventListener("resize", () => { if (st) computeSq(); });
 
 function cellEl(r, c) { return $("board").querySelector(`.cell[data-r="${r}"][data-c="${c}"]`); }
 
