@@ -1715,7 +1715,7 @@ const EXPANSION_BATTLES = {
           P("tank", 3, 3),
           P("artillery", 3, 2), P("artillery", 3, 6),
           P("commando", 4, 2), P("commando", 4, 7),
-          P("infantry", 2, 3), P("infantry", 2, 5), P("infantry", 4, 1), P("infantry", 4, 8), P("infantry", 5, 3), P("infantry", 5, 5),
+          P("infantry", 2, 2), P("infantry", 2, 6), P("infantry", 4, 1), P("infantry", 4, 8), P("infantry", 5, 3), P("infantry", 5, 5),
           P("cruiser", 0, 1), P("destroyer", 0, 8),
         ],
         ai: [
@@ -2891,7 +2891,7 @@ const EXPANSION_BATTLES = {
         ai: [P("hq", 0, 5), P("transport", 1, 2), P("transport", 1, 5), P("transport", 1, 8), P("destroyer", 1, 0), P("destroyer", 1, 10), P("artillery", 0, 1), P("artillery", 0, 9), P("bomber", 0, 3), P("fighter", 0, 7), P("commando", 4, 2), P("commando", 4, 8), P("infantry", 4, 0), P("infantry", 4, 4), P("infantry", 4, 6), P("infantry", 4, 10)],
       },
       zones: {"flags": [[5, 5]]},
-      track: [{"label": "日軍渡海運輸艇/突擊隊", "side": "ai", "types": ["transport", "commando"], "total": 5, "zeroGood": true}, {"label": "港島北岸守軍與快艇", "side": "player", "types": ["mtb", "engineer", "commando", "mortar", "infantry"], "total": 11}],
+      track: [{"label": "日軍渡海運輸艇/突擊隊", "side": "ai", "types": ["transport", "commando"], "total": 5, "zeroGood": true}, {"label": "港島北岸守軍與快艇", "side": "player", "types": ["mtb", "engineer", "commando", "mortar", "infantry"], "total": 12}],
       turnLimit: 15,
       briefing: "1941年12月18日晚，九龍岸邊中彈燃燒的油庫濃煙遮蔽了維多利亞港夜空。日軍第38師團三大聯隊分批乘機帆船與摺疊舟，在北角、太古船塢與愛秩序灣強行搶灘登陸！\n\n駐守北角發電廠(F4)的是香港義勇防衛軍（HKVDC）裝甲車排與平均年齡逾55歲的「曉治老兵隊」（Hughesiliers），皇家海軍魚雷快艇則在海面決死衝鋒。利用英皇道(=)與北角密集的城市房屋(h)，死守北角發電廠 15 回合！",
       objectiveText: "守住北角發電廠(F4)與寶馬山指揮部 15 回合；或全殲日軍渡海運輸船與突擊隊；或將死日軍指揮部。",

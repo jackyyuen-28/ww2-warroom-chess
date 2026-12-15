@@ -151,23 +151,23 @@
       kind: "evac", turnLimit: 18, promotion: false, playerDir: 1, aiDir: 1,
       terrain: [
         "..p~~~p...",
-        "w.c~~~~~cw",
-        "~~i~~i~~r~",
-        "w~~.~~i~~w",
-        "~r~i~~~~~~",
-        "w~~~i~~i~w",
-        "~~p~~~p~~~",
-        "wc~~~~~~~w",
+        "w.c~~~~~w.",
+        "wwi~~i~~r~",
+        "w~~.~~i.ww",
+        "wr~i~~~~~w",
+        "w~~iii~iww",
+        "wwp~~~p~ww",
+        "wc~~~~~ww.",
       ],
       player: [
         P("hq", 7, 0), P("transport", 0, 3), P("transport", 0, 4), P("transport", 0, 5),
-        P("mtb", 1, 3), P("mtb", 1, 7), P("fighter", 2, 1), P("fighter", 2, 8),
-        P("katyusha", 7, 9), P("infantry", 6, 2), P("infantry", 6, 6), P("infantry", 7, 1),
+        P("mtb", 1, 3), P("mtb", 1, 7), P("fighter", 2, 1), P("fighter", 3, 8),
+        P("katyusha", 7, 8), P("infantry", 6, 2), P("infantry", 5, 5), P("infantry", 7, 1),
       ],
       ai: [
         P("hq", 3, 9), P("artillery", 1, 0), P("artillery", 5, 9), P("tank", 3, 0),
         P("mtb", 3, 2), P("mtb", 4, 6), P("bomber", 1, 9), P("fighter", 5, 0),
-        P("infantry", 1, 2), P("infantry", 3, 3), P("infantry", 5, 4), P("infantry", 5, 7),
+        P("infantry", 1, 2), P("infantry", 3, 3), P("infantry", 5, 4), P("infantry", 5, 8),
       ],
       zones: cv.zones, aiEval: cv.aiEval, endCheck: cv.endCheck,
       track: [{ label: "已達補給船", side: "player", types: ["transport"], total: 3 }],
@@ -193,14 +193,14 @@
       ],
       /* Row 7 has wide open water channels between c1,c4,c8 coastal batteries so transports can reach row 7! */
       player: [
-        P("flagship", 0, 2), P("carrier", 0, 4), P("cruiser", 1, 3),
-        P("destroyer", 1, 5), P("destroyer", 1, 6),
+        P("flagship", 0, 4), P("carrier", 0, 2), P("cruiser", 1, 4),
+        P("destroyer", 1, 3), P("destroyer", 1, 5),
         P("transport", 0, 3), P("transport", 0, 5), P("transport", 0, 6),
-        P("fighter", 1, 4), P("fighter", 1, 1),
+        P("fighter", 1, 1), P("fighter", 1, 6),
       ],
       ai: [
         P("flagship", 3, 9), P("cruiser", 2, 7), P("sub", 2, 2), P("sub", 3, 5), P("sub", 4, 7),
-        P("mtb", 3, 1), P("mtb", 4, 8), P("bomber", 0, 0), P("bomber", 0, 9),
+        P("mtb", 3, 1), P("mtb", 4, 8), P("bomber", 1, 0), P("bomber", 1, 9),
         P("fighter", 2, 0), P("fighter", 2, 9),
       ],
       zones: cv.zones, aiEval: cv.aiEval, endCheck: cv.endCheck,
@@ -266,7 +266,7 @@
         P("fighter", 5, 2), P("fighter", 5, 8),
       ],
       ai: [
-        P("flagship", 0, 5),
+        P("flagship", 0, 4),
         P("transport", 1, 2), P("transport", 1, 4), P("transport", 1, 6), P("transport", 1, 8),
         P("destroyer", 2, 3), P("destroyer", 2, 6), P("destroyer", 2, 8),
         P("fighter", 0, 2), P("fighter", 0, 8),
@@ -374,6 +374,7 @@
       P("fighter", 6, 2), P("fighter", 6, 6), P("fighter", 7, 2), P("fighter", 7, 6),
     ],
     zones: { flags: [[1, 4]] },
+    track: [{ label: "皇家空軍戰機", side: "player", types: ["fighter"], total: 6 }, { label: "德軍轟炸機", side: "ai", types: ["bomber"], total: 4, zeroGood: true }],
     objectiveText: "在 14 回合內擊落德軍全部 4 架轟炸機，或撐過 14 回合迫使德國空軍放棄白晝作戰！",
     terrainNote: "純粹英倫海峽制空作戰：我方岸防高射炮與驅逐艦協防，颶風／噴火戰機群跨海迎擊德國轟炸機編隊。",
   });
@@ -667,8 +668,8 @@
       player: [
         P("flagship", 7, 4), P("destroyer", 4, 4),
         P("mtb", 4, 2), P("mtb", 4, 6), P("mtb", 5, 4),
-        P("commando", 2, 3), P("commando", 2, 5), P("commando", 2, 0), P("commando", 2, 9),
-        P("engineer", 2, 4), P("engineer", 2, 6),
+        P("commando", 2, 2), P("commando", 2, 7), P("commando", 2, 0), P("commando", 2, 9),
+        P("engineer", 2, 3), P("engineer", 2, 5),
       ],
       ai: [
         P("hq", 0, 4), P("artillery", 0, 1), P("artillery", 0, 7),
@@ -856,7 +857,7 @@
       ai: [
         P("hq", 0, 5), P("tank", 0, 3), P("tank", 1, 5),
         P("artillery", 0, 1), P("artillery", 0, 8), P("armoredtrain", 0, 0),
-        P("fighter", 1, 2), P("infantry", 1, 3), P("infantry", 1, 4), P("infantry", 1, 6), P("infantry", 1, 7), P("infantry", 2, 1),
+        P("fighter", 1, 2), P("infantry", 1, 3), P("infantry", 1, 4), P("infantry", 1, 6), P("infantry", 1, 7), P("infantry", 1, 1),
       ],
       zones: sv.zones, aiEval: sv.aiEval, endCheck: sv.endCheck,
       track: [{ label: "日軍華北駐屯軍重兵", side: "ai", types: ["tank", "armoredtrain", "artillery"], total: 5, zeroGood: true }],
@@ -1747,7 +1748,7 @@
         P("infantry", 2, 1), P("infantry", 2, 3), P("infantry", 2, 5), P("infantry", 2, 7),
       ],
       zones: cf.zones, aiEval: cf.aiEval, endCheck: cf.endCheck,
-      track: [{ label: "齊格菲防線德軍裝甲", side: "ai", types: ["tank", "td", "artillery"], total: 5 }],
+      track: [{ label: "齊格菲防線德軍裝甲", side: "ai", types: ["tank", "td", "artillery"], total: 4 }],
       objectiveText: "美軍首次攻入德國本土城市：工兵爆破龍牙雷區(x)，奪佔亞琛要塞至少 2 處核心城區據點！",
     });
   })();
@@ -1780,7 +1781,7 @@
         P("infantry", 2, 2), P("infantry", 2, 3), P("infantry", 2, 5), P("infantry", 2, 6),
       ],
       zones: cf.zones, aiEval: cf.aiEval, endCheck: cf.endCheck,
-      track: [{ label: "德軍萊茵東岸反撲群", side: "ai", types: ["tank", "td", "artillery", "bomber"], total: 6 }],
+      track: [{ label: "德軍萊茵東岸反撲群", side: "ai", types: ["tank", "td", "artillery", "bomber"], total: 5 }],
       objectiveText: "搶在德軍工兵炸毀前，以謝爾曼戰車沿中央完好鐵橋(l)強渡萊茵河，搶佔東岸橋頭並鞏固埃爾佩爾懸崖！",
     });
   })();
@@ -1845,7 +1846,7 @@
         P("hq", 6, 4), P("partisan", 3, 2), P("partisan", 3, 6),
         P("commando", 4, 1), P("commando", 4, 7),
         P("mortar", 5, 2), P("mortar", 5, 6), P("artillery", 6, 2),
-        P("infantry", 4, 3), P("infantry", 4, 5), P("infantry", 5, 3), P("infantry", 5, 5),
+        P("infantry", 4, 3), P("infantry", 4, 5), P("infantry", 5, 4), P("infantry", 5, 5),
       ],
       ai: [
         P("hq", 0, 4), P("tank", 1, 4), P("tank", 2, 4), P("artillery", 0, 2), P("artillery", 0, 6),
@@ -2159,7 +2160,7 @@
         P("hq", 6, 4), P("tank", 5, 2), P("tank", 5, 6), P("katyusha", 6, 2),
         P("artillery", 6, 6), P("fighter", 6, 0), P("bomber", 6, 8),
         P("engineer", 5, 4), P("commando", 5, 1), P("commando", 5, 7),
-        P("infantry", 4, 2), P("infantry", 4, 4), P("infantry", 4, 6),
+        P("infantry", 4, 2), P("infantry", 5, 3), P("infantry", 4, 6),
       ],
       ai: [
         P("hq", 0, 4), P("tank", 1, 4), P("td", 0, 5), P("artillery", 0, 2), P("artillery", 0, 6),
@@ -2320,7 +2321,7 @@
         P("infantry", 2, 1), P("infantry", 2, 3), P("infantry", 2, 5), P("infantry", 2, 7),
       ],
       zones: cf.zones, aiEval: cf.aiEval, endCheck: cf.endCheck,
-      track: [{ label: "匈牙利與黨衛軍守備裝甲", side: "ai", types: ["tank", "td", "artillery"], total: 5 }],
+      track: [{ label: "匈牙利與黨衛軍守備裝甲", side: "ai", types: ["tank", "td", "artillery"], total: 4 }],
       objectiveText: "跨越冰封多瑙河逐街逐屋清剿布達與佩斯雙子城，奪取布達城堡山等至少 2 處核心據點！",
     });
   })();
@@ -2535,7 +2536,7 @@
       ],
       ai: [
         P("flagship", 0, 5), P("cruiser", 1, 3), P("cruiser", 1, 7),
-        P("destroyer", 2, 2), P("destroyer", 2, 5), P("destroyer", 2, 8),
+        P("destroyer", 2, 2), P("destroyer", 2, 3), P("destroyer", 2, 8),
         P("bomber", 0, 2), P("fighter", 0, 8),
       ],
       zones: {}, aiEval: ht.aiEval, endCheck: ht.endCheck,
@@ -2708,23 +2709,24 @@
     patchBattle("kwajalein", {
       kind: "zone", turnLimit: 16, promotion: true,
       terrain: [
-        "~~~~~~~~~",
+        "~~~cHc~~~",
         "~bFaBaFb~",
         "~b.t.t.b~",
+        "~~b.=.b~~",
         "~~r~s~r~~",
         "~~~~~~~~~",
         "~~~~~~~~~",
         "~~~~~~~~~",
       ],
       player: [
-        P("flagship", 6, 4), P("battleship", 5, 2), P("battleship", 5, 6),
-        P("destroyer", 4, 3), P("destroyer", 4, 5), P("fighter", 5, 0), P("bomber", 5, 8),
-        P("tank", 2, 4), P("engineer", 2, 2), P("engineer", 2, 6),
-        P("commando", 3, 4), P("infantry", 2, 3), P("infantry", 2, 5),
+        P("flagship", 7, 4), P("battleship", 6, 2), P("battleship", 6, 6),
+        P("destroyer", 5, 3), P("destroyer", 5, 5), P("fighter", 6, 0), P("bomber", 6, 8),
+        P("tank", 3, 3), P("engineer", 3, 2), P("engineer", 3, 6),
+        P("commando", 4, 4), P("infantry", 2, 1), P("infantry", 2, 7),
       ],
       ai: [
-        P("hq", 1, 4), P("artillery", 1, 3), P("artillery", 1, 5),
-        P("mortar", 2, 1), P("mortar", 2, 7),
+        P("hq", 0, 4), P("artillery", 1, 3), P("artillery", 1, 5),
+        P("mortar", 2, 2), P("mortar", 2, 6),
         P("infantry", 1, 1), P("infantry", 1, 7), P("commando", 1, 2), P("commando", 1, 6),
       ],
       zones: cf.zones, aiEval: cf.aiEval, endCheck: cf.endCheck,
