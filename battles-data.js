@@ -1713,7 +1713,7 @@ const EXPANSION_BATTLES = {
         player: [
           P("hq", 5, 4),
           P("tank", 3, 3),
-          P("artillery", 3, 2), P("artillery", 3, 6),
+          P("artillery", 5, 2), P("artillery", 5, 6),
           P("commando", 4, 2), P("commando", 4, 7),
           P("infantry", 2, 2), P("infantry", 2, 6), P("infantry", 4, 1), P("infantry", 4, 8), P("infantry", 5, 3), P("infantry", 5, 5),
           P("cruiser", 0, 1), P("destroyer", 0, 8),

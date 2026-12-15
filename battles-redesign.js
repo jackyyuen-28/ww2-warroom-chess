@@ -1476,7 +1476,7 @@
     patchBattle("husky", {
       kind: "zone", turnLimit: 20, promotion: true,
       terrain: [
-        "m.c.H.c.m",
+        "m.cHc.c.m",
         ".aF...Fa.",
         "b.d.=.d.b",
         "~b~~~~~b~",
@@ -1491,8 +1491,8 @@
         P("engineer", 2, 4), P("infantry", 2, 2), P("infantry", 2, 6),
       ],
       ai: [
-        P("hq", 0, 4), P("tank", 0, 3), P("tank", 0, 5), P("td", 1, 4),
-        P("artillery", 0, 2), P("artillery", 0, 6), P("bomber", 1, 0),
+        P("hq", 0, 3), P("tank", 0, 4), P("tank", 0, 6), P("td", 1, 4),
+        P("artillery", 0, 2), P("artillery", 0, 5), P("bomber", 1, 0),
         P("infantry", 1, 2), P("infantry", 1, 6), P("infantry", 1, 3), P("infantry", 1, 5),
       ],
       zones: cf.zones, aiEval: cf.aiEval, endCheck: cf.endCheck,
