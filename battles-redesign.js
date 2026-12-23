@@ -160,17 +160,17 @@
         "wc~~~~~ww.",
       ],
       player: [
-        P("hq", 7, 0), P("transport", 0, 3), P("transport", 0, 4), P("transport", 0, 5),
-        P("mtb", 1, 3), P("mtb", 1, 7), P("fighter", 2, 1), P("fighter", 3, 8),
+        P("hq", 7, 0), P("transport", 0, 3), P("transport", 0, 4), P("transport", 0, 5), P("transport", 1, 5),
+        P("mtb", 2, 4), P("mtb", 2, 6), P("fighter", 2, 1), P("fighter", 3, 8),
         P("katyusha", 7, 8), P("infantry", 6, 2), P("infantry", 5, 5), P("infantry", 7, 1),
       ],
       ai: [
         P("hq", 3, 9), P("artillery", 1, 0), P("artillery", 5, 9), P("tank", 3, 0),
-        P("mtb", 3, 2), P("mtb", 4, 6), P("bomber", 1, 9), P("fighter", 5, 0),
+        P("mtb", 4, 2), P("mtb", 4, 6), P("bomber", 2, 9), P("fighter", 5, 0),
         P("infantry", 1, 2), P("infantry", 3, 3), P("infantry", 5, 4), P("infantry", 5, 8),
       ],
       zones: cv.zones, aiEval: cv.aiEval, endCheck: cv.endCheck,
-      track: [{ label: "已達補給船", side: "player", types: ["transport"], total: 3 }],
+      track: [{ label: "已達補給船", side: "player", types: ["transport"], total: 4 }],
       objectiveText: "在 18 回合內，護送至少 2 艘拉多加湖補給運輸船沿冰湖航道駛抵第 8 列列寧格勒南岸母港（或將死德軍指揮部）。",
       terrainNote: "真實拉多加湖水路與冰路(i)地形（移除原版不合理的戰列艦與遠洋潛艇）：南岸已開通水路接船泊位，兩岸設冰上守備與喀秋莎支援。",
     });
@@ -194,17 +194,17 @@
       /* Row 7 has wide open water channels between c1,c4,c8 coastal batteries so transports can reach row 7! */
       player: [
         P("flagship", 0, 4), P("carrier", 0, 2), P("cruiser", 1, 4),
-        P("destroyer", 1, 3), P("destroyer", 1, 5),
-        P("transport", 0, 3), P("transport", 0, 5), P("transport", 0, 6),
+        P("destroyer", 2, 3), P("destroyer", 2, 5), P("destroyer", 1, 7),
+        P("transport", 0, 3), P("transport", 0, 5), P("transport", 0, 6), P("transport", 1, 5),
         P("fighter", 1, 1), P("fighter", 1, 6),
       ],
       ai: [
-        P("flagship", 3, 9), P("cruiser", 2, 7), P("sub", 2, 2), P("sub", 3, 5), P("sub", 4, 7),
-        P("mtb", 3, 1), P("mtb", 4, 8), P("bomber", 1, 0), P("bomber", 1, 9),
-        P("fighter", 2, 0), P("fighter", 2, 9),
+        P("flagship", 3, 9), P("cruiser", 3, 7), P("sub", 4, 2), P("sub", 4, 5), P("sub", 5, 7),
+        P("mtb", 4, 1), P("mtb", 4, 8), P("bomber", 2, 0), P("bomber", 2, 9),
+        P("fighter", 3, 0), P("fighter", 3, 8),
       ],
       zones: cv.zones, aiEval: cv.aiEval, endCheck: cv.endCheck,
-      track: [{ label: "俄亥俄號等船團", side: "player", types: ["transport"], total: 3 }],
+      track: [{ label: "俄亥俄號等船團", side: "player", types: ["transport"], total: 4 }],
       objectiveText: "在 18 回合內，掩護至少 2 艘「基石行動」補給運輸船穿過軸心海空封鎖，駛入第 8 列馬耳他瓦萊塔水域（或擊沉敵方旗艦）。",
       terrainNote: "地中海馬耳他海峽：島礁(s)與暗礁(r)散佈中央，底排瓦萊塔港口航道暢通，運輸船踏上最後一列水格即安全入港。",
     });
@@ -228,17 +228,17 @@
       player: [
         P("flagship", 0, 4), P("battleship", 0, 6),
         P("destroyer", 1, 3), P("destroyer", 1, 5), P("destroyer", 1, 7),
-        P("transport", 0, 3), P("transport", 0, 5),
+        P("transport", 0, 3), P("transport", 0, 5), P("transport", 1, 4),
         P("fighter", 2, 5),
       ],
       ai: [
-        P("flagship", 5, 9), P("cruiser", 3, 7), P("cruiser", 4, 8),
-        P("sub", 3, 2), P("sub", 4, 4),
-        P("bomber", 1, 9), P("bomber", 2, 9), P("bomber", 3, 9), P("bomber", 2, 8),
-        P("fighter", 1, 8), P("fighter", 3, 8),
+        P("flagship", 5, 9), P("cruiser", 4, 7), P("cruiser", 4, 8),
+        P("sub", 4, 2), P("sub", 5, 4),
+        P("bomber", 2, 9), P("bomber", 3, 9), P("bomber", 4, 9), P("bomber", 3, 8),
+        P("fighter", 2, 8), P("fighter", 4, 6),
       ],
       zones: cv.zones, aiEval: cv.aiEval, endCheck: cv.endCheck,
-      track: [{ label: "Z艦隊運輸船", side: "player", types: ["transport"], total: 2 }, { label: "日軍陸攻轟炸機", side: "ai", types: ["bomber"], total: 4, zeroGood: true }],
+      track: [{ label: "Z艦隊運輸船", side: "player", types: ["transport"], total: 3 }, { label: "日軍陸攻轟炸機", side: "ai", types: ["bomber"], total: 4, zeroGood: true }],
       objectiveText: "在缺乏航母掩護下，掩護 2 艘運輸船突破九六/一式陸攻魚雷機群南下駛抵第 8 列安全海域（或擊沉日軍旗艦）。",
       terrainNote: "重現 1941 年 12 月關丹外海史實：皇家海軍「威爾斯親王號」與「卻敵號」無航母伴隨，僅 1 架岸基戰機馳援，須善用驅逐艦防空並護送運輸船南撤。",
     });
@@ -669,13 +669,13 @@
         P("flagship", 7, 4), P("destroyer", 4, 4),
         P("mtb", 4, 2), P("mtb", 4, 6), P("mtb", 5, 4),
         P("commando", 2, 2), P("commando", 2, 7), P("commando", 2, 0), P("commando", 2, 9),
-        P("engineer", 2, 3), P("engineer", 2, 5),
+        P("engineer", 2, 1), P("engineer", 2, 8),
       ],
       ai: [
-        P("hq", 0, 4), P("artillery", 0, 1), P("artillery", 0, 7),
+        P("hq", 0, 5), P("artillery", 0, 2), P("artillery", 0, 6),
         P("mortar", 1, 2), P("mortar", 1, 8),
         P("mtb", 3, 1), P("mtb", 3, 7),
-        P("infantry", 1, 3), P("infantry", 1, 5), P("infantry", 2, 1), P("infantry", 2, 8),
+        P("infantry", 1, 3), P("infantry", 1, 5), P("infantry", 1, 7), P("infantry", 2, 4),
       ],
       zones: cf.zones, aiEval: cf.aiEval, endCheck: cf.endCheck,
       track: [{ label: "德軍港防炮台與魚雷艇", side: "ai", types: ["artillery", "mtb"], total: 4 }],
@@ -882,8 +882,8 @@
       ],
       player: [
         P("hq", 7, 4), P("partisan", 2, 2), P("partisan", 2, 6), P("partisan", 4, 1), P("partisan", 4, 7),
-        P("commando", 5, 2), P("commando", 5, 6), P("mortar", 3, 3), P("mortar", 3, 5), P("engineer", 6, 4),
-        P("infantry", 4, 3), P("infantry", 4, 5), P("infantry", 5, 3), P("infantry", 5, 5),
+        P("commando", 5, 2), P("commando", 5, 6), P("mortar", 5, 3), P("mortar", 5, 5), P("engineer", 6, 4),
+        P("infantry", 4, 3), P("infantry", 4, 5), P("infantry", 3, 3), P("infantry", 3, 5),
       ],
       ai: [
         P("hq", 0, 4), P("tank", 1, 4), P("tank", 2, 4), P("artillery", 0, 3), P("artillery", 0, 5),
@@ -915,8 +915,8 @@
       player: [
         P("hq", 5, 4), P("artillery", 5, 2), P("artillery", 6, 4),
         P("mortar", 4, 3), P("mortar", 4, 6),
-        P("engineer", 3, 4), P("commando", 4, 1), P("commando", 4, 7),
-        P("infantry", 2, 3), P("infantry", 2, 5), P("infantry", 3, 2), P("infantry", 3, 5), P("infantry", 3, 6),
+        P("engineer", 4, 4), P("commando", 4, 1), P("commando", 4, 7),
+        P("infantry", 2, 3), P("infantry", 2, 5), P("infantry", 3, 2), P("infantry", 4, 5), P("infantry", 3, 6),
       ],
       ai: [
         P("hq", 1, 3), P("tank", 1, 5), P("tank", 2, 4),
@@ -1234,12 +1234,12 @@
         "~~~~~~~~~",
       ],
       player: [
-        P("flagship", 7, 4), P("cruiser", 6, 2), P("cruiser", 6, 6), P("cruiser", 5, 8),
+        P("flagship", 7, 4), P("cruiser", 6, 2), P("cruiser", 6, 6), P("cruiser", 5, 7),
         P("destroyer", 6, 4), P("destroyer", 5, 1), P("fighter", 7, 7),
       ],
       ai: [
         P("flagship", 0, 7), P("battleship", 1, 4),
-        P("cruiser", 2, 3), P("destroyer", 2, 6), P("sub", 3, 2), P("sub", 3, 7),
+        P("cruiser", 2, 3), P("destroyer", 2, 4), P("destroyer", 2, 6), P("sub", 3, 2), P("sub", 3, 7),
         P("bomber", 0, 3),
       ],
       zones: {}, aiEval: ht.aiEval, endCheck: ht.endCheck,
@@ -1424,7 +1424,7 @@
         P("flagship", 7, 4), P("battleship", 6, 2), P("carrier", 6, 6),
         P("destroyer", 5, 3), P("destroyer", 5, 7),
         P("fighter", 5, 1), P("bomber", 5, 8),
-        P("tank", 2, 3), P("tank", 2, 7), P("engineer", 2, 5),
+        P("tank", 2, 3), P("tank", 2, 6), P("engineer", 2, 5),
         P("commando", 2, 1), P("infantry", 2, 0), P("infantry", 2, 4), P("infantry", 2, 8),
       ],
       ai: [
@@ -1556,7 +1556,7 @@
       ],
       ai: [
         P("flagship", 0, 6), P("battleship", 1, 4),
-        P("destroyer", 1, 2), P("destroyer", 1, 6), P("destroyer", 2, 5),
+        P("destroyer", 1, 2), P("destroyer", 1, 6), P("destroyer", 2, 4),
         P("sub", 2, 3), P("sub", 3, 7),
       ],
       zones: {}, aiEval: ht.aiEval, endCheck: ht.endCheck,
@@ -2469,7 +2469,7 @@
       player: [
         P("hq", 5, 4), P("artillery", 5, 3), P("artillery", 5, 5), P("td", 5, 2),
         P("mortar", 4, 2), P("mortar", 4, 6), P("commando", 3, 2), P("commando", 3, 6),
-        P("infantry", 3, 3), P("infantry", 3, 4), P("infantry", 3, 5), P("infantry", 4, 4),
+        P("infantry", 4, 3), P("infantry", 3, 4), P("infantry", 4, 5), P("infantry", 4, 4),
       ],
       ai: [
         P("hq", 0, 4), P("tank", 0, 3), P("tank", 0, 5), P("artillery", 0, 2), P("artillery", 0, 6),

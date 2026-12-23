@@ -95,6 +95,17 @@ const NewspaperAAR = (function() {
     if (!isWin) return { grade: "F", label: "戰線失守" };
     const limit = stObj.battle.turnLimit || 30;
     const losses = (stObj.captured?.ai || []).length;
+    const kind = stObj.battle.kind || "destroy";
+    if (kind === "survive") {
+      if (losses <= 3) return { grade: "S", label: "鐵血死守" };
+      if (losses <= 6) return { grade: "A", label: "固若金湯" };
+      return { grade: "B", label: "浴血守成" };
+    }
+    if (kind === "evac") {
+      if (losses <= 3) return { grade: "S", label: "奇蹟撤離" };
+      if (losses <= 6) return { grade: "A", label: "有序轉進" };
+      return { grade: "B", label: "突圍成功" };
+    }
     if (stObj.playerTurns <= Math.ceil(limit * 0.55) && losses <= 3) return { grade: "S", label: "閃擊名將" };
     if (stObj.playerTurns <= Math.ceil(limit * 0.80) && losses <= 6) return { grade: "A", label: "傑出指揮" };
     return { grade: "B", label: "艱苦克敵" };
@@ -180,11 +191,10 @@ const WeatherLayer = (function() {
     if (!battle) return "none";
     const key = `${battle.theme || ""} ${battle.id || ""} ${battle.name || ""}`.toLowerCase();
     const hasSnow = (battle.terrain || []).some(row => row.includes("w") || row.includes("i"));
-    if (hasSnow || /winter|snow|stalingrad|moscow|leningrad|bulge|finland|kursk/.test(key)) return "snow";
+    if (hasSnow || /winter|snow|stalingrad|moscow|leningrad|bulge|finland|suomussalmi|narvik|northcape/.test(key)) return "snow";
     const hasDesert = (battle.terrain || []).some(row => row.includes("d"));
-    if (hasDesert || /alamein|tobruk|africa|desert|kasserine|tunisia|gazala/.test(key)) return "sand";
-    const waterCount = (battle.terrain || []).join("").split("~").length - 1;
-    if (waterCount >= 14 || /dunkirk|normandy|pearl|midway|coral|leyte|atlantic|hk_|guadalcanal|okinawa|iwo/.test(key)) return "rain";
+    if (hasDesert || /alamein|tobruk|africa|desert|kasserine|tunisia|gazala|compass|crusader/.test(key)) return "sand";
+    if (/dunkirk|atlantic|hk_|guadalcanal|imphal|kohima|burma|singapore|malaya|leyte|monsoon|bataan/.test(key)) return "rain";
     return "embers";
   }
 
