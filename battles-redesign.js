@@ -76,7 +76,12 @@
           const occ = st.board[fr] && st.board[fr][fc];
           if (occ && occ.side === "player") held++;
         }
-        if (held >= need) return { result: "win", reason: `${labelTxt || "戰略要地"}已全部奪取控制！` };
+        if (held >= need) {
+          const msg = need < coords.length
+            ? `${labelTxt || "戰略要地"}：已成功奪取 ${held}/${coords.length} 處核心據點！`
+            : `${labelTxt || "戰略要地"}已全部奪取控制！`;
+          return { result: "win", reason: msg };
+        }
         if (st.playerTurns >= st.battle.turnLimit) return { result: "lose", reason: `超過 ${st.battle.turnLimit} 回合，未能攻佔目標據點。` };
         return null;
       },
@@ -117,7 +122,12 @@
     if (!b) return;
     const rows = spec.terrain.length;
     const cols = spec.terrain[0].length;
+    const kind = spec.kind || b.kind;
+    let tLimit = spec.turnLimit || b.turnLimit;
+    if (kind === "zone" && tLimit && tLimit < 26) tLimit = 26;
+    if (kind === "hunt" && tLimit && tLimit < 24) tLimit = 24;
     const out = Object.assign(b, {
+      turnLimit: tLimit,
       cols, rows,
       terrain: spec.terrain,
       playerDir: spec.playerDir != null ? spec.playerDir : -1,
@@ -148,7 +158,7 @@
   (function() {
     const cv = makeConvoySpec(7, 2, "抵達列寧格勒補給船");
     patchBattle("leningrad", {
-      kind: "evac", turnLimit: 18, promotion: false, playerDir: 1, aiDir: 1,
+      kind: "evac", turnLimit: 24, promotion: false, playerDir: 1, aiDir: 1,
       terrain: [
         "..p~~~p...",
         "w.c~~~~~w.",
@@ -160,8 +170,8 @@
         "wc~~~~~ww.",
       ],
       player: [
-        P("hq", 7, 0), P("transport", 0, 3), P("transport", 0, 4), P("transport", 0, 5), P("transport", 1, 5),
-        P("mtb", 2, 4), P("mtb", 2, 6), P("fighter", 2, 1), P("fighter", 3, 8),
+        P("hq", 6, 0), P("transport", 1, 3), P("transport", 1, 4), P("transport", 1, 5), P("transport", 2, 4),
+        P("mtb", 2, 3), P("mtb", 2, 6), P("fighter", 2, 1), P("fighter", 3, 8),
         P("katyusha", 7, 8), P("infantry", 6, 2), P("infantry", 5, 5), P("infantry", 7, 1),
       ],
       ai: [
@@ -180,7 +190,7 @@
   (function() {
     const cv = makeConvoySpec(7, 2, "駛入瓦萊塔港運輸船");
     patchBattle("malta", {
-      kind: "evac", turnLimit: 18, promotion: false, playerDir: 1, aiDir: 1,
+      kind: "evac", turnLimit: 24, promotion: false, playerDir: 1, aiDir: 1,
       terrain: [
         "aa~~~~~~aa",
         "~~r~~~~r~~",
@@ -195,11 +205,11 @@
       player: [
         P("flagship", 0, 4), P("carrier", 0, 2), P("cruiser", 1, 4),
         P("destroyer", 2, 3), P("destroyer", 2, 5), P("destroyer", 1, 7),
-        P("transport", 0, 3), P("transport", 0, 5), P("transport", 0, 6), P("transport", 1, 5),
-        P("fighter", 1, 1), P("fighter", 1, 6),
+        P("transport", 1, 3), P("transport", 1, 5), P("transport", 1, 6), P("transport", 2, 6),
+        P("fighter", 1, 1), P("fighter", 1, 8),
       ],
       ai: [
-        P("flagship", 3, 9), P("cruiser", 3, 7), P("sub", 4, 2), P("sub", 4, 5), P("sub", 5, 7),
+        P("flagship", 3, 9), P("cruiser", 3, 7), P("sub", 4, 2), P("sub", 5, 7),
         P("mtb", 4, 1), P("mtb", 4, 8), P("bomber", 2, 0), P("bomber", 2, 9),
         P("fighter", 3, 0), P("fighter", 3, 8),
       ],
@@ -214,7 +224,7 @@
   (function() {
     const cv = makeConvoySpec(7, 2, "突圍南下運輸船");
     patchBattle("malaya_sea", {
-      kind: "evac", turnLimit: 15, promotion: false, playerDir: 1, aiDir: 1,
+      kind: "evac", turnLimit: 22, promotion: false, playerDir: 1, aiDir: 1,
       terrain: [
         "~~~~~~~~~~",
         "~f~~~~~~r~",
@@ -226,19 +236,19 @@
         "~~~~~~~~~~",
       ],
       player: [
-        P("flagship", 0, 4), P("battleship", 0, 6),
-        P("destroyer", 1, 3), P("destroyer", 1, 5), P("destroyer", 1, 7),
-        P("transport", 0, 3), P("transport", 0, 5), P("transport", 1, 4),
-        P("fighter", 2, 5),
+        P("flagship", 0, 4), P("battleship", 0, 7),
+        P("destroyer", 2, 3), P("destroyer", 2, 5), P("destroyer", 1, 7),
+        P("transport", 0, 3), P("transport", 1, 5), P("transport", 1, 4),
+        P("fighter", 2, 6),
       ],
       ai: [
         P("flagship", 5, 9), P("cruiser", 4, 7), P("cruiser", 4, 8),
         P("sub", 4, 2), P("sub", 5, 4),
-        P("bomber", 2, 9), P("bomber", 3, 9), P("bomber", 4, 9), P("bomber", 3, 8),
+        P("bomber", 2, 9), P("bomber", 3, 9), P("bomber", 4, 9),
         P("fighter", 2, 8), P("fighter", 4, 6),
       ],
       zones: cv.zones, aiEval: cv.aiEval, endCheck: cv.endCheck,
-      track: [{ label: "Z艦隊運輸船", side: "player", types: ["transport"], total: 3 }, { label: "日軍陸攻轟炸機", side: "ai", types: ["bomber"], total: 4, zeroGood: true }],
+      track: [{ label: "Z艦隊運輸船", side: "player", types: ["transport"], total: 3 }, { label: "日軍陸攻轟炸機", side: "ai", types: ["bomber"], total: 3, zeroGood: true }],
       objectiveText: "在缺乏航母掩護下，掩護 2 艘運輸船突破九六/一式陸攻魚雷機群南下駛抵第 8 列安全海域（或擊沉日軍旗艦）。",
       terrainNote: "重現 1941 年 12 月關丹外海史實：皇家海軍「威爾斯親王號」與「卻敵號」無航母伴隨，僅 1 架岸基戰機馳援，須善用驅逐艦防空並護送運輸船南撤。",
     });
@@ -453,7 +463,7 @@
 
   /* 10. jiangqiao — 1931 Nenjiang Bridge (Remove 1941 Katyusha/T-34/Bombers from 1931 China!) */
   (function() {
-    const cf = makeCaptureFlagsSpec([[2, 5], [1, 3], [1, 7]], 2, "嫩江鐵橋橋頭堡與前沿陣地");
+    const cf = makeCaptureFlagsSpec([[2, 5], [1, 3], [1, 7]], 1, "嫩江鐵橋橋頭堡與前沿陣地");
     patchBattle("jiangqiao", {
       kind: "zone", turnLimit: 20, promotion: true,
       terrain: [
@@ -1956,7 +1966,7 @@
 
   /* 38. kiev — Sep 1941 Dnieper Line & Breakout from the Kiev Encirclement */
   (function() {
-    const cf = makeCaptureFlagsSpec([[1, 2], [1, 6]], 2, "基輔東北突圍走廊與渡口");
+    const cf = makeCaptureFlagsSpec([[1, 2], [1, 6]], 1, "基輔東北突圍走廊與渡口");
     patchBattle("kiev", {
       kind: "zone", turnLimit: 18, promotion: false,
       terrain: [
@@ -2144,7 +2154,7 @@
 
   /* 44. dnieper — Autumn 1943 Bukrin & Lyutezh Bridgeheads Across the Wide Dnieper */
   (function() {
-    const cf = makeCaptureFlagsSpec([[1, 3], [1, 5], [2, 4]], 2, "柳捷日與布克林西岸橋頭堡");
+    const cf = makeCaptureFlagsSpec([[1, 3], [1, 5], [2, 4]], 1, "柳捷日與布克林西岸橋頭堡");
     patchBattle("dnieper", {
       kind: "zone", turnLimit: 20, promotion: true,
       terrain: [
