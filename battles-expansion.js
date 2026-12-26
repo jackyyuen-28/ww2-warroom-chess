@@ -1,0 +1,730 @@
+/* ==========================================================================
+ * 烽煙棋局 · 特色戰役擴充、戰場專屬機制 (Gimmicks) 與史實中盤轉折事件 (Twists)
+ * - 新增 6 場最具特色與歷史代表性的二戰戰役（總計 126 場史實戰役 + 6 場殘局 = 132 關）
+ *   1. castle_itter  (1945) 伊特爾堡戰役 — 美軍＋國防軍＋法國名人並肩抗擊黨衛軍！
+ *   2. tengo         (1945) 天一號作戰 — 美軍艦載機圍獵超弩級戰列艦「大和號」
+ *   3. dambusters    (1943) 懲戒行動 — 皇家空軍彈跳炸彈奇襲魯爾水壩
+ *   4. ortona        (1943) 奧爾托納巷戰 — 「小史達林格勒」破牆巷戰 (Mouse-Holing)
+ *   5. ghost_army    (1944) 幽靈軍團欺敵戰 — 充氣假坦克誘敵與側翼砲火反殺
+ *   6. tali_ihantala (1944) 塔利-伊漢塔拉會戰 — 北歐史上最大會戰與芬蘭砲兵三角定位
+ * - 為全 126 場戰役掛載 8 種史實專屬戰場機制 (Gimmick)，降低重複疲勞感
+ * - 為 16 場經典戰役加入中盤史實轉折事件 (Mid-Battle Historical Twists)
+ * - 絕不改動 map-renderer.js
+ * ========================================================================== */
+"use strict";
+
+(function() {
+  if (typeof BATTLES === "undefined") return;
+
+  /* ========================================================================
+   * 1. 8 Signature Battlefield Gimmicks (Bilingual ZH / EN)
+   * ======================================================================== */
+  window.GIMMICK_DEFS = {
+    mousehole: {
+      id: "mousehole", icon: "🧱",
+      nameZh: "破牆巷戰", nameEn: "Urban Mouse-Holing",
+      descZh: "步兵與戰鬥工兵可斜向穿牆突入相鄰的房屋(h)／廢墟(u)／城鎮(c)，繞後伏擊敵軍裝甲！",
+      descEn: "Infantry & Engineers can move 1 tile diagonally into adjacent urban tiles (h/u/c) to ambush armor.",
+    },
+    tidal_ice: {
+      id: "tidal_ice", icon: "🌊",
+      nameZh: "潮汐與冰道衝鋒", nameEn: "Shifting Tides & Ice",
+      descZh: "每 3 回合潮汐／冰層變化觸發搶灘破冰士氣：我軍獲得 +15 CP 戰意並強化近岸突擊。",
+      descEn: "Every 3 turns, coastal tides or ice-road surges grant +15 CP momentum for amphibious/ice pushes.",
+    },
+    night_raid: {
+      id: "night_raid", icon: "🔦",
+      nameZh: "夜戰探照燈奇襲", nameEn: "Night Searchlight Ambush",
+      descZh: "夜幕突襲：僅需 1 支相鄰我軍突擊隊／游擊隊即可破除敵方遠程掩體，且夜戰擊殺額外獲 +15 CP。",
+      descEn: "Under cover of darkness, a single adjacent Commando/Partisan shatters enemy cover; kills grant +15 CP.",
+    },
+    supply_cut: {
+      id: "supply_cut", icon: "⛓",
+      nameZh: "斷補合圍殲滅", nameEn: "Encirclement & Supply Cut",
+      descZh: "切斷敵軍補給線！擊毀處於包圍或夾擊狀態的敵軍時，額外獲得 +30 CP 且攻擊單位直接晉升王牌老兵。",
+      descEn: "Destroying a flanked or encircled enemy grants +30 CP and promotes the attacker to Veteran immediately.",
+    },
+    decoy_bluff: {
+      id: "decoy_bluff", icon: "🎈",
+      nameZh: "幽靈軍團充氣欺敵", nameEn: "Ghost Army Decoys",
+      descZh: "我軍部署有充氣假目標【欺敵】！若敵軍上當攻擊假目標，假目標爆破並立即回饋 +25 CP 與 1 回合掩護。",
+      descEn: "Inflatable decoy units lure enemy attacks — if captured, the decoy pops for +25 CP and 1-turn cover!",
+    },
+    air_superiority: {
+      id: "air_superiority", icon: "✈",
+      nameZh: "制空權王牌連擊", nameEn: "Air Supremacy Ace",
+      descZh: "天空決定勝負！我軍戰機或轟炸機擊落敵軍時額外獲 +15 CP，首次空戰擊殺立即晉升王牌飛行員。",
+      descEn: "Air kills by Fighters or Bombers award +15 bonus CP and promote the squadron to Ace Veteran.",
+    },
+    fortress_siege: {
+      id: "fortress_siege", icon: "🏰",
+      nameZh: "要塞攻堅破壘", nameEn: "Fortress Siegecraft",
+      descZh: "攻克駐守碉堡(B)／要塞(H)／戰壕(t)之敵軍時額外獲 +20 CP；守軍工兵與迫擊炮在此類陣地更具威懾。",
+      descEn: "Clearing enemies from Bunkers (B), Fortresses (H), or Trenches (t) grants +20 CP siege momentum.",
+    },
+    artillery_barrage: {
+      id: "artillery_barrage", icon: "💥",
+      nameZh: "砲火協同急襲", nameEn: "Combined Fire Support",
+      descZh: "重炮、迫擊炮、喀秋莎或戰列艦擊毀目標時額外獲 +15 CP，形成連續砲火壓制節奏。",
+      descEn: "Kills by Artillery, Mortars, Katyusha, or Battleships award +15 CP to fuel sustained barrages.",
+    },
+  };
+
+  const GIMMICK_MAP = {
+    /* Urban Mouse-Holing */
+    ortona: "mousehole", stalingrad: "mousehole", berlin: "mousehole", warsaw: "mousehole",
+    manila: "mousehole", aachen: "mousehole", budapest: "mousehole", shanghai: "mousehole",
+    shanghai1932: "mousehole", changsha: "mousehole", changde: "mousehole", hengyang: "mousehole",
+    taierzhuang: "mousehole", hk_northpoint: "mousehole", paris: "mousehole", caen: "mousehole",
+    /* Decoy / Ghost Army */
+    ghost_army: "decoy_bluff", dday: "decoy_bluff", alamein: "decoy_bluff",
+    /* Night Raid */
+    dambusters: "night_raid", seelow: "night_raid", savo: "night_raid", northcape: "night_raid",
+    matapan: "night_raid", xifengkou: "night_raid", xinkou: "night_raid", taranto: "night_raid",
+    hk_gindrinkers: "night_raid", hk_wongnaichung: "night_raid", stnazaires: "night_raid",
+    hundredreg: "night_raid",
+    /* Tidal & Ice */
+    leningrad: "tidal_ice", tarawa: "tidal_ice", jiangqiao: "tidal_ice", dunkirk: "tidal_ice",
+    iwojima: "tidal_ice", peleliu: "tidal_ice", kwajalein: "tidal_ice", saipan: "tidal_ice",
+    okinawa: "tidal_ice", hk_kowloon: "tidal_ice", husky: "tidal_ice", salerno: "tidal_ice",
+    anzio: "tidal_ice", dragoon: "tidal_ice", torch: "tidal_ice", dieppe: "tidal_ice",
+    /* Supply Cut & Encirclement */
+    uranus: "supply_cut", bagration: "supply_cut", falaise: "supply_cut", korsun: "supply_cut",
+    bulge: "supply_cut", suomussalmi: "supply_cut", moscow: "supply_cut", kursk: "supply_cut",
+    khalkhin: "supply_cut", manchuria: "supply_cut", wanjialing: "supply_cut",
+    pingxingguan: "supply_cut", compass: "supply_cut", kasserine: "supply_cut",
+    yenangyaung: "supply_cut", jassy: "supply_cut", kiev: "supply_cut",
+    /* Air Superiority */
+    tengo: "air_superiority", bob: "air_superiority", pearl: "air_superiority",
+    midway: "air_superiority", coral: "air_superiority", philippinesea: "air_superiority",
+    santacruz: "air_superiority", doolittle: "air_superiority", leyte: "air_superiority",
+    crete: "air_superiority", bismarcksea: "air_superiority", malaya_sea: "air_superiority",
+    /* Fortress Siege */
+    castle_itter: "fortress_siege", sevastopol: "fortress_siege", brest: "fortress_siege",
+    ebenemael: "fortress_siege", cassino: "fortress_siege", sedan: "fortress_siege",
+    singapore: "fortress_siege", corregidor: "fortress_siege", bataan: "fortress_siege",
+    wake: "fortress_siege", songshan: "fortress_siege", konigsberg: "fortress_siege",
+    tobruk: "fortress_siege", birhakeim: "fortress_siege", westerplatte: "fortress_siege",
+    hk_devil: "fortress_siege", hk_stanley: "fortress_siege", hk_jardine: "fortress_siege",
+    hk_shamchun: "fortress_siege", nanjing: "fortress_siege", lugouqiao: "fortress_siege",
+    mannerheim: "fortress_siege", kunlunguan: "fortress_siege",
+    /* Artillery / Naval Fire Support */
+    tali_ihantala: "artillery_barrage",
+  };
+
+  window.getBattleGimmick = function(bid) {
+    const key = GIMMICK_MAP[bid] || "artillery_barrage";
+    return window.GIMMICK_DEFS[key];
+  };
+
+  /* ========================================================================
+   * 2. 16 Iconic Mid-Battle Historical Twists (Fired cleanly at Turn 3–5)
+   * ======================================================================== */
+  window.BATTLE_TWISTS = {
+    castle_itter: {
+      turn: 3, type: "spawn_player", unit: "tank",
+      zh: "⚡ 史實轉折：德國國防軍甘格爾少校率部倒戈與美軍並肩作戰！1 輛謝爾曼「貝索珍妮號」增援城堡！",
+      en: "Historical Twist: Wehrmacht Maj. Gangl defects to defend the castle alongside US troops! Tank 'Besotten Jenny' joins!",
+    },
+    tengo: {
+      turn: 4, type: "spawn_player", unit: "bomber",
+      zh: "⚡ 史實轉折：第 58 特混艦隊第二波魚雷轟炸機飛抵沖繩外海，集中攻擊大和號左舷！",
+      en: "Historical Twist: Task Force 58's second strike wave arrives to target Yamato's port side!",
+    },
+    dambusters: {
+      turn: 4, type: "cp_and_cover", cp: 30, cover: 2,
+      zh: "⚡ 史實轉折：「保養」彈跳炸彈成功引爆！洪水衝垮魯爾河谷防空陣地，我軍獲 +30 CP 與 2 回合掩護！",
+      en: "Historical Twist: Upkeep bouncing bomb breaches the dam! Floodwaters disrupt flak (+30 CP & 2-turn cover)!",
+    },
+    ortona: {
+      turn: 4, type: "spawn_player", unit: "engineer",
+      zh: "⚡ 史實轉折：加拿大工兵打通奧爾托納街區破牆暗道，精銳工兵小隊加入巷戰！",
+      en: "Historical Twist: Canadian sappers blast a mouse-hole corridor through Ortona's walls (+1 Veteran Engineer)!",
+    },
+    ghost_army: {
+      turn: 3, type: "cp_and_cover", cp: 30, cover: 2,
+      zh: "⚡ 史實轉折：第 23 司令部特種部隊啟動巨型擴音車播放裝甲行軍錄音！德軍偵察陷入混亂（+30 CP 與 2 回合掩護）！",
+      en: "Historical Twist: Sonic trucks broadcast fake tank columns! German recon is baffled (+30 CP & 2-turn cover)!",
+    },
+    tali_ihantala: {
+      turn: 4, type: "cp_and_cover", cp: 35, cover: 2,
+      zh: "⚡ 史實轉折：芬蘭砲兵總監內諾寧發動 21 個砲兵營精準三角齊射！我軍獲 +35 CP 壓制敵軍裝甲！",
+      en: "Historical Twist: Gen. Nenonen's 21 artillery battalions fire a synchronized salvo (+35 CP & 2-turn cover)!",
+    },
+    kursk: {
+      turn: 5, type: "spawn_player", unit: "tank",
+      zh: "⚡ 史實轉折：近衛第 5 坦克集團軍緊急馳援普羅霍羅夫卡！1 輛王牌 T-34 投入反擊！",
+      en: "Historical Twist: 5th Guards Tank Army arrives at Prokhorovka (+1 Veteran Tank)!",
+    },
+    midway: {
+      turn: 4, type: "cp_and_cover", cp: 30, cover: 1,
+      zh: "⚡ 史實轉折：「命運的五分鐘」降臨！美軍無畏式俯衝轟炸機抓準日艦換彈空檔俯衝突擊（+30 CP）！",
+      en: "Historical Twist: The Fateful Five Minutes! Dive-bombers catch IJN carriers mid-rearming (+30 CP)!",
+    },
+    dday: {
+      turn: 4, type: "spawn_player", unit: "commando",
+      zh: "⚡ 史實轉折：第 101 與第 82 空降師突破樹籬區與灘頭會師，1 隊王牌突擊隊加入戰鬥！",
+      en: "Historical Twist: 82nd & 101st Airborne link up with the beachhead (+1 Veteran Commando)!",
+    },
+    stalingrad: {
+      turn: 5, type: "spawn_player", unit: "infantry",
+      zh: "⚡ 史實轉折：羅季姆采夫近衛第 13 步兵師冒著砲火強渡伏爾加河增援馬馬耶夫高地！",
+      en: "Historical Twist: 13th Guards Rifle Division crosses the Volga under fire (+1 Veteran Infantry)!",
+    },
+    bulge: {
+      turn: 5, type: "spawn_player", unit: "tank",
+      zh: "⚡ 史實轉折：巴頓第 3 集團軍裝甲先鋒突破積雪馳援巴斯托涅！麥考利夫回覆「NUTS!」",
+      en: "Historical Twist: Patton's 3rd Army spearhead breaks through to Bastogne! 'NUTS!' (+1 Veteran Tank)!",
+    },
+    pearl: {
+      turn: 4, type: "cp_and_cover", cp: 25, cover: 2,
+      zh: "⚡ 史實轉折：哈萊瓦機場美軍戰機緊急升空迎戰第二波空襲，防空火力全開（+25 CP 與掩護）！",
+      en: "Historical Twist: Haleiwa Field fighters scramble against the 2nd wave (+25 CP & AA cover)!",
+    },
+    market: {
+      turn: 5, type: "cp_and_cover", cp: 30, cover: 2,
+      zh: "⚡ 史實轉折：荷蘭上空濃霧散去！盟軍空投補給與波蘭傘兵旅順利著陸（+30 CP 與掩護）！",
+      en: "Historical Twist: Fog lifts over Arnhem! Allied resupply & Polish paratroopers drop in (+30 CP & cover)!",
+    },
+    alamein: {
+      turn: 4, type: "cp_and_cover", cp: 30, cover: 1,
+      zh: "⚡ 史實轉折：蒙哥馬利啟動「超級衝鋒行動」，第 8 集團軍砲火開闢反坦克走廊（+30 CP）！",
+      en: "Historical Twist: Operation Supercharge begins! 8th Army clears the Axis mine corridor (+30 CP)!",
+    },
+    iwojima: {
+      turn: 5, type: "cp_and_cover", cp: 30, cover: 2,
+      zh: "⚡ 史實轉折：星條旗升上摺鉢山山頂！全島海軍陸戰隊士氣大振（+30 CP 與 2 回合掩護）！",
+      en: "Historical Twist: The flag rises atop Mount Suribachi! Marine morale surges (+30 CP & 2-turn cover)!",
+    },
+    hk_wongnaichung: {
+      turn: 4, type: "cp_and_cover", cp: 30, cover: 2,
+      zh: "⚡ 史實轉折：加拿大溫尼伯榴彈兵與香港義勇軍高射砲排發起決死反衝鋒（+30 CP 與掩護）！",
+      en: "Historical Twist: Winnipeg Grenadiers & HKVDC launch a fierce countercharge (+30 CP & cover)!",
+    },
+  };
+
+  /* Helper for reusable win checks */
+  function makeHunt(types, winMsg) {
+    return {
+      aiEval(st) {
+        let v = 0;
+        for (const p of piecesOf(st, "ai")) if (types.includes(p.type)) v += 50;
+        return v;
+      },
+      endCheck(st) {
+        const rem = piecesOf(st, "ai").filter(p => types.includes(p.type)).length;
+        if (rem === 0) return { result: "win", reason: winMsg };
+        if (st.playerTurns >= st.battle.turnLimit) return { result: "lose", reason: `超過 ${st.battle.turnLimit} 回合，仍有 ${rem} 支敵軍目標未肅清。` };
+        return null;
+      },
+    };
+  }
+  function makeSurvive(coords, winMsg, loseMsg) {
+    return {
+      zones: { flags: coords },
+      aiEval(st) {
+        let v = -st.playerTurns * 7;
+        for (const [r, c] of coords) {
+          const occ = st.board[r] && st.board[r][c];
+          if (occ && occ.side === "ai") v += 130;
+          else if (occ && occ.side === "player") v -= 35;
+        }
+        return v;
+      },
+      endCheck(st) {
+        const lostAll = coords.every(([r, c]) => st.board[r] && st.board[r][c] && st.board[r][c].side === "ai");
+        if (lostAll) return { result: "lose", reason: loseMsg };
+        if (st.playerTurns >= st.battle.turnLimit) return { result: "win", reason: winMsg };
+        return null;
+      },
+    };
+  }
+  function makeCapture(coords, need, labelTxt) {
+    return {
+      zones: { flags: coords },
+      aiEval(st) {
+        let v = 0;
+        for (const [r, c] of coords) {
+          const occ = st.board[r] && st.board[r][c];
+          if (occ && occ.side === "ai") v += 60;
+          else if (occ && occ.side === "player") v -= 80;
+        }
+        return v;
+      },
+      endCheck(st) {
+        let held = 0;
+        for (const [r, c] of coords) if (st.board[r] && st.board[r][c] && st.board[r][c].side === "player") held++;
+        if (held >= need) return { result: "win", reason: `${labelTxt}：已成功奪取 ${held}/${coords.length} 處核心目標！` };
+        if (st.playerTurns >= st.battle.turnLimit) return { result: "lose", reason: `超過 ${st.battle.turnLimit} 回合，未能攻佔足夠目標據點。` };
+        return null;
+      },
+    };
+  }
+
+  /* ========================================================================
+   * 3. 6 Brand-New Iconic & Fun WWII Battles (120 -> 126 Historical Battles)
+   * ======================================================================== */
+  const NEW_BATTLES = {
+    /* 121. Battle of Castle Itter (May 5, 1945) */
+    castle_itter: (function() {
+      const sv = makeSurvive([[5, 4], [5, 5]], "美軍、德國國防軍與法國名流守住中世紀伊特爾堡，黨衛軍攻勢徹底瓦解！", "伊特爾堡城門失守，黨衛軍攻入城堡！");
+      return {
+        id: "castle_itter",
+        name: "伊特爾堡戰役 · 美德聯軍共守古堡",
+        nameEn: "CASTLE ITTER · The Strangest Battle of WWII",
+        year: 1945,
+        location: "奧地利 · 蒂羅爾阿爾卑斯山伊特爾堡 (Castle Itter, Austria)",
+        flagP: "🇺🇸🇩🇪", flagA: "🏴",
+        playerSide: "美軍第23坦克營、倒戈國防軍與法國前總理守衛隊",
+        aiSide: "武裝黨衛軍第17裝甲擲彈兵師殘部",
+        difficulty: 3,
+        diffText: "★★★☆☆ 特色防禦 —— 二戰最奇特戰役：美軍坦克兵、倒戈的德國國防軍與法國網球冠軍並肩死守中世紀古堡，抵禦黨衛軍反撲！第 3 回合國防軍增援到達！",
+        theme: "cassino",
+        kind: "survive",
+        cols: 10, rows: 8,
+        terrain: [
+          "m.f..=..f.",
+          ".m..===.m.",
+          "f.t..=..t.",
+          "..m..=..m.",
+          ".c.B.=.B.c",
+          ".h.tFFt.h.",
+          "..m.cHc.m.",
+          "m..m...m.m",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 5), P("tank", 4, 5),
+            P("artillery", 6, 4), P("mortar", 5, 3), P("mortar", 5, 6),
+            P("engineer", 5, 4), P("commando", 4, 2), P("commando", 4, 7),
+            P("infantry", 4, 3), P("infantry", 4, 6), P("infantry", 5, 2), P("infantry", 5, 7),
+          ],
+          ai: [
+            P("hq", 0, 5), P("tank", 2, 4), P("tank", 2, 6), P("td", 0, 4),
+            P("artillery", 0, 3), P("artillery", 0, 7),
+            P("commando", 2, 3), P("commando", 2, 7),
+            P("infantry", 2, 2), P("infantry", 3, 4), P("infantry", 3, 5), P("infantry", 2, 8), P("infantry", 3, 6),
+          ],
+        },
+        zones: sv.zones,
+        track: [
+          { label: "黨衛軍裝甲炮群", side: "ai", types: ["tank", "td", "artillery"], total: 5, zeroGood: true },
+          { label: "古堡聯軍守衛隊", side: "player", types: ["tank", "engineer", "commando", "infantry"], total: 8 },
+        ],
+        turnLimit: 15,
+        briefing: "1945年5月5日——希特勒自殺五天後，奧地利阿爾卑斯山上的中世紀古堡「伊特爾堡」上演了二戰最不可思議的一幕：美軍李上尉率領謝爾曼坦克「貝索珍妮號」、反叛納粹的德國國防軍甘格爾少校、加上關押在古堡內的法國前總理與溫網冠軍博羅特拉，竟然攜手死守城堡抵禦武裝黨衛軍進攻！",
+        objectiveText: "守住伊特爾堡雙城門要點 (F) 滿 15 回合；或擊毀全部黨衛軍裝甲與重炮；或將死敵方指揮部。",
+        loseText: "古堡雙城門同時淪陷，或指揮部被攻陷。",
+        terrainNote: "阿爾卑斯陡峭山地(m)與古堡碉堡(B)形成天然隘口，中央山路(=)是黨衛軍戰車唯一通道。第 3 回合將觸發國防軍倒戈增援！",
+        forcesText: {
+          player: "謝爾曼坦克×1 · 重炮×1 · 迫擊炮×2 · 工兵×1 · 突擊隊×2 · 聯軍步兵×4 · 司令部",
+          ai: "戰車×2 · 驅逐戰車×1 · 88炮×2 · 黨衛軍突擊隊×2 · 步兵×5 · 指揮部",
+        },
+        aiEval: sv.aiEval, endCheck: sv.endCheck,
+        history: "伊特爾堡戰役是二戰中極少數美軍與德國國防軍正規軍並肩作戰的戰例。甘格爾少校在保護法國前總理雷諾時遭狙擊手擊中陣亡，至今被奧地利尊為反納粹英雄。",
+        resultText: {
+          win: "美德法聯軍守住了伊特爾堡！美軍第 142 步兵團援軍抵達，所有法國要人平安獲救！",
+          lose: "古堡城門遭到突破……善用中央山路碉堡與第 3 回合的國防軍增援封鎖通道！",
+        },
+      };
+    })(),
+
+    /* 122. Operation Ten-Go — Yamato's Final Voyage (Apr 7, 1945) */
+    tengo: (function() {
+      const ht = makeHunt(["battleship"], "超弩級戰列艦「大和號」在坊之岬海域沉沒，日本聯合艦隊水上力量徹底終結！");
+      return {
+        id: "tengo",
+        name: "天一號作戰 · 圍獵大和號最後出擊",
+        nameEn: "OPERATION TEN-GO · Yamato's Final Voyage",
+        year: 1945,
+        location: "東海 · 鹿兒島西南坊之岬外海 (East China Sea)",
+        flagP: "🇺🇸", flagA: "🇯🇵",
+        playerSide: "美軍第58特混艦隊航空打擊群（米切爾中將）",
+        aiSide: "日本第一游擊部隊（「大和號」、「矢矧號」與第2水雷戰隊）",
+        difficulty: 3,
+        diffText: "★★★☆☆ 頭目圍獵 —— 航空時代對決巨艦大炮：無空中掩護的超弩級戰列艦「大和號」在護航驅逐艦群簇擁下孤注一擲南下沖繩。集中美軍艦載魚雷機與戰機擊沉大和號！",
+        theme: "leyte",
+        kind: "hunt",
+        cols: 10, rows: 8,
+        terrain: [
+          "~~~~~~~~~~",
+          "~r~~~~~~r~",
+          "~~~~~~~~~~",
+          "~~~~r~~~~~",
+          "~~~~~~~~r~",
+          "~~r~~~~~~~",
+          "~~~~~~~~~~",
+          "~~~~b~~~~~",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: false,
+        pieces: {
+          player: [
+            P("flagship", 6, 6), P("carrier", 6, 2), P("carrier", 6, 8),
+            P("cruiser", 5, 3), P("destroyer", 5, 5), P("destroyer", 5, 7),
+            P("bomber", 5, 1), P("bomber", 5, 8), P("bomber", 6, 4),
+            P("fighter", 4, 2), P("fighter", 4, 6), P("fighter", 4, 8),
+          ],
+          ai: [
+            P("flagship", 0, 5), P("battleship", 1, 5),
+            P("cruiser", 1, 3), P("cruiser", 1, 7),
+            P("destroyer", 2, 2), P("destroyer", 2, 4), P("destroyer", 2, 5), P("destroyer", 2, 6), P("destroyer", 2, 8),
+            P("sub", 3, 1), P("sub", 3, 7),
+          ],
+        },
+        zones: {},
+        track: [
+          { label: "超弩級戰列艦「大和號」", side: "ai", types: ["battleship"], total: 1, zeroGood: true },
+          { label: "美軍艦載機群", side: "player", types: ["bomber", "fighter"], total: 6 },
+        ],
+        turnLimit: 24,
+        briefing: "1945年4月7日，人類史上最龐大的戰列艦「大和號」僅攜單程燃油，在毫無己方戰機掩護下率領輕巡「矢矧號」與 8 艘驅逐艦發動「天一號特攻」。美軍第 58 特混艦隊派出 386 架艦載機展開立體圍獵——切開驅逐艦防空圈，擊沉大和號！",
+        objectiveText: "在 24 回合內擊沉日軍戰列艦「大和號」（或擊沉日軍旗艦）。",
+        loseText: "美軍特混旗艦被擊沉，或超過 24 回合未能擊沉大和號。",
+        terrainNote: "東海開闊海域與零星暗礁(r)：艦載機可自由飛越暗礁，但須先撕開「矢矧號」與驅逐艦群的嚴密防空屏障。第 4 回合第二波魚雷轟炸機將加入戰場！",
+        forcesText: {
+          player: "航母×2 · 巡洋艦×1 · 驅逐艦×2 · 轟炸機×3 · 戰機×3 · 旗艦",
+          ai: "戰列艦(大和號)×1 · 巡洋艦×2 · 驅逐艦×5 · 潛艇×2 · 旗艦",
+        },
+        aiEval: ht.aiEval, endCheck: ht.endCheck,
+        history: "1945年4月7日下午2時23分，大和號中彈逾 10 枚魚雷與多枚炸彈後彈藥庫大爆炸沉沒，超過 3,000 名日軍官兵陣亡，象徵「巨艦大炮時代」正式被航空母艦時代取代。",
+        resultText: {
+          win: "大和號左舷傾斜傾覆沉沒！美軍航空打擊群完美執行天一號攔截任務！",
+          lose: "艦隊主力受損過重……善用第 4 回合第二波轟炸機與制空權連擊打開防空圈！",
+        },
+      };
+    })(),
+
+    /* 123. Operation Chastise — The Dam Busters (May 16-17, 1943) */
+    dambusters: (function() {
+      const cf = makeCapture([[1, 2], [1, 7]], 2, "默訥與埃德爾雙水壩");
+      return {
+        id: "dambusters",
+        name: "懲戒行動 · 魯爾水壩彈跳炸彈奇襲",
+        nameEn: "OPERATION CHASTISE · The Dam Busters",
+        year: 1943,
+        location: "德國 · 魯爾工業區默訥與埃德爾水壩 (Ruhr Valley, Germany)",
+        flagP: "🇬🇧", flagA: "🇩🇪",
+        playerSide: "英國皇家空軍第617中隊（蓋伊·吉布森中校）",
+        aiSide: "德國魯爾防空高炮群與夜間戰鬥機部隊",
+        difficulty: 3,
+        diffText: "★★★☆☆ 夜戰特攻 —— 英國工程師巴恩斯·沃利斯發明在水面打水漂的「彈跳炸彈」！指揮第 617 中隊蘭開斯特轟炸機在夜幕中突破德軍探照燈與高炮網，同時轟炸兩座水壩！",
+        theme: "bob",
+        kind: "zone",
+        cols: 10, rows: 8,
+        terrain: [
+          "m.B.H..B.m",
+          ".~F~~~~F~.",
+          "f.t..m..t.",
+          ".f.m...m.f",
+          "..c..=..c.",
+          ".a...=...a",
+          "....cHc...",
+          "..........",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: false,
+        pieces: {
+          player: [
+            P("hq", 6, 5),
+            P("bomber", 5, 1), P("bomber", 5, 4), P("bomber", 5, 6), P("bomber", 5, 8),
+            P("fighter", 4, 2), P("fighter", 4, 7),
+            P("commando", 4, 4), P("commando", 4, 5),
+          ],
+          ai: [
+            P("hq", 0, 4),
+            P("artillery", 0, 2), P("artillery", 0, 7), P("mortar", 2, 2), P("mortar", 2, 8),
+            P("fighter", 1, 3), P("fighter", 1, 6), P("fighter", 2, 5),
+            P("infantry", 2, 1), P("infantry", 2, 3), P("infantry", 2, 6), P("infantry", 2, 7),
+          ],
+        },
+        zones: cf.zones,
+        track: [
+          { label: "德軍水壩高炮與夜戰機", side: "ai", types: ["artillery", "fighter"], total: 5 },
+          { label: "第617中隊蘭開斯特轟炸機", side: "player", types: ["bomber"], total: 4 },
+        ],
+        turnLimit: 24,
+        briefing: "1943年5月16日深夜，皇家空軍秘密組建的第 617 中隊駕駛改裝蘭開斯特重型轟炸機，貼地 18 公尺低空飛入德國魯爾心臟地帶，攜帶能越過防魚雷網的圓筒形「彈跳炸彈」直撲默訥與埃德爾兩座巨型水壩！",
+        objectiveText: "在 24 回合內同時飛臨並引爆默訥水壩 (C7) 與埃德爾水壩 (H7) 兩處目標點（或摧毀德軍防空指揮部）。",
+        loseText: "指揮部被摧毀，或超過 24 回合未能完成雙水壩爆破。",
+        terrainNote: "水庫水域(~)僅供飛機低空突防！德軍防空炮(artillery)與夜戰機嚴陣以待，善用夜戰探照燈奇襲機制與第 4 回合潰壩洪峰！",
+        forcesText: {
+          player: "蘭開斯特轟炸機×4 · 蚊式護航戰機×2 · 地面引導特工×2 · 指揮部",
+          ai: "88防空炮×2 · 高射迫炮×2 · Bf-110夜戰機×3 · 守備步兵×4 · 指揮部",
+        },
+        aiEval: cf.aiEval, endCheck: cf.endCheck,
+        history: "懲戒行動成功炸毀默訥與埃德爾兩座水壩，引發 3.3 億噸洪水淹沒魯爾河谷，極大鼓舞了盟軍士氣，也成為航空工程史上最傳奇的精密低空奇襲。",
+        resultText: {
+          win: "雙水壩相繼崩潰，滾滾洪流席捲魯爾工業谷地！第 617 中隊「炸壩者」名震全球！",
+          lose: "機群在密集高炮網前受阻……集中戰機先清掉夜戰機，再讓兩架蘭開斯特分進合擊！",
+        },
+      };
+    })(),
+
+    /* 124. Battle of Ortona — Little Stalingrad (Dec 20-28, 1943) */
+    ortona: (function() {
+      const cf = makeCapture([[1, 4], [2, 2], [2, 6]], 2, "奧爾托納聖瑪利亞廣場與古堡");
+      return {
+        id: "ortona",
+        name: "奧爾托納巷戰 · 小史達林格勒破牆戰",
+        nameEn: "BATTLE OF ORTONA · Mouse-Holing Street Fight",
+        year: 1943,
+        location: "義大利 · 亞得里亞海濱奧爾托納古城 (Ortona, Italy)",
+        flagP: "🇨🇦", flagA: "🇩🇪",
+        playerSide: "加拿大第1步兵師與第1裝甲旅",
+        aiSide: "德國第1空降獵兵師（綠魔傘兵）",
+        difficulty: 3,
+        diffText: "★★★☆☆ 破牆巷戰 —— 狹窄的義大利中世紀石屋街道讓坦克寸步難行！加拿大軍發明了「破牆巷戰 (Mouse-Holing)」：步兵與工兵可直接斜向穿過相鄰房屋(h)與廢墟(u)奇襲敵軍！",
+        theme: "stalingrad",
+        kind: "zone",
+        cols: 9, rows: 8,
+        terrain: [
+          "c.h.H.h.~",
+          ".h.uFu.h~",
+          "h.F.=.F.~",
+          ".u.h=h.u~",
+          "h.u.=.u.~",
+          ".c.h=h.c~",
+          "..c.H.c.~",
+          "........~",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 4), P("tank", 5, 4), P("tank", 6, 2),
+            P("artillery", 6, 6), P("mortar", 5, 2),
+            P("engineer", 4, 3), P("engineer", 4, 5),
+            P("commando", 4, 1), P("commando", 4, 6),
+            P("infantry", 4, 2), P("infantry", 4, 4), P("infantry", 5, 3), P("infantry", 5, 5),
+          ],
+          ai: [
+            P("hq", 0, 4), P("td", 0, 0), P("artillery", 0, 5),
+            P("mortar", 1, 3), P("mortar", 1, 5),
+            P("commando", 1, 2), P("commando", 1, 6),
+            P("infantry", 2, 1), P("infantry", 2, 3), P("infantry", 2, 4), P("infantry", 2, 5), P("infantry", 2, 7),
+          ],
+        },
+        zones: cf.zones,
+        track: [
+          { label: "德軍第1空降獵兵", side: "ai", types: ["commando", "infantry", "mortar"], total: 9 },
+          { label: "加拿大巷戰工步隊", side: "player", types: ["engineer", "infantry", "commando"], total: 8 },
+        ],
+        turnLimit: 24,
+        briefing: "1943年12月聖誕節前夕，加拿大第 1 步兵師在義大利海濱古城奧爾托納遭遇德軍最精銳的第 1 空降獵兵師。德軍炸毀建築把街道堵成死亡陷阱——加拿大士兵想出奇招：直接用炸藥在民宅閣樓牆壁炸出洞口，逐屋橫穿包抄敵軍！",
+        objectiveText: "利用【破牆巷戰】斜向穿屋機動，在 24 回合內奪取奧爾托納 3 處核心廣場據點 (F) 中的至少 2 處（或攻陷德軍指揮部）。",
+        loseText: "指揮部失守，或超過 24 回合未能拿下 2 處廣場據點。",
+        terrainNote: "本戰專屬【破牆巷戰】：我軍步兵與工兵可斜向進入相鄰房屋(h)／廢墟(u)／城鎮(c)格，輕鬆繞開街道火力！第 4 回合加拿大工兵暗道開通增援。",
+        forcesText: {
+          player: "謝爾曼坦克×2 · 重炮×1 · 迫擊炮×1 · 戰鬥工兵×2 · 突擊隊×2 · 步兵×4 · 司令部",
+          ai: "突擊炮×1 · 重炮×1 · 迫擊炮×2 · 空降獵兵×2 · 步兵×5 · 指揮部",
+        },
+        aiEval: cf.aiEval, endCheck: cf.endCheck,
+        history: "奧爾托納戰役被媒體稱為「義大利的史達林格勒」。加拿大軍首創的「破牆巷戰（Mouse-Holing）」戰術後來成為北約現代城市作戰教科書的經典標準教材。",
+        resultText: {
+          win: "加拿大部隊靠著神出鬼沒的破牆戰術逐棟清剿了奧爾托納，贏得聖誕節大捷！",
+          lose: "街道攻勢受阻……別把坦克硬擠進巷口，多用步兵與工兵斜向穿牆包抄！",
+        },
+      };
+    })(),
+
+    /* 125. The Ghost Army — 23rd HQ Special Troops Deception (1944) */
+    ghost_army: (function() {
+      const ht = makeHunt(["tank", "td", "artillery"], "德軍裝甲師被充氣假坦克戲耍得團團轉，主力裝甲群遭我軍真伏兵全殲！");
+      return {
+        id: "ghost_army",
+        name: "幽靈軍團欺敵戰 · 充氣坦克大作戰",
+        nameEn: "THE GHOST ARMY · Inflatable Tank Deception",
+        year: 1944,
+        location: "法國與盧森堡邊境 · 摩澤爾河畔 (Moselle River, France)",
+        flagP: "🇺🇸", flagA: "🇩🇪",
+        playerSide: "美軍第23司令部特種部隊（幽靈軍團）與側翼裝甲營",
+        aiSide: "德軍第106裝甲旅偵察突擊群",
+        difficulty: 2,
+        diffText: "★★☆☆☆ 趣味戰術 —— 二戰最富創意的「藝術家軍團」！你的前線有 2 輛【🎈充氣假坦克】：它們能引誘德軍猛撲，一旦被擊毀立即「洩氣爆破」並送給你 +25 CP 與掩護，趁機用真砲兵與真坦克側翼反殺！",
+        theme: "sedan",
+        kind: "hunt",
+        cols: 10, rows: 8,
+        terrain: [
+          "f..c.H.c.f",
+          ".f..=.=..f",
+          "..t.=.=.t.",
+          "f..f...f.f",
+          ".t..=.=..t",
+          "..f.=.=.f.",
+          ".c..cHc..c",
+          "..........",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 5),
+            { type: "tank", r: 4, c: 4, decoy: true },
+            { type: "tank", r: 4, c: 6, decoy: true },
+            P("tank", 5, 1), P("td", 5, 7),
+            P("artillery", 6, 2), P("artillery", 6, 8),
+            P("commando", 4, 1), P("commando", 4, 8),
+            P("engineer", 5, 4), P("infantry", 5, 3), P("infantry", 5, 6), P("fighter", 6, 0),
+          ],
+          ai: [
+            P("hq", 0, 5), P("tank", 1, 4), P("tank", 1, 6), P("td", 1, 3),
+            P("artillery", 0, 2), P("artillery", 0, 8),
+            P("commando", 2, 2), P("commando", 2, 7),
+            P("infantry", 2, 3), P("infantry", 2, 4), P("infantry", 2, 6),
+          ],
+        },
+        zones: {},
+        track: [
+          { label: "德軍被誘敵之裝甲炮群", side: "ai", types: ["tank", "td", "artillery"], total: 5, zeroGood: true },
+          { label: "幽靈軍團實戰與假目標", side: "player", types: ["tank", "td", "artillery"], total: 6 },
+        ],
+        turnLimit: 24,
+        briefing: "1944年秋，美軍秘密動員了一支由時尚設計師、舞台美術師與音效工程師組成的「第 23 司令部特種部隊」（幽靈軍團）。他們用橡膠充氣假坦克、巨型擴音車與假電台，讓 1,100 名藝術家在德軍眼中偽裝成兩個滿編裝甲師！用前排的【🎈充氣假坦克】引誘敵軍上鉤吧！",
+        objectiveText: "運用充氣假坦克誘敵深入，在 24 回合內全殲德軍 5 支裝甲與重炮單位（或將死敵方指揮部）。",
+        loseText: "指揮部被摧毀，或超過 24 回合未能殲滅德軍裝甲炮群。",
+        terrainNote: "本戰專屬【🎈幽靈軍團充氣欺敵】：標記「欺」的 2 輛坦克為充氣誘餌，被敵軍吃掉時不損士氣反而立刻回饋 +25 CP 與 1 回合掩護！第 3 回合擴音車啟動再擾亂敵軍。",
+        forcesText: {
+          player: "充氣假坦克×2 · 真坦克/驅逐戰車×2 · 重炮×2 · 突擊隊×2 · 戰機×1 · 工步兵×3 · 指揮部",
+          ai: "戰車×2 · 驅逐戰車×1 · 重炮×2 · 突擊隊×2 · 步兵×3 · 指揮部",
+        },
+        aiEval: ht.aiEval, endCheck: ht.endCheck,
+        history: "幽靈軍團在歐洲戰場成功執行逾 20 次大型戰場欺敵任務，估計挽救了 15,000 至 30,000 名盟軍士兵生命。這段機密檔案直到 1996 年才正式解密，2024 年獲頒美國國會金質獎章。",
+        resultText: {
+          win: "德軍情報官氣急敗壞地發現滿地橡膠碎片——幽靈軍團又一次以假亂真大獲全勝！",
+          lose: "欺敵防線被識破……大膽把充氣假坦克推到前排當誘餌，趁敵軍吃子露破綻時側翼夾擊！",
+        },
+      };
+    })(),
+
+    /* 126. Battle of Tali-Ihantala (Jun 25 – Jul 9, 1944) */
+    tali_ihantala: (function() {
+      const sv = makeSurvive([[4, 3], [4, 6]], "芬蘭軍憑藉精準砲兵三角定位守住卡累利阿地峽，成功捍衛國家獨立！", "塔利與伊漢塔拉雙防線全線崩潰！");
+      return {
+        id: "tali_ihantala",
+        name: "塔利-伊漢塔拉會戰 · 北歐最大砲兵決戰",
+        nameEn: "TALI-IHANTALA · Largest Battle in Nordic History",
+        year: 1944,
+        location: "芬蘭 · 卡累利阿地峽維堡東北 (Karelian Isthmus, Finland)",
+        flagP: "🇫🇮", flagA: "☭",
+        playerSide: "芬蘭國防軍第4軍團與拉格斯裝甲師",
+        aiSide: "蘇聯列寧格勒方面軍第21集團軍",
+        difficulty: 4,
+        diffText: "★★★★☆ 砲兵神話 —— 北歐史上規模最大會戰！面臨兵力懸殊的蘇聯鋼鐵洪流，芬蘭砲兵總監內諾寧發明舉世無雙的火力校正系統，在湖泊與森林間以密集砲火硬生生擋住紅軍！",
+        theme: "moscow",
+        kind: "survive",
+        cols: 10, rows: 8,
+        terrain: [
+          "f..=.=.f..",
+          ".f..=..f.f",
+          "~~f.=.f~~.",
+          ".f.t.t.f..",
+          "f.tF.Ft.f.",
+          ".f.B.B.f..",
+          "..c.H.c...",
+          "f........f",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 4), P("artillery", 5, 3), P("artillery", 5, 5), P("artillery", 6, 2),
+            P("td", 5, 6), P("mortar", 4, 2), P("mortar", 4, 7),
+            P("commando", 4, 4), P("engineer", 4, 3),
+            P("infantry", 3, 3), P("infantry", 3, 5), P("infantry", 4, 6), P("fighter", 6, 7),
+          ],
+          ai: [
+            P("hq", 0, 4), P("tank", 1, 3), P("tank", 2, 4), P("tank", 1, 5), P("td", 0, 3),
+            P("katyusha", 0, 5), P("artillery", 0, 2),
+            P("bomber", 0, 8), P("fighter", 1, 8),
+            P("infantry", 2, 2), P("infantry", 3, 4), P("infantry", 2, 6), P("infantry", 2, 9),
+          ],
+        },
+        zones: sv.zones,
+        track: [
+          { label: "蘇軍突破裝甲群", side: "ai", types: ["tank", "td", "katyusha"], total: 5, zeroGood: true },
+          { label: "芬蘭砲兵與反戰車隊", side: "player", types: ["artillery", "td", "mortar"], total: 6 },
+        ],
+        turnLimit: 16,
+        briefing: "1944年6月，蘇聯紅軍發動維堡-彼得羅扎沃茨克攻勢，企圖迫使芬蘭無條件投降。在狹窄的塔利-伊漢塔拉湖泊森林地帶，芬蘭軍集中全國砲兵火力——21 個砲兵營可在 2 分鐘內對同一座標精準齊射，搭配鐵拳反戰車火箭與樹林掩護，創造了北歐戰史奇蹟！",
+        objectiveText: "守住塔利與伊漢塔拉雙陣地 (F) 滿 16 回合（不可同時失守）；或全殲蘇軍裝甲與火箭炮群；或將死敵方指揮部。",
+        loseText: "塔利與伊漢塔拉雙陣地同時淪陷，或指揮部被攻陷。",
+        terrainNote: "兩翼湖泊(~)與針葉林(f)把敵軍裝甲逼入中央走廊，完美發揮芬蘭 3 門重炮與 2 門迫擊炮的【砲火協同急襲】！第 4 回合觸發 21 營三角齊射。",
+        forcesText: {
+          player: "重炮×3 · 驅逐戰車×1 · 迫擊炮×2 · 突擊隊×1 · 工兵×1 · 戰機×1 · 步兵×3 · 司令部",
+          ai: "戰車×3 · 驅逐戰車×1 · 喀秋莎×1 · 重炮×1 · 轟炸機×1 · 戰機×1 · 步兵×4 · 指揮部",
+        },
+        aiEval: sv.aiEval, endCheck: sv.endCheck,
+        history: "塔利-伊漢塔拉會戰中，芬蘭成功阻擋了三倍於己的蘇軍攻勢，使蘇聯統帥部放棄佔領芬蘭全境的計畫並同意停戰談判，芬蘭得以在冷戰時期保有民主獨立地位。",
+        resultText: {
+          win: "芬蘭砲兵的鋼鐵彈幕徹底粉碎了紅軍裝甲攻勢！芬蘭成功守住了國家獨立！",
+          lose: "卡累利阿防線遭裝甲突破……善用中央湖泊漏斗地形與重炮交叉火力封鎖公路！",
+        },
+      };
+    })(),
+  };
+
+  Object.assign(BATTLES, NEW_BATTLES);
+
+  /* Register map coordinates, labels, theaters, and campaign order */
+  const NEW_POS = {
+    castle_itter:  { lon: 12.14, lat: 47.47, lx: 12, ly: 10, anchor: "start" },
+    tengo:         { lon: 128.07, lat: 30.72, lx: 14, ly: 6, anchor: "start" },
+    dambusters:    { lon: 8.06,  lat: 51.49, lx: 12, ly: -8, anchor: "start" },
+    ortona:        { lon: 14.40, lat: 42.35, lx: 12, ly: 8, anchor: "start" },
+    ghost_army:    { lon: 6.17,  lat: 49.12, lx: -12, ly: 14, anchor: "end" },
+    tali_ihantala: { lon: 28.88, lat: 60.75, lx: 14, ly: -8, anchor: "start" },
+  };
+  const NEW_SHORT = {
+    castle_itter: "奧地利·伊特爾堡",
+    tengo: "東海·大和號特攻",
+    dambusters: "魯爾·炸壩奇襲",
+    ortona: "義大利·奧爾托納",
+    ghost_army: "法國·幽靈軍團",
+    tali_ihantala: "芬蘭·塔利伊漢塔拉",
+  };
+  const NEW_PLACE = {
+    castle_itter: "奧地利",
+    tengo: "日本東海",
+    dambusters: "德國魯爾",
+    ortona: "義大利",
+    ghost_army: "法盧邊境",
+    tali_ihantala: "芬蘭",
+  };
+  const NEW_THEATERS = {
+    castle_itter: "europe",
+    tengo: "pacific",
+    dambusters: "europe",
+    ortona: "europe",
+    ghost_army: "europe",
+    tali_ihantala: "east",
+  };
+
+  if (typeof MAP_POS !== "undefined") Object.assign(MAP_POS, NEW_POS);
+  if (typeof SHORT_NAMES !== "undefined") Object.assign(SHORT_NAMES, NEW_SHORT);
+  if (typeof PLACE_NAMES !== "undefined") Object.assign(PLACE_NAMES, NEW_PLACE);
+  if (typeof BATTLE_THEATERS !== "undefined") Object.assign(BATTLE_THEATERS, NEW_THEATERS);
+  if (typeof MAJOR_PINS !== "undefined") {
+    MAJOR_PINS.add("castle_itter");
+    MAJOR_PINS.add("tengo");
+    MAJOR_PINS.add("dambusters");
+    MAJOR_PINS.add("ghost_army");
+  }
+  if (typeof BATTLE_ORDER !== "undefined") {
+    for (const id of ["dambusters", "ortona", "tali_ihantala", "ghost_army", "tengo", "castle_itter"]) {
+      if (!BATTLE_ORDER.includes(id)) BATTLE_ORDER.push(id);
+    }
+  }
+  if (typeof BATTLE_HERO_MAP !== "undefined") {
+    Object.assign(BATTLE_HERO_MAP, {
+      castle_itter:  { p: ["patton", "bradley"], a: ["model", "rundstedt"] },
+      tengo:         { p: ["spruance", "nimitz"], a: ["kurita", "yamamoto"] },
+      dambusters:    { p: ["dowding", "montgomery"], a: ["kesselring", "model"] },
+      ortona:        { p: ["montgomery", "leclerc"], a: ["kesselring", "student"] },
+      ghost_army:    { p: ["bradley", "patton"], a: ["rundstedt", "model"] },
+      tali_ihantala: { p: ["mannerheim"], a: ["govorov", "zhukov"] },
+    });
+  }
+})();

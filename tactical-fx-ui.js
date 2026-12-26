@@ -167,8 +167,15 @@ const NewspaperAAR = (function() {
         </div>
         ${promoHtml || ""}
         <div class="news-history-box">
-          <h4>歷史檔案回顧</h4>
-          <p>${stObj.battle.history}</p>
+          <h4>歷史檔案回顧 · HISTORICAL TAKEAWAY</h4>
+          ${(function() {
+            const edu = (typeof window.getBattleEdu === "function") ? window.getBattleEdu(stObj.bid) : null;
+            if (!edu) return `<p>${stObj.battle.history}</p>`;
+            return `<p><b>中文：</b>${edu.zh}</p>
+              <p style="margin-top:5px"><b>English:</b> ${edu.en}</p>
+              <p style="margin-top:5px;color:#5a3e10"><b>歷史啟示 / Lesson：</b>${edu.lessonZh} / ${edu.lessonEn}</p>
+              ${edu.factZh ? `<p style="margin-top:4px;font-style:italic"><b>Did You Know?</b> ${edu.factZh} — ${edu.factEn || ""}</p>` : ""}`;
+          })()}
         </div>
       </div>`;
   }

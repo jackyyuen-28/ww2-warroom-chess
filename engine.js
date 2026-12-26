@@ -112,6 +112,7 @@ function createState(bid, aiDiff) {
     cmdOrdersLeft: (selectedLoadout === "radio") ? 2 : 1,
     cmdCoverTurns: 0,
     telegraphFired: false,
+    twistFired: false,
     cp: 35,
     fogOfWar: !!(fogOfWarEnabled && !battle.isPuzzle),
   };
@@ -121,6 +122,7 @@ function createState(bid, aiDiff) {
         type: spec.type, side, r: spec.r, c: spec.c,
         startR: spec.r, startC: spec.c,
         hero: null, heroSkillUsed: false, vet: false,
+        decoy: !!spec.decoy,
       };
     }
   }
@@ -226,6 +228,19 @@ function isProtectedByCover(stObj, attacker, tr, tc) {
   if (attacker.r == null || attacker.c == null) return false;
   /* Flanking breakthrough: 2+ adjacent enemy ground units shatter ranged cover! */
   if (isFlanked(stObj, target)) return false;
+  /* Night raid gimmick: a single adjacent Commando/Partisan shatters cover! */
+  const _gim = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(stObj.bid) : null;
+  if (_gim && _gim.id === "night_raid") {
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const nr = tr + dr, nc = tc + dc;
+        if (!inBounds(stObj, nr, nc)) continue;
+        const o = stObj.board[nr][nc];
+        if (o && o.side !== target.side && (o.type === "commando" || o.type === "partisan")) return false;
+      }
+    }
+  }
   const dist = Math.max(Math.abs(tr - attacker.r), Math.abs(tc - attacker.c));
   if (target.side === "player" && stObj.cmdCoverTurns && stObj.cmdCoverTurns > 0 && dist > 2 && !PIECE_DEFS[target.type].isKing) return true;
   const tCode = terrCode(stObj, tr, tc);
@@ -378,6 +393,17 @@ function genPieceMoves(stObj, r, c) {
         const tr = r + dr, tc = c + dc;
         if (inBounds(stObj, tr, tc) && !stObj.board[tr][tc] && canEnter(stObj, piece, tr, tc)) push(tr, tc);
       }
+    }
+  }
+
+  /* Mouse-Holing urban gimmick: Infantry & Engineers step/ambush 1 tile diagonally into adjacent h/u/c */
+  const _mhGim = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(stObj.bid) : null;
+  if (_mhGim && _mhGim.id === "mousehole" && (piece.type === "infantry" || piece.type === "engineer")) {
+    for (const [dr, dc] of DELTAS.bishop) {
+      const tr = r + dr, tc = c + dc;
+      if (!inBounds(stObj, tr, tc)) continue;
+      const tcCode = terrCode(stObj, tr, tc);
+      if ((tcCode === "h" || tcCode === "u" || tcCode === "c") && canEnter(stObj, piece, tr, tc)) push(tr, tc);
     }
   }
 
@@ -1144,6 +1170,44 @@ function openBrief(bid) {
           </div>
         </div>
         <div class="brief-card"><h3>戰情簡報</h3><p>${b.briefing}</p></div>
+        ${(function() {
+          const gm = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(bid) : null;
+          const tw = (typeof window.BATTLE_TWISTS !== "undefined") ? window.BATTLE_TWISTS[bid] : null;
+          if (!gm && !tw) return "";
+          return `<div class="brief-card gimmick-banner-card">
+            <h3>戰場專屬機制與史實轉折 · Battlefield Gimmick</h3>
+            ${gm ? `<div class="gimmick-row"><span class="gimmick-icon">${gm.icon}</span><div><b>${gm.nameZh}</b> <span class="en-sub">${gm.nameEn}</span><div class="gm-desc">${gm.descZh}</div><div class="gm-desc-en">${gm.descEn}</div></div></div>` : ""}
+            ${tw ? `<div class="twist-preview"><b>第 ${tw.turn} 回合轉折 / Turn ${tw.turn} Twist：</b>${tw.zh}<div class="gm-desc-en">${tw.en}</div></div>` : ""}
+          </div>`;
+        })()}
+        ${(function() {
+          const edu = (typeof window.getBattleEdu === "function") ? window.getBattleEdu(bid) : null;
+          if (!edu) return "";
+          return `<div class="brief-card edu-bilingual-card" id="edu-card-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <h3 style="margin:0;border:none;padding:0">雙語歷史檔案 · Bilingual History Study</h3>
+              <div class="edu-lang-tabs">
+                <button class="edu-ltab active" data-lang="both">雙語</button>
+                <button class="edu-ltab" data-lang="zh">中文</button>
+                <button class="edu-ltab" data-lang="en">English</button>
+              </div>
+            </div>
+            <div class="edu-meta-line">${edu.titleEn} · <span>${edu.dateEn}</span></div>
+            <div class="edu-grid" id="edu-grid-wrap">
+              <div class="edu-col-zh">
+                <div class="edu-col-tag">中文史料</div>
+                <p>${edu.zh}</p>
+                <div class="edu-lesson"><b>歷史啟示：</b>${edu.lessonZh}</div>
+              </div>
+              <div class="edu-col-en">
+                <div class="edu-col-tag">ENGLISH SUMMARY</div>
+                <p>${edu.en}</p>
+                <div class="edu-lesson"><b>Key Takeaway:</b> ${edu.lessonEn}</div>
+              </div>
+            </div>
+            ${edu.factZh ? `<div class="edu-fact-box"><b>冷知識 / Did You Know?</b><div class="edu-fact-zh">${edu.factZh}</div><div class="edu-fact-en">${edu.factEn || ""}</div></div>` : ""}
+          </div>`;
+        })()}
         <div class="brief-card"><h3>作戰目標與地形情報</h3>
           <p><b>勝利條件：</b>${b.objectiveText}</p>
           <p class="dim"><b>失敗條件：</b>${b.loseText}</p>
@@ -1216,6 +1280,13 @@ function openBrief(bid) {
     fogOfWarEnabled = !fogOfWarEnabled;
     openBrief(briefBid);
   };
+  $("brief-body").querySelectorAll(".edu-ltab").forEach(btn => btn.onclick = () => {
+    playTacticalSfx("select");
+    const mode = btn.dataset.lang;
+    $("brief-body").querySelectorAll(".edu-ltab").forEach(x => x.classList.toggle("active", x === btn));
+    const card = $("edu-card-box");
+    if (card) card.setAttribute("data-mode", mode);
+  });
   $("btn-start").onclick = () => startBattle(briefBid, briefDiff);
 }
 
@@ -1385,6 +1456,7 @@ function renderPieces() {
         div.insertAdjacentHTML("beforeend", `<span class="hero-tag">${h.short}</span>`);
       }
       if (p.vet) div.insertAdjacentHTML("beforeend", `<span class="vet-star" title="王牌老兵">★</span>`);
+      if (p.decoy && p.side === "player") div.insertAdjacentHTML("beforeend", `<span class="decoy-badge" title="充氣假目標 (Decoy)：被敵軍擊毀時反饋 +25 CP 與 1 回合掩護！">欺</span>`);
 
       const tCode = terrCode(st, r, c);
       const isFort = ["B", "H", "t"].includes(tCode) || (p.side === "player" && st.loadout === "defense" && ["h", "f"].includes(tCode));
@@ -1496,6 +1568,90 @@ function showPromoteChoice(mv) {
   });
 }
 
+function applyGimmickOnCapture(stObj, atkSnap, defSnap, tr, tc, quiet) {
+  const gm = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(stObj.bid) : null;
+  if (!gm) return null;
+  /* Decoy Bluff: enemy popped an inflatable decoy tank! */
+  if (defSnap && defSnap.decoy && defSnap.side === "player" && atkSnap && atkSnap.side === "ai") {
+    stObj.cp = Math.min(100, (stObj.cp || 0) + 25);
+    stObj.cmdCoverTurns = Math.max(stObj.cmdCoverTurns || 0, 1);
+    if (!quiet) logMsg(stObj, "🎈 欺敵成功！敵軍擊破了充氣假目標，白白露出破綻！（我軍 +25 CP 與 1 回合掩護）", "good");
+    return "decoy_pop";
+  }
+  if (!atkSnap || atkSnap.side !== "player") return null;
+  const mover = stObj.board[tr] && stObj.board[tr][tc];
+  const tCode = terrCode(stObj, tr, tc);
+  if (gm.id === "supply_cut" && defSnap && (isFlanked(stObj, defSnap) || isEncircled(stObj, defSnap))) {
+    stObj.cp = Math.min(100, (stObj.cp || 0) + 30);
+    if (mover) mover.vet = true;
+    if (!quiet) logMsg(stObj, "⛓ 斷補合圍！殲滅孤立敵軍額外獲 +30 CP 並晉升王牌！", "good");
+    return "supply_cut";
+  }
+  if (gm.id === "air_superiority" && (atkSnap.type === "fighter" || atkSnap.type === "bomber")) {
+    stObj.cp = Math.min(100, (stObj.cp || 0) + 15);
+    if (mover) mover.vet = true;
+    if (!quiet) logMsg(stObj, "✈ 制空權連擊！空戰擊殺額外獲 +15 CP！", "good");
+    return "air_superiority";
+  }
+  if (gm.id === "fortress_siege" && (tCode === "B" || tCode === "H" || tCode === "t")) {
+    stObj.cp = Math.min(100, (stObj.cp || 0) + 20);
+    if (!quiet) logMsg(stObj, "🏰 要塞攻堅！拔除陣地守軍額外獲 +20 CP！", "good");
+    return "fortress_siege";
+  }
+  if (gm.id === "artillery_barrage" && ["artillery", "mortar", "katyusha", "battleship"].includes(atkSnap.type)) {
+    stObj.cp = Math.min(100, (stObj.cp || 0) + 15);
+    if (!quiet) logMsg(stObj, "💥 砲火急襲！遠程火力擊毀額外獲 +15 CP！", "good");
+    return "artillery_barrage";
+  }
+  if (gm.id === "night_raid") {
+    stObj.cp = Math.min(100, (stObj.cp || 0) + 15);
+    if (!quiet) logMsg(stObj, "🔦 夜戰奇襲！暗夜殲敵額外獲 +15 CP！", "good");
+    return "night_raid";
+  }
+  return null;
+}
+window.applyGimmickOnCapture = applyGimmickOnCapture;
+
+function triggerMidBattleTwist(stObj, quiet) {
+  const gm = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(stObj.bid) : null;
+  if (gm && gm.id === "tidal_ice" && stObj.playerTurns > 0 && stObj.playerTurns % 3 === 0) {
+    stObj.cp = Math.min(100, (stObj.cp || 0) + 15);
+    if (!quiet) logMsg(stObj, "🌊 潮汐／冰層變化：搶灘破冰士氣高漲（我軍 +15 CP）！", "good");
+  }
+  const tw = (typeof window.BATTLE_TWISTS !== "undefined") ? window.BATTLE_TWISTS[stObj.bid] : null;
+  if (tw && !stObj.twistFired && stObj.playerTurns === tw.turn) {
+    stObj.twistFired = true;
+    if (tw.type === "spawn_player" && tw.unit) {
+      const sqPos = findSafeSpawnSquare(stObj, tw.unit);
+      if (sqPos) {
+        stObj.board[sqPos.r][sqPos.c] = {
+          type: tw.unit, side: "player", r: sqPos.r, c: sqPos.c,
+          startR: sqPos.r, startC: sqPos.c, hero: null, heroSkillUsed: false, vet: true, decoy: false,
+        };
+      }
+    } else if (tw.type === "cp_and_cover") {
+      if (tw.cp) stObj.cp = Math.min(100, (stObj.cp || 0) + tw.cp);
+      if (tw.cover) stObj.cmdCoverTurns = Math.max(stObj.cmdCoverTurns || 0, tw.cover);
+    }
+    if (!quiet) {
+      playTacticalSfx("telegraph");
+      logMsg(stObj, tw.zh, "good");
+    }
+    return tw.type;
+  }
+  if (!tw && stObj.playerTurns === 3 && !stObj.telegraphFired) {
+    stObj.telegraphFired = true;
+    stObj.cmdCoverTurns = Math.max(stObj.cmdCoverTurns, 1);
+    if (!quiet) {
+      playTacticalSfx("telegraph");
+      logMsg(stObj, "電報急訊：最高統帥部截獲敵軍電文，我軍本回合獲得遠程防彈掩護！", "good");
+    }
+    return "telegraph";
+  }
+  return null;
+}
+window.triggerMidBattleTwist = triggerMidBattleTwist;
+
 function triggerImpactShake() {
   const b = $("board-with-labels");
   if (!b) return;
@@ -1525,6 +1681,7 @@ function finishPlayerMove(mv) {
 
   if (isCap) {
     st.cp = Math.min(100, (st.cp || 0) + 20);
+    applyGimmickOnCapture(st, attackerSnap, defenderSnap, mv.tr, mv.tc, false);
     playTacticalSfx("capture", attackerType);
     triggerImpactShake();
     if (typeof ClashCutin !== "undefined") ClashCutin.show(attackerSnap, defenderSnap, st);
@@ -1562,6 +1719,7 @@ function finishPlayerMove(mv) {
         applyMove(st, mv2);
         if (aiCap) {
           st.cp = Math.min(100, (st.cp || 0) + 15);
+          applyGimmickOnCapture(st, aiAtkSnap, aiDefSnap, mv2.tr, mv2.tc, false);
           playTacticalSfx("capture", aiType);
           triggerImpactShake();
           if (typeof ClashCutin !== "undefined") ClashCutin.show(aiAtkSnap, aiDefSnap, st);
@@ -1578,12 +1736,7 @@ function finishPlayerMove(mv) {
       st.playerTurns++;
       st.cp = Math.min(100, (st.cp || 0) + 12);
       if (st.cmdCoverTurns > 0) st.cmdCoverTurns--;
-      if (st.playerTurns === 3 && !st.telegraphFired) {
-        st.telegraphFired = true;
-        st.cmdCoverTurns = Math.max(st.cmdCoverTurns, 1);
-        playTacticalSfx("telegraph");
-        logMsg(st, "電報急訊：最高統帥部截獲敵軍電文，我軍本回合獲得遠程防彈掩護！", "good");
-      }
+      triggerMidBattleTwist(st, false);
     } catch (err) {
       console.error("AI turn error:", err);
     } finally {
@@ -1755,10 +1908,12 @@ function renderTacticalUI() {
   const ld = LOADOUT_DEFS[st.loadout || "defense"] || LOADOUT_DEFS.defense;
   const wBar = $("weather-telegraph-bar");
   if (wBar) {
+    const gm = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(st.bid) : null;
+    const gmBadge = gm ? `<span class="gimmick-pill" title="${gm.descZh} / ${gm.descEn}">${gm.icon} ${gm.nameZh} · ${gm.nameEn}</span>` : "";
     const coverText = st.cmdCoverTurns > 0
       ? `<b>戰術掩護生效（餘 ${st.cmdCoverTurns} 回合）</b>：敵軍遠程火力壓制於 2 格內`
       : `戰場氣象正常 · 碉堡／要塞／戰壕提供遠程防彈掩護`;
-    wBar.innerHTML = `<span>${coverText}</span><span style="color:var(--accent-bright)">${doc.badge} · ${ld.title}</span>`;
+    wBar.innerHTML = `<span>${gmBadge} ${coverText}</span><span style="color:var(--accent-bright)">${doc.badge} · ${ld.title}</span>`;
   }
   const body = $("cmd-console-body");
   if (!body) return;
