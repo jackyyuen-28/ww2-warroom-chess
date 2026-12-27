@@ -31,6 +31,8 @@ let currentSq = 60;
 let briefBid = null;
 let briefDiff = "veteran";
 let selectedLoadout = "defense";
+let selectedDilemmaChoice = "a";
+let activeCuratedFilter = "";
 let activeTheater = "all";
 let activeNationFilter = "all";
 let searchQuery = "";
@@ -76,8 +78,36 @@ function createState(bid, aiDiff) {
     player: rawBattle.promoRows.ai != null && rawBattle.promoRows.ai >= 0 ? rawBattle.promoRows.ai : undefined,
     ai: rawBattle.promoRows.player != null && rawBattle.promoRows.player >= 0 ? rawBattle.promoRows.player : undefined,
   } : undefined;
-  const battle = swapped ? {
+  const reverseZones = (swapped && rawBattle.kind === "survive" && rawBattle.zones && rawBattle.zones.flags && rawBattle.zones.flags.length)
+    ? { flags: rawBattle.zones.flags.slice() } : {};
+  const reverseEvacTypes = (swapped && rawBattle.kind === "evac")
+    ? ((rawBattle.zones && rawBattle.zones.evacTypes) || ["infantry"]) : null;
+  const reverseEndCheck = swapped ? (function(sObj) {
+    if (reverseEvacTypes) {
+      const rem = piecesOf(sObj, "ai").filter(p => reverseEvacTypes.includes(p.type)).length;
+      if (rem === 0) return { result: "win", reason: `【歷史假想大捷】已全數截斷／殲滅敵方關鍵撤離與運輸單位！` };
+      if (rawBattle.turnLimit && sObj.playerTurns >= rawBattle.turnLimit) return { result: "lose", reason: `超過 ${rawBattle.turnLimit} 回合，未能阻止敵方完成撤離。` };
+      return null;
+    }
+    if (reverseZones.flags && reverseZones.flags.length) {
+      const allTaken = reverseZones.flags.every(([fr, fc]) => sObj.board[fr] && sObj.board[fr][fc] && sObj.board[fr][fc].side === "player");
+      if (allTaken) return { result: "win", reason: `【歷史假想大捷】成功攻陷守軍全部核心據點！` };
+      if (rawBattle.turnLimit && sObj.playerTurns >= rawBattle.turnLimit) return { result: "lose", reason: `超過 ${rawBattle.turnLimit} 回合，未能攻克核心防線。` };
+      return null;
+    }
+    return null;
+  }) : null;
+  const reverseObjText = swapped ? (
+    reverseEvacTypes
+      ? `【歷史假想 · 封鎖反擊】扮演 ${rawBattle.aiSide}：殲滅全部敵方運輸船／撤離目標，或摧毀敵方司令部！`
+      : (reverseZones.flags && reverseZones.flags.length
+        ? `【歷史假想 · 強攻破陣】扮演 ${rawBattle.aiSide}：攻佔守軍全部核心據點 (F)，或將死敵方司令部！`
+        : `【歷史假想】扮演 ${rawBattle.aiSide}：殲滅或將死敵方司令部／旗艦，改寫 ${rawBattle.year} 年戰史！`)
+  ) : "";
+
+  const baseBattle = swapped ? {
     ...rawBattle,
+    terrain: rawBattle.terrain.slice(),
     flagP: rawBattle.flagA,
     flagA: rawBattle.flagP,
     playerSide: rawBattle.aiSide,
@@ -85,15 +115,16 @@ function createState(bid, aiDiff) {
     playerDir: rawBattle.aiDir,
     aiDir: (rawBattle.aiDir === rawBattle.playerDir) ? -rawBattle.playerDir : rawBattle.playerDir,
     promoRows: swappedPromo,
-    zones: {},
-    kind: "destroy",
+    zones: reverseZones,
+    kind: reverseEvacTypes ? "hunt" : (reverseZones.flags ? "zone" : "destroy"),
     track: [],
     aiEval: null,
     pieces: { player: rawBattle.pieces.ai, ai: rawBattle.pieces.player },
-    objectiveText: `【歷史假想】扮演 ${rawBattle.aiSide}：殲滅或將死敵方司令部／旗艦，改寫 ${rawBattle.year} 年戰史！`,
+    objectiveText: reverseObjText,
     loseText: "我方司令部／旗艦被攻陷，或回合耗盡。",
-    endCheck: null,
-  } : rawBattle;
+    endCheck: reverseEndCheck,
+  } : { ...rawBattle, terrain: rawBattle.terrain.slice() };
+  const battle = baseBattle;
 
   const stObj = {
     bid, battle, aiDiff: aiDiff || "veteran",
@@ -109,11 +140,24 @@ function createState(bid, aiDiff) {
     over: null,
     captured: { player: [], ai: [] },
     loadout: selectedLoadout || "defense",
+    dilemmaChoice: selectedDilemmaChoice || "a",
     cmdOrdersLeft: (selectedLoadout === "radio") ? 2 : 1,
     cmdCoverTurns: 0,
+    aiCoverTurns: 0,
     telegraphFired: false,
     twistFired: false,
     cp: 35,
+    preSwapsLeft: battle.isPuzzle ? 0 : 2,
+    swapMode: false,
+    swapFirst: null,
+    barrageMode: false,
+    comboArmed: false,
+    comboExtraPending: false,
+    aiSkillTelegraphed: false,
+    aiSkillHeroId: null,
+    aiSkillUsed: false,
+    tideTiles: [],
+    tideFlooded: false,
     fogOfWar: !!(fogOfWarEnabled && !battle.isPuzzle),
   };
   for (const side of ["player", "ai"]) {
@@ -124,6 +168,22 @@ function createState(bid, aiDiff) {
         hero: null, heroSkillUsed: false, vet: false,
         decoy: !!spec.decoy,
       };
+    }
+  }
+  /* Precompute up to 2 safe dynamic tide/ice tiles on tidal_ice battles */
+  const _tGim = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(bid) : null;
+  if (_tGim && _tGim.id === "tidal_ice") {
+    const protectedSet = new Set();
+    const z = battle.zones || {};
+    for (const [fr, fc] of (z.flags || [])) protectedSet.add(`${fr},${fc}`);
+    for (const [br, bc] of (z.bunkers || [])) protectedSet.add(`${br},${bc}`);
+    for (let r = 1; r < battle.rows - 1 && stObj.tideTiles.length < 2; r++) {
+      for (let c = 1; c < battle.cols - 1 && stObj.tideTiles.length < 2; c++) {
+        const ch = battle.terrain[r][c];
+        if ((ch === "b" || ch === "i") && !stObj.board[r][c] && !protectedSet.has(`${r},${c}`)) {
+          stObj.tideTiles.push({ r, c, orig: ch });
+        }
+      }
     }
   }
   assignHeroesToBoard(stObj);
@@ -243,6 +303,7 @@ function isProtectedByCover(stObj, attacker, tr, tc) {
   }
   const dist = Math.max(Math.abs(tr - attacker.r), Math.abs(tc - attacker.c));
   if (target.side === "player" && stObj.cmdCoverTurns && stObj.cmdCoverTurns > 0 && dist > 2 && !PIECE_DEFS[target.type].isKing) return true;
+  if (target.side === "ai" && stObj.aiCoverTurns && stObj.aiCoverTurns > 0 && dist > 2 && !PIECE_DEFS[target.type].isKing) return true;
   const tCode = terrCode(stObj, tr, tc);
   const isFort = (tCode === "B" || tCode === "H" || tCode === "t") ||
     (target.side === "player" && stObj.loadout === "defense" && (tCode === "h" || tCode === "f"));
@@ -436,6 +497,12 @@ function genPieceMoves(stObj, r, c) {
       }
       for (const [dr, dc] of DELTAS.bishop) tryAdd(r + dr, c + dc);
     }
+  }
+
+  /* Supply-Cut Encirclement Debuff: encircled ground units on supply_cut maps are limited to 1-tile moves */
+  const _scGim = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(stObj.bid) : null;
+  if (_scGim && _scGim.id === "supply_cut" && def.domain !== "air" && isEncircled(stObj, piece)) {
+    return moves.filter(mv => Math.max(Math.abs(mv.tr - r), Math.abs(mv.tc - c)) <= 1);
   }
 
   return moves;
@@ -889,9 +956,12 @@ const HK_SUBMAP_COORDS = {
 
 function getFilteredBattles() {
   const q = searchQuery.trim().toLowerCase();
+  const curIds = (activeCuratedFilter && typeof window.CURATED_PLAYLISTS !== "undefined" && window.CURATED_PLAYLISTS[activeCuratedFilter])
+    ? new Set(window.CURATED_PLAYLISTS[activeCuratedFilter].ids) : null;
   return BATTLE_ORDER.filter(bid => {
     const b = BATTLES[bid];
     if (!b) return false;
+    if (curIds && !curIds.has(bid)) return false;
     if (activeTheater !== "all" && BATTLE_THEATERS[bid] !== activeTheater) return false;
     if (activeNationFilter !== "all" && getBattleNationKey(bid) !== activeNationFilter) return false;
     if (!q) return true;
@@ -1227,6 +1297,16 @@ function openBrief(bid) {
           <div class="force-row" style="margin-top:10px"><span class="force-flag">${b.flagA}</span><b>${b.aiSide}</b></div>
           <div class="force-row" style="margin-left:24px">${forceIcons(b.pieces.ai)}</div>
         </div>
+        ${(function() {
+          const dl = (typeof window.BATTLE_DILEMMAS !== "undefined") ? window.BATTLE_DILEMMAS[bid] : null;
+          if (!dl) return "";
+          const mkCard = opt => `<div class="dilemma-card ${opt.id === selectedDilemmaChoice ? "selected" : ""}" data-dl="${opt.id}">
+            <div class="dilemma-title">${opt.titleZh}</div>
+            <div class="dilemma-en">${opt.titleEn}</div>
+            <div class="dilemma-desc">${opt.descZh}<br><span style="color:var(--dim);font-size:10.5px">${opt.descEn}</span></div>
+          </div>`;
+          return `<div class="brief-card"><h3>${dl.promptZh} · ${dl.promptEn}</h3><div class="dilemma-grid">${mkCard(dl.a)}${mkCard(dl.b)}</div></div>`;
+        })()}
         <div class="brief-card"><h3>戰前戰術配給</h3><div class="loadout-pick">${loadoutHtml}</div></div>
         <div class="brief-card"><h3>敵方參謀 AI 難度</h3><div class="ai-pick">${aiCards}</div></div>
         <div class="brief-card"><h3>進階戰場模式（歷史假想／情報戰）</h3>
@@ -1269,6 +1349,10 @@ function openBrief(bid) {
   $("brief-body").querySelectorAll(".loadout-card").forEach(el => el.onclick = () => {
     playTacticalSfx("select"); selectedLoadout = el.dataset.ld;
     $("brief-body").querySelectorAll(".loadout-card").forEach(x => x.classList.toggle("selected", x === el));
+  });
+  $("brief-body").querySelectorAll(".dilemma-card").forEach(el => el.onclick = () => {
+    playTacticalSfx("select"); selectedDilemmaChoice = el.dataset.dl;
+    $("brief-body").querySelectorAll(".dilemma-card").forEach(x => x.classList.toggle("selected", x === el));
   });
   if ($("btn-toggle-axis")) $("btn-toggle-axis").onclick = () => {
     playTacticalSfx("select");
@@ -1321,6 +1405,7 @@ function startBattle(bid, diff) {
       logMsg(st, `先遣空投：王牌【${PIECE_DEFS[rType].name}】已部署於 ${coordName(st, sqPos.r, sqPos.c)}！`, "good");
     }
   }
+  applyPreBattleDilemma(st, false);
 
   buildBoard();
   buildLegend();
@@ -1515,6 +1600,22 @@ function renderPieces() {
       if (mv.promote) el.classList.add("legalprom");
     }
   }
+  if (st.tideTiles && st.tideTiles.length && st.playerTurns % 3 === 2) {
+    for (const tt of st.tideTiles) {
+      const ce = cellEl(tt.r, tt.c);
+      if (ce) ce.classList.add("tide-warn");
+    }
+  }
+  if (st.barrageMode) {
+    for (const tgt of getBarrageTargets(st)) {
+      const ce = cellEl(tgt.r, tgt.c);
+      if (ce) ce.classList.add("barrage-target");
+    }
+  }
+  if (st.swapMode && st.swapFirst) {
+    const ce = cellEl(st.swapFirst.r, st.swapFirst.c);
+    if (ce) ce.classList.add("swap-pick");
+  }
 }
 
 function onBoardClick(e) {
@@ -1525,11 +1626,61 @@ function onBoardClick(e) {
   const p = st.board[r][c];
   if (p) updateSelectedUnitPanel(r, c);
 
+  /* Stand-Off Artillery / Naval Barrage targeting */
+  if (st.barrageMode) {
+    if (getBarrageTargets(st).some(t => t.r === r && t.c === c)) {
+      executeBarrage(r, c);
+      return;
+    }
+    st.barrageMode = false;
+    renderAll();
+    return;
+  }
+
+  /* Pre-Battle Free Swap mode (Turn 0) */
+  if (st.swapMode && st.playerTurns === 0 && st.preSwapsLeft > 0) {
+    if (!p || p.side !== "player" || PIECE_DEFS[p.type].isKing) {
+      st.swapFirst = null; renderPieces(); return;
+    }
+    if (!st.swapFirst) {
+      st.swapFirst = { r, c }; playTacticalSfx("select"); renderPieces(); return;
+    }
+    if (st.swapFirst.r === r && st.swapFirst.c === c) {
+      st.swapFirst = null; renderPieces(); return;
+    }
+    const p1 = st.board[st.swapFirst.r][st.swapFirst.c];
+    const d1 = PIECE_DEFS[p1.type], d2 = PIECE_DEFS[p.type];
+    const t1 = terrAt(st, st.swapFirst.r, st.swapFirst.c), t2 = terrAt(st, r, c);
+    const ok1 = d1.domain === "air" || (d1.domain === "water" ? t2.water : canStand(d1, t2, p1.hero));
+    const ok2 = d2.domain === "air" || (d2.domain === "water" ? t1.water : canStand(d2, t1, p.hero));
+    if (ok1 && ok2) {
+      const r1 = p1.r, c1 = p1.c;
+      st.board[r1][c1] = p; p.r = r1; p.c = c1; p.startR = r1; p.startC = c1;
+      st.board[r][c] = p1; p1.r = r; p1.c = c; p1.startR = r; p1.startC = c;
+      st.preSwapsLeft--;
+      st.swapFirst = null;
+      if (st.preSwapsLeft <= 0) st.swapMode = false;
+      playTacticalSfx("move", p1.type);
+      logMsg(st, `戰前部署換位：${coordName(st, r1, c1)} ⇄ ${coordName(st, r, c)}（餘 ${st.preSwapsLeft} 次）`, "good");
+      renderAll();
+    } else {
+      st.swapFirst = null;
+      logMsg(st, "無法換位：單位無法駐守對方格位地形。", "cap");
+      renderAll();
+    }
+    return;
+  }
+
   if (selected) {
     const mv = selMoves.find(m => m.tr === r && m.tc === c);
     if (mv) { doPlayerMove(mv); return; }
   }
   if (p && p.side === "player") {
+    const heavyTypes = ["tank", "td", "artillery", "katyusha", "fighter", "bomber", "battleship", "cruiser", "destroyer"];
+    if (st.comboExtraPending && !heavyTypes.includes(p.type)) {
+      logMsg(st, "協同追擊：請選擇重裝／火砲／海空主力單位發動追加攻擊！", "good");
+      return;
+    }
     playTacticalSfx("select");
     selected = { r, c };
     selMoves = allLegalMoves(st, "player").filter(m => m.fr === r && m.fc === c);
@@ -1568,7 +1719,181 @@ function showPromoteChoice(mv) {
   });
 }
 
+function applyPreBattleDilemma(stObj, quiet) {
+  const dl = (typeof window.BATTLE_DILEMMAS !== "undefined") ? window.BATTLE_DILEMMAS[stObj.bid] : null;
+  if (!dl || stObj.swapped) return null;
+  const opt = (stObj.dilemmaChoice === "b" ? dl.b : dl.a);
+  if (!opt || !opt.effect) return null;
+  const ef = opt.effect;
+  if (ef.cp) stObj.cp = Math.min(100, (stObj.cp || 0) + ef.cp);
+  if (ef.cover) stObj.cmdCoverTurns = Math.max(stObj.cmdCoverTurns || 0, ef.cover);
+  if (ef.orders) stObj.cmdOrdersLeft = (stObj.cmdOrdersLeft || 0) + ef.orders;
+  if (ef.spawn) {
+    const sqPos = findSafeSpawnSquare(stObj, ef.spawn);
+    if (sqPos) {
+      stObj.board[sqPos.r][sqPos.c] = {
+        type: ef.spawn, side: "player", r: sqPos.r, c: sqPos.c,
+        startR: sqPos.r, startC: sqPos.c, hero: null, heroSkillUsed: false,
+        vet: !ef.decoy, decoy: !!ef.decoy,
+      };
+    }
+  }
+  if (!quiet) logMsg(stObj, `戰前抉擇【${opt.titleZh}】：${opt.descZh}`, "good");
+  return opt.id;
+}
+window.applyPreBattleDilemma = applyPreBattleDilemma;
+
+function getBarrageCost(stObj) {
+  const gm = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(stObj.bid) : null;
+  return (gm && gm.id === "artillery_barrage") ? 20 : 30;
+}
+
+function getBarrageTargets(stObj) {
+  if (!stObj) return [];
+  const shooters = new Set(["artillery", "mortar", "katyusha", "battleship"]);
+  const seen = new Set();
+  const out = [];
+  for (const p of piecesOf(stObj, "player")) {
+    if (!shooters.has(p.type)) continue;
+    for (const mv of genPieceMoves(stObj, p.r, p.c)) {
+      const tgt = stObj.board[mv.tr][mv.tc];
+      if (!tgt || tgt.side !== "ai" || PIECE_DEFS[tgt.type].isKing) continue;
+      const k = `${mv.tr},${mv.tc}`;
+      if (!seen.has(k)) { seen.add(k); out.push({ r: mv.tr, c: mv.tc, type: tgt.type }); }
+    }
+  }
+  return out;
+}
+window.getBarrageTargets = getBarrageTargets;
+
+window.toggleBarrageMode = function() {
+  if (!st || st.over || busy || st.turn !== "player") return;
+  const cost = getBarrageCost(st);
+  if ((st.cp || 0) < cost) return;
+  st.barrageMode = !st.barrageMode;
+  st.swapMode = false; st.swapFirst = null;
+  selected = null; selMoves = [];
+  playTacticalSfx("select");
+  if (st.barrageMode && getBarrageTargets(st).length === 0) {
+    st.barrageMode = false;
+    logMsg(st, "目前砲兵／戰列艦射程內無可砲擊之非旗艦敵軍。", "cap");
+  }
+  renderAll();
+};
+
+window.toggleSwapMode = function() {
+  if (!st || st.over || busy || st.turn !== "player" || st.playerTurns > 0 || st.preSwapsLeft <= 0) return;
+  st.swapMode = !st.swapMode;
+  st.swapFirst = null;
+  st.barrageMode = false;
+  selected = null; selMoves = [];
+  playTacticalSfx("select");
+  renderAll();
+};
+
+window.executeBarrage = function(tr, tc, quiet) {
+  if (!st || st.over) return false;
+  const cost = getBarrageCost(st);
+  if ((st.cp || 0) < cost) return false;
+  const tgt = st.board[tr] && st.board[tr][tc];
+  if (!tgt || tgt.side !== "ai" || PIECE_DEFS[tgt.type].isKing) return false;
+  st.cp -= cost;
+  st.barrageMode = false;
+  st.captured.ai.push(tgt.type);
+  st.board[tr][tc] = null;
+  if (!quiet) {
+    playTacticalSfx("capture", "artillery");
+    triggerImpactShake();
+    if (typeof WeatherLayer !== "undefined") WeatherLayer.addBattleSmoke(tr, tc, currentSq);
+    if (typeof WW2VFX !== "undefined") WW2VFX.playCapture($("vfx-canvas"), tr, tc, tr, tc, currentSq, "artillery");
+    logMsg(st, `💥 原位砲擊！消耗 ${cost} CP 遠距精準摧毀 ${coordName(st, tr, tc)} 敵軍【${PIECE_DEFS[tgt.type].name}】！`, "good");
+    st.turn = "ai";
+    renderAll();
+    const end1 = checkGameEnd(st);
+    if (end1) { showResult(end1); return true; }
+    busy = true; renderTurn();
+    setTimeout(() => {
+      try {
+        const mv2 = aiChooseMove(st);
+        if (mv2) {
+          const aiDefSnap = st.board[mv2.tr][mv2.tc] ? { ...st.board[mv2.tr][mv2.tc] } : null;
+          const aiAtkSnap = st.board[mv2.fr][mv2.fc] ? { ...st.board[mv2.fr][mv2.fc] } : null;
+          applyMove(st, mv2);
+          if (aiDefSnap) {
+            st.cp = Math.min(100, (st.cp || 0) + 15);
+            applyGimmickOnCapture(st, aiAtkSnap, aiDefSnap, mv2.tr, mv2.tc, false);
+          }
+        }
+        st.playerTurns++;
+        st.cp = Math.min(100, (st.cp || 0) + 12);
+        if (st.cmdCoverTurns > 0) st.cmdCoverTurns--;
+        if (st.aiCoverTurns > 0) st.aiCoverTurns--;
+        triggerMidBattleTwist(st, false);
+        handleAiTelegraphedSkill(st, false);
+      } finally {
+        st.turn = "player"; busy = false; renderAll();
+        const end2 = checkGameEnd(st);
+        if (end2) showResult(end2);
+      }
+    }, 420);
+  }
+  return true;
+};
+
+function handleAiTelegraphedSkill(stObj, quiet) {
+  if (!window.heroSystemEnabled || stObj.aiSkillUsed || stObj.aiDiff === "recruit") return null;
+  if (stObj.aiSkillTelegraphed) {
+    const heroUnit = piecesOf(stObj, "ai").find(p => p.hero === stObj.aiSkillHeroId);
+    stObj.aiSkillUsed = true;
+    stObj.aiSkillTelegraphed = false;
+    if (!heroUnit) {
+      stObj.cp = Math.min(100, (stObj.cp || 0) + 25);
+      if (!quiet) logMsg(stObj, "✓ 斬首成功！打斷敵將反擊絕技，額外獲得 +25 CP！", "good");
+      return "interrupted";
+    }
+    stObj.aiCoverTurns = Math.max(stObj.aiCoverTurns || 0, 1);
+    const k = findKing(stObj, "ai");
+    if (k) {
+      for (const [dr, dc] of DELTAS.king) {
+        const nr = k.r + dr, nc = k.c + dc;
+        if (!inBounds(stObj, nr, nc) || stObj.board[nr][nc]) continue;
+        if (canStand(PIECE_DEFS.infantry, terrAt(stObj, nr, nc))) {
+          stObj.board[nr][nc] = { type: "infantry", side: "ai", r: nr, c: nc, startR: nr, startC: nc, hero: null, heroSkillUsed: false, vet: false, decoy: false };
+          break;
+        }
+      }
+    }
+    if (!quiet) {
+      const hName = WW2_HEROES[stObj.aiSkillHeroId]?.short || "敵將";
+      logMsg(stObj, `⚠ 敵將反擊！【${hName}】發動防禦掩護並緊急增援 1 隊步兵！`, "cap");
+    }
+    return "fired";
+  }
+  if (stObj.playerTurns >= 4) {
+    const heroUnit = piecesOf(stObj, "ai").find(p => p.hero && WW2_HEROES[p.hero] && !PIECE_DEFS[p.type].isKing);
+    if (heroUnit) {
+      stObj.aiSkillTelegraphed = true;
+      stObj.aiSkillHeroId = heroUnit.hero;
+      if (!quiet) {
+        const hName = WW2_HEROES[heroUnit.hero]?.short || "敵將";
+        logMsg(stObj, `⚠ 電報預警：敵將【${hName}】(${coordName(stObj, heroUnit.r, heroUnit.c)}) 將於下回合發動反擊增援！`, "cap");
+      }
+      return "telegraphed";
+    }
+  }
+  return null;
+}
+window.handleAiTelegraphedSkill = handleAiTelegraphedSkill;
+
 function applyGimmickOnCapture(stObj, atkSnap, defSnap, tr, tc, quiet) {
+  /* Interrupt telegraphed AI hero if player captures them! */
+  if (defSnap && defSnap.side === "ai" && stObj.aiSkillTelegraphed && defSnap.hero === stObj.aiSkillHeroId) {
+    stObj.aiSkillTelegraphed = false;
+    stObj.aiSkillUsed = true;
+    stObj.cp = Math.min(100, (stObj.cp || 0) + 25);
+    if (!quiet) logMsg(stObj, "✓ 斬首成功！擊破敵將打斷反擊絕技（+25 CP）！", "good");
+    return "ai_interrupt";
+  }
   const gm = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(stObj.bid) : null;
   if (!gm) return null;
   /* Decoy Bluff: enemy popped an inflatable decoy tank! */
@@ -1616,7 +1941,24 @@ function triggerMidBattleTwist(stObj, quiet) {
   const gm = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(stObj.bid) : null;
   if (gm && gm.id === "tidal_ice" && stObj.playerTurns > 0 && stObj.playerTurns % 3 === 0) {
     stObj.cp = Math.min(100, (stObj.cp || 0) + 15);
-    if (!quiet) logMsg(stObj, "🌊 潮汐／冰層變化：搶灘破冰士氣高漲（我軍 +15 CP）！", "good");
+    if (stObj.tideTiles && stObj.tideTiles.length) {
+      stObj.tideFlooded = !stObj.tideFlooded;
+      const rowsArr = stObj.battle.terrain.map(row => row.split(""));
+      let changed = false;
+      for (const tt of stObj.tideTiles) {
+        if (!stObj.board[tt.r][tt.c]) {
+          rowsArr[tt.r][tt.c] = stObj.tideFlooded ? "~" : tt.orig;
+          changed = true;
+        }
+      }
+      if (changed) {
+        stObj.battle.terrain = rowsArr.map(r => r.join(""));
+        if (!quiet && typeof MapRenderer !== "undefined" && $("terrain-canvas")) {
+          MapRenderer.renderTerrain($("terrain-canvas"), stObj.battle, currentSq);
+        }
+      }
+    }
+    if (!quiet) logMsg(stObj, `🌊 潮汐／冰層劇變：部分濱水／冰面地形已${stObj.tideFlooded ? "漲潮淹沒" : "退潮結冰"}（我軍 +15 CP）！`, "good");
   }
   const tw = (typeof window.BATTLE_TWISTS !== "undefined") ? window.BATTLE_TWISTS[stObj.bid] : null;
   if (tw && !stObj.twistFired && stObj.playerTurns === tw.turn) {
@@ -1701,6 +2043,24 @@ function finishPlayerMove(mv) {
     playTacticalSfx("move", attackerType);
   }
 
+  /* Combined Arms Combo: infantry/engineer/commando/partisan grants 1 heavy-unit follow-up move! */
+  const scoutTypes = ["infantry", "engineer", "commando", "partisan"];
+  const heavyTypes = ["tank", "td", "artillery", "katyusha", "fighter", "bomber", "battleship", "cruiser", "destroyer"];
+  if (st.comboArmed && scoutTypes.includes(attackerType) && !st.comboExtraPending) {
+    const hasHeavyMove = allLegalMoves(st, "player").some(m => st.board[m.fr][m.fc] && heavyTypes.includes(st.board[m.fr][m.fc].type));
+    if (hasHeavyMove) {
+      st.comboArmed = false;
+      st.comboExtraPending = true;
+      st.turn = "player";
+      logMsg(st, "★ 協同追擊觸發！立即再指揮 1 支重裝／火砲／海空主力發動追加行動！", "good");
+      renderAll();
+      const endCombo = checkGameEnd(st);
+      if (endCombo) showResult(endCombo);
+      return;
+    }
+  }
+  st.comboExtraPending = false;
+  st.swapMode = false; st.swapFirst = null; st.barrageMode = false;
   st.turn = "ai";
   renderAll();
   const end1 = checkGameEnd(st);
@@ -1736,7 +2096,9 @@ function finishPlayerMove(mv) {
       st.playerTurns++;
       st.cp = Math.min(100, (st.cp || 0) + 12);
       if (st.cmdCoverTurns > 0) st.cmdCoverTurns--;
+      if (st.aiCoverTurns > 0) st.aiCoverTurns--;
       triggerMidBattleTwist(st, false);
+      handleAiTelegraphedSkill(st, false);
     } catch (err) {
       console.error("AI turn error:", err);
     } finally {
@@ -1910,10 +2272,11 @@ function renderTacticalUI() {
   if (wBar) {
     const gm = (typeof window.getBattleGimmick === "function") ? window.getBattleGimmick(st.bid) : null;
     const gmBadge = gm ? `<span class="gimmick-pill" title="${gm.descZh} / ${gm.descEn}">${gm.icon} ${gm.nameZh} · ${gm.nameEn}</span>` : "";
+    const aiAlert = st.aiSkillTelegraphed ? `<span class="ai-skill-alert">⚠ 敵將反擊預警：${WW2_HEROES[st.aiSkillHeroId]?.short || "敵將"}</span>` : "";
     const coverText = st.cmdCoverTurns > 0
-      ? `<b>戰術掩護生效（餘 ${st.cmdCoverTurns} 回合）</b>：敵軍遠程火力壓制於 2 格內`
-      : `戰場氣象正常 · 碉堡／要塞／戰壕提供遠程防彈掩護`;
-    wBar.innerHTML = `<span>${gmBadge} ${coverText}</span><span style="color:var(--accent-bright)">${doc.badge} · ${ld.title}</span>`;
+      ? `<b>戰術掩護生效（餘 ${st.cmdCoverTurns} 回合）</b>`
+      : `碉堡／要塞／戰壕提供遠程防彈掩護`;
+    wBar.innerHTML = `<span>${gmBadge}${coverText}${aiAlert}</span><span style="color:var(--accent-bright)">${doc.badge} · ${ld.title}</span>`;
   }
   const body = $("cmd-console-body");
   if (!body) return;
@@ -1939,6 +2302,8 @@ function renderTacticalUI() {
   }
   const cpVal = Math.min(100, Math.max(0, st.cp || 0));
   const myTurn = st.turn === "player" && !busy && !st.over;
+  const bCost = getBarrageCost(st);
+  const canSwap = myTurn && st.playerTurns === 0 && st.preSwapsLeft > 0;
   body.innerHTML = `
     <div class="cp-gauge-box">
       <div class="cp-gauge-head"><span>戰意指揮點數 (CP)</span><b>${cpVal} / 100</b></div>
@@ -1947,6 +2312,11 @@ function renderTacticalUI() {
         <button class="cp-btn" onclick="spendCP('cover')" ${myTurn && cpVal >= 30 ? "" : "disabled"} title="花費 30 CP：全軍獲得 2 回合遠程防彈掩護">30CP 掩體</button>
         <button class="cp-btn" onclick="spendCP('recharge')" ${myTurn && cpVal >= 45 ? "" : "disabled"} title="花費 45 CP：重整全場將領主動絕技">45CP 充能</button>
         <button class="cp-btn" onclick="spendCP('order')" ${myTurn && cpVal >= 65 ? "" : "disabled"} title="花費 65 CP：補發 1 次統帥部作戰指令">65CP 指令</button>
+      </div>
+      <div class="cp-actions-row" style="margin-top:4px;grid-template-columns:1fr 1fr 1fr">
+        <button class="cp-btn ${st.barrageMode ? "active" : ""}" onclick="toggleBarrageMode()" ${myTurn && cpVal >= bCost ? "" : "disabled"} title="花費 ${bCost} CP：重砲／戰列艦原位摧毀射程內 1 敵軍">${bCost}CP 砲擊</button>
+        <button class="cp-btn ${st.comboArmed || st.comboExtraPending ? "active" : ""}" onclick="spendCP('combo')" ${myTurn && cpVal >= 40 && !st.comboArmed && !st.comboExtraPending ? "" : "disabled"} title="花費 40 CP：先動步／工／突，緊接追加 1 次重裝／海空行動">40CP 協同</button>
+        <button class="cp-btn ${st.swapMode ? "active" : ""}" onclick="toggleSwapMode()" ${canSwap ? "" : "disabled"} title="第 0 回合開戰前可免費互換 2 次己方單位位置">換位(${st.preSwapsLeft})</button>
       </div>
     </div>
     <button class="cmd-order-btn" onclick="triggerCommanderOrder()" ${canOrder ? "" : "disabled"} title="${doc.orderDesc}">
@@ -1981,6 +2351,12 @@ window.spendCP = function(kind) {
     st.cmdOrdersLeft = (st.cmdOrdersLeft || 0) + 1;
     playTacticalSfx("order");
     logMsg(st, "戰意消耗 65 CP：最高統帥部批准增援，獲得額外 1 次陣營作戰指令！", "good");
+    renderAll();
+  } else if (kind === "combo" && (st.cp || 0) >= 40 && !st.comboArmed && !st.comboExtraPending) {
+    st.cp -= 40;
+    st.comboArmed = true;
+    playTacticalSfx("order");
+    logMsg(st, "戰意消耗 40 CP：啟動【協同追擊】！先移動步兵／工兵／突擊隊後，即可立即追加 1 次重裝／海空行動！", "good");
     renderAll();
   }
 };
@@ -2475,7 +2851,21 @@ window.addEventListener("DOMContentLoaded", () => {
   $("bl-search-input").oninput = e => { searchQuery = e.target.value; buildMap(); };
   document.querySelectorAll(".bl-tab").forEach(btn => btn.onclick = () => {
     playTacticalSfx("select"); activeTheater = btn.dataset.th;
+    activeCuratedFilter = "";
+    document.querySelectorAll(".curated-pill").forEach(x => x.classList.remove("active"));
     document.querySelectorAll(".bl-tab").forEach(x => x.classList.toggle("active", x === btn));
+    buildMap();
+  });
+  document.querySelectorAll(".curated-pill").forEach(btn => btn.onclick = () => {
+    playTacticalSfx("select");
+    const cid = btn.dataset.cur;
+    activeCuratedFilter = (activeCuratedFilter === cid) ? "" : cid;
+    document.querySelectorAll(".curated-pill").forEach(x => x.classList.toggle("active", x.dataset.cur === activeCuratedFilter));
+    if (activeCuratedFilter) {
+      activeTheater = "all"; activeNationFilter = "all";
+      document.querySelectorAll(".bl-tab").forEach(x => x.classList.toggle("active", x.dataset.th === "all"));
+      document.querySelectorAll(".bl-ntab").forEach(x => x.classList.toggle("active", x.dataset.nat === "all"));
+    }
     buildMap();
   });
   document.querySelectorAll(".bl-ntab").forEach(btn => btn.onclick = () => {

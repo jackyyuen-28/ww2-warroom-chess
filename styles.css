@@ -1617,3 +1617,52 @@ body.faction-japan .brief-card {
   font-size: 11.5px; color: var(--text); line-height: 1.5;
 }
 .edu-fact-en { color: var(--dim); font-style: italic; margin-top: 2px; }
+
+/* ---------- Gameplay 2.0: Tides, Barrage, Swap, Dilemmas & Curated Playlists ---------- */
+.cell.tide-warn::after {
+  content: "潮";
+  position: absolute; top: 2px; right: 2px; font-size: 9px; font-weight: 900;
+  color: #a8e4ff; background: rgba(16,66,92,.85); border: 1px solid #6ec2e8;
+  padding: 0 2px; border-radius: 2px; pointer-events: none; z-index: 4;
+}
+.cell.barrage-target {
+  box-shadow: inset 0 0 0 3px #ff6b4a, 0 0 14px rgba(255,107,74,.75) !important;
+  cursor: crosshair !important;
+}
+.cell.swap-pick {
+  box-shadow: inset 0 0 0 3px #7cd8ff, 0 0 12px rgba(124,216,255,.65) !important;
+}
+.ai-skill-alert {
+  display: inline-block; padding: 1px 7px; margin-left: 6px;
+  background: rgba(186,44,36,.32); border: 1px solid #e6675c;
+  color: #ffd0ca; border-radius: 2px; font-weight: 700; font-size: 11px;
+}
+.curated-strip { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+.curated-pill {
+  background: rgba(207,166,78,.12); border: 1px solid var(--line-brass);
+  color: var(--accent-bright); font-size: 11px; padding: 2px 8px; border-radius: 2px;
+  cursor: pointer; font-family: inherit; transition: all .12s;
+}
+.curated-pill:hover { background: rgba(207,166,78,.26); }
+.curated-pill.active { background: var(--accent); color: #1a1407; font-weight: 700; }
+.dilemma-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+@media (max-width: 640px) { .dilemma-grid { grid-template-columns: 1fr; } }
+.dilemma-card {
+  background: rgba(16,20,14,.75); border: 1px solid var(--line); border-radius: 2px;
+  padding: 8px 10px; cursor: pointer; transition: all .13s;
+}
+.dilemma-card:hover { border-color: var(--accent); }
+.dilemma-card.selected {
+  border-color: var(--accent-bright);
+  background: rgba(207,166,78,.15);
+  box-shadow: inset 0 0 0 1px var(--accent-bright);
+}
+.dilemma-title { font-weight: 700; font-size: 12.5px; color: var(--accent-bright); }
+.dilemma-en { font-family: var(--font-mono); font-size: 10px; color: var(--dim); margin-bottom: 3px; }
+.dilemma-desc { font-size: 11.5px; color: var(--text); line-height: 1.45; }
+.cp-btn.active {
+  background: rgba(255,107,74,.28) !important;
+  border-color: #ff8a65 !important;
+  color: #ffe6de !important;
+  font-weight: 700 !important;
+}
