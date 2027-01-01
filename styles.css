@@ -1666,3 +1666,223 @@ body.faction-japan .brief-card {
   color: #ffe6de !important;
   font-weight: 700 !important;
 }
+
+/* ---------- Mobile & Touch Responsive Support ---------- */
+.btn, .cell, .bl-item, .pin, .ai-card, .loadout-card, .dilemma-card,
+.cmd-order-btn, .hero-skill-btn, .tac-tool-btn, .bl-tab, .bl-ntab,
+.curated-pill, .map-mini-btn, .map-legend-item, .edu-ltab {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(207, 166, 78, 0.22);
+}
+
+/* Compact board scaling for small squares (e.g. 11-12 col battles on phones) */
+body.compact-board .piece { inset: 3%; }
+body.compact-board .piece .entrench-badge,
+body.compact-board .piece .decoy-badge,
+body.compact-board .piece .vet-star,
+body.compact-board .piece .rank-badge {
+  width: 12px; height: 12px; font-size: 8px; line-height: 11px;
+}
+body.compact-board .piece .hero-tag {
+  font-size: 7.5px; padding: 0 2px; bottom: -2px;
+}
+
+@media (max-width: 900px) {
+  html, body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  /* Screen 1: War Room Map */
+  #map-header {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  #map-header h1 {
+    font-size: 20px;
+    letter-spacing: 3px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .subtitle {
+    font-size: 10.5px;
+    letter-spacing: 0.5px;
+  }
+  .hdr-right {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 3px;
+  }
+  .hdr-right > * { flex-shrink: 0; }
+  #map-main {
+    flex-direction: column;
+    overflow: visible;
+  }
+  #map-wrap {
+    flex: none;
+    flex-direction: column;
+    padding: 8px;
+    gap: 6px;
+    overflow: visible;
+  }
+  #map-top-bar {
+    position: static;
+    width: 100%;
+    gap: 6px;
+  }
+  .map-legend-pills, .map-ctrl-btns {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .map-legend-item, .map-mini-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  #worldmap-stage {
+    max-height: none;
+    max-width: 100%;
+    width: 100%;
+  }
+  #map-hint {
+    position: static;
+    transform: none;
+    white-space: normal;
+    text-align: center;
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+  #battle-list {
+    width: 100%;
+    border-left: none;
+    border-top: 2px solid var(--line-brass);
+  }
+  #battle-list-items {
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+  .bl-item { padding: 9px 10px; }
+
+  /* Screen 2: Briefing */
+  #brief-header {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  #brief-body {
+    padding: 12px 12px 32px;
+    overflow: visible;
+  }
+  #brief-title-row h2 {
+    font-size: 21px;
+    letter-spacing: 1.5px;
+  }
+  .btn.big {
+    width: 100%;
+    padding: 13px 16px;
+    font-size: 16px;
+  }
+
+  /* Screen 3: Active Battle */
+  #game-top {
+    padding: 6px 10px;
+    gap: 6px;
+    min-height: 0;
+  }
+  #game-title {
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  #turn-box {
+    order: 3;
+    flex: 1 0 100%;
+    text-align: left;
+    font-size: 12px;
+  }
+  .top-btns {
+    order: 4;
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 3px;
+  }
+  .top-btns > * { flex-shrink: 0; }
+  #game-main {
+    flex-direction: column;
+    padding: 6px 6px 24px;
+    gap: 10px;
+    overflow: visible;
+  }
+  #board-area {
+    flex: none;
+    width: 100%;
+    gap: 4px;
+  }
+  #weather-telegraph-bar {
+    max-width: 100%;
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .army-banner {
+    font-size: 11.5px;
+    gap: 6px;
+  }
+  #board-with-labels {
+    grid-template-columns: 16px auto;
+    grid-template-rows: auto 16px;
+    padding: 4px 5px 3px 2px;
+    max-width: 100%;
+  }
+  #row-labels span, #col-labels span { font-size: 9.5px; }
+  #recon-bar {
+    max-width: 100%;
+    font-size: 11px;
+    padding: 4px 8px;
+    flex-wrap: wrap;
+  }
+  #recon-bar > span:nth-child(2) { display: none; }
+  #side-panel {
+    width: 100%;
+    overflow: visible;
+    padding-right: 0;
+    gap: 8px;
+  }
+  .cmd-order-btn, .hero-skill-btn {
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+  .tac-tool-btn {
+    min-height: 36px;
+    padding: 7px 4px;
+    font-size: 11.5px;
+  }
+  #battle-log { max-height: 200px; }
+
+  /* Modals */
+  #modal-box, .promote-box {
+    width: calc(100% - 16px);
+    max-height: 90dvh;
+    padding: 14px;
+  }
+  #modal-content h2 { font-size: 19px; }
+  .news-paper-title { font-size: 20px; letter-spacing: 2px; }
+  .news-headline { font-size: 17px; }
+}
+
+@media (max-width: 560px) {
+  #brief-hq-stamp { display: none; }
+  .ai-pick { grid-template-columns: 1fr; }
+  .news-stats-strip { grid-template-columns: repeat(2, 1fr); }
+  .stamp-badge { display: none; }
+}

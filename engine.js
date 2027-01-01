@@ -1118,6 +1118,7 @@ function highlightPin(bid, on) {
 }
 
 function showPinHoverCard(bid) {
+  if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
   const card = $("map-hover-card"), wrap = $("map-wrap"), pinEl = document.querySelector(`#pins .pin[data-bid="${bid}"]`);
   const b = BATTLES[bid];
   if (!card || !wrap || !b) return;
@@ -1154,6 +1155,7 @@ function showScreen(name, theme, factionKey) {
   if (typeof WW2Audio !== "undefined") {
     WW2Audio.setMusicTheme(name === "map" ? "warroom" : (factionKey || "us"));
   }
+  window.scrollTo(0, 0);
 }
 
 function forceIcons(pieces) {
@@ -1446,9 +1448,17 @@ function buildBoard() {
 
 function computeSq() {
   if (!st) return;
-  const availH = window.innerHeight - 215;
-  const availW = window.innerWidth - 415;
-  currentSq = Math.max(30, Math.min(Math.floor(availH / st.rows), Math.floor(availW / st.cols), 70));
+  const isMobile = window.innerWidth <= 900;
+  if (isMobile) {
+    const availW = Math.max(240, window.innerWidth - 36);
+    const availH = Math.max(260, Math.floor(window.innerHeight * 0.56));
+    currentSq = Math.max(24, Math.min(Math.floor(availW / st.cols), Math.floor(availH / st.rows), 58));
+  } else {
+    const availH = window.innerHeight - 215;
+    const availW = window.innerWidth - 415;
+    currentSq = Math.max(30, Math.min(Math.floor(availH / st.rows), Math.floor(availW / st.cols), 70));
+  }
+  document.body.classList.toggle("compact-board", currentSq <= 34);
   document.documentElement.style.setProperty("--sq", currentSq + "px");
   const stage = $("board-stage");
   if (stage) {
@@ -1464,6 +1474,7 @@ function computeSq() {
   renderEnemyIntentArrows();
 }
 window.addEventListener("resize", () => { if (st) computeSq(); });
+window.addEventListener("orientationchange", () => setTimeout(() => { if (st) computeSq(); }, 120));
 
 function cellEl(r, c) { return $("board").querySelector(`.cell[data-r="${r}"][data-c="${c}"]`); }
 
@@ -1623,6 +1634,7 @@ function onBoardClick(e) {
   const cell = e.target.closest(".cell");
   if (!cell) return;
   const r = +cell.dataset.r, c = +cell.dataset.c;
+  updateReconBar(r, c);
   const p = st.board[r][c];
   if (p) updateSelectedUnitPanel(r, c);
 
