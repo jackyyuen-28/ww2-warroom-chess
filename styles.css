@@ -437,37 +437,111 @@ body::after {
   margin-bottom: 0;
 }
 .brief-literary-quote {
+  position: relative;
   max-width: 1260px;
-  margin: -4px 0 15px;
-  padding: 12px 18px 10px 20px;
-  background: linear-gradient(90deg, rgba(24, 21, 16, 0.90), rgba(18, 20, 16, 0.65));
-  border: 1px solid rgba(207, 166, 78, 0.34);
-  border-left: 4px solid var(--accent-bright);
+  margin: -2px 0 18px;
+  padding: 18px 26px 15px 30px;
+  background:
+    radial-gradient(ellipse at 12% 20%, rgba(235, 198, 108, 0.14), transparent 58%),
+    linear-gradient(125deg, rgba(30, 25, 17, 0.96) 0%, rgba(19, 18, 14, 0.94) 60%, rgba(26, 22, 16, 0.95) 100%);
+  border: 1.5px solid var(--line-brass);
+  border-left: 5px solid var(--accent-bright);
+  border-radius: 3px;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.56),
+    inset 0 0 0 1px rgba(250, 224, 150, 0.18),
+    inset 0 0 28px rgba(207, 166, 78, 0.06);
+  overflow: hidden;
+}
+.brief-literary-quote::before {
+  content: "❝";
+  position: absolute;
+  top: -12px;
+  left: 10px;
+  font-family: Georgia, serif;
+  font-size: 74px;
+  line-height: 1;
+  color: rgba(235, 200, 110, 0.14);
+  pointer-events: none;
+}
+.brief-literary-quote .blq-head {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 8px;
+}
+.brief-literary-quote .blq-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 1.8px;
+  color: var(--accent-bright);
+  border: 1px solid rgba(235, 200, 110, 0.48);
+  background: rgba(207, 166, 78, 0.12);
+  padding: 2px 9px;
   border-radius: 2px;
-  box-shadow: 0 4px 14px rgba(0,0,0,.42);
+  text-transform: uppercase;
 }
 .brief-literary-quote .blq-zh {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-serif);
-  font-size: 14.5px;
-  line-height: 1.72;
-  color: #f3e8ce;
-  letter-spacing: 0.6px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.86;
+  color: #fbf1da;
+  letter-spacing: 1.1px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+.brief-literary-quote .blq-rule {
+  width: 68px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent-bright), transparent);
+  margin: 10px 0 8px;
+  opacity: 0.72;
 }
 .brief-literary-quote .blq-en {
+  position: relative;
+  z-index: 1;
   font-family: Georgia, serif;
   font-style: italic;
-  font-size: 12px;
-  color: #c7bba0;
-  margin-top: 4px;
-  line-height: 1.5;
+  font-size: 13px;
+  color: #d6c8aa;
+  line-height: 1.58;
+  letter-spacing: 0.25px;
 }
 .brief-literary-quote .blq-by {
+  position: relative;
+  z-index: 1;
   text-align: right;
-  font-size: 11.5px;
+  font-size: 12.5px;
+  font-weight: 700;
   color: var(--accent-bright);
   font-family: var(--font-serif);
-  margin-top: 5px;
-  letter-spacing: 0.8px;
+  margin-top: 9px;
+  letter-spacing: 1px;
+}
+.news-quote-strip {
+  margin: 10px 0 6px;
+  padding: 8px 12px;
+  border-left: 3px solid #8a6828;
+  background: rgba(138, 104, 40, 0.08);
+  font-family: Georgia, var(--font-serif), serif;
+  font-size: 12.5px;
+  color: #2e2418;
+  line-height: 1.6;
+}
+.news-quote-strip span {
+  display: block;
+  text-align: right;
+  font-size: 11px;
+  color: #6b4e1e;
+  margin-top: 2px;
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .brief-literary-quote { padding: 14px 16px 12px 18px; }
+  .brief-literary-quote .blq-zh { font-size: 14.5px; line-height: 1.75; letter-spacing: 0.5px; }
+  .brief-literary-quote .blq-en { font-size: 11.8px; }
 }
 .brief-cols { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; max-width: 1260px; }
 @media (max-width: 920px) { .brief-cols { grid-template-columns: 1fr; } }

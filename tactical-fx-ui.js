@@ -168,6 +168,11 @@ const NewspaperAAR = (function() {
           </div>
         </div>
         ${promoHtml || ""}
+        ${(function() {
+          const q = (typeof window.BATTLE_QUOTES !== "undefined" && window.BATTLE_QUOTES[stObj.bid]) ? window.BATTLE_QUOTES[stObj.bid] : null;
+          if (!q) return "";
+          return `<div class="news-quote-strip">「${q.zh}」<span>—— ${q.by}</span></div>`;
+        })()}
         <div class="news-history-box">
           <h4>歷史檔案回顧 · HISTORICAL TAKEAWAY</h4>
           ${(function() {

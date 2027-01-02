@@ -1252,8 +1252,9 @@ function openBrief(bid) {
   const qObj = (typeof window.BATTLE_QUOTES !== "undefined" && window.BATTLE_QUOTES[bid]) ? window.BATTLE_QUOTES[bid] : null;
   const quoteHtml = qObj ? `
     <blockquote class="brief-literary-quote">
+      <div class="blq-head"><span class="blq-tag">✦ 文學題記${qObj.tag ? " · " + qObj.tag : ""}</span></div>
       <div class="blq-zh">「${qObj.zh}」</div>
-      ${qObj.en ? `<div class="blq-en">${qObj.en}</div>` : ""}
+      ${qObj.en ? `<div class="blq-rule"></div><div class="blq-en">${qObj.en}</div>` : ""}
       <footer class="blq-by">—— ${qObj.by}</footer>
     </blockquote>` : "";
   const bigBriefCrest = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(pFaction, 68) : "";
