@@ -261,12 +261,14 @@ const PIECE_GLYPH = {
   katyusha: "火", armoredtrain: "列"
 };
 
+const PIECE_ART_VARIANTS = {
+  tank_germany: true,
+  fighter_japan: true
+};
+
 function pieceIcon(type, cls, factionKey) {
   const safe = PIECE_DEFS[type] ? type : "infantry";
   const label = (PIECE_DEFS[safe] && PIECE_DEFS[safe].name) || safe;
-  const url = (typeof getUnitPhotoUrl === "function") ? getUnitPhotoUrl(safe, factionKey) : "";
-  if (url) {
-    return `<img class="picon picon-photo ${cls || ""}" src="${url}" alt="${label}" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false" />`;
-  }
-  return `<svg viewBox="0 0 48 48" class="picon ${cls || ""}">${ICON_SVG[safe] || ICON_SVG.infantry}</svg>`;
+  const varKey = (factionKey && PIECE_ART_VARIANTS[safe + "_" + factionKey]) ? (safe + "_" + factionKey) : safe;
+  return `<img class="picon picon-art ${cls || ""}" src="assets/pieces/${varKey}.jpg?v=20270102b" alt="${label}" decoding="async" draggable="false" />`;
 }
