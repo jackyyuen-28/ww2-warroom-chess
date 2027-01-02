@@ -263,12 +263,20 @@ const PIECE_GLYPH = {
 
 const PIECE_ART_VARIANTS = {
   tank_germany: true,
-  fighter_japan: true
+  tank_ussr: true,
+  tank_uk: true,
+  fighter_japan: true,
+  fighter_germany: true,
+  fighter_us: true,
+  fighter_ussr: true,
+  bomber_germany: true,
+  battleship_japan: true,
+  battleship_germany: true
 };
 
 function pieceIcon(type, cls, factionKey) {
   const safe = PIECE_DEFS[type] ? type : "infantry";
   const label = (PIECE_DEFS[safe] && PIECE_DEFS[safe].name) || safe;
   const varKey = (factionKey && PIECE_ART_VARIANTS[safe + "_" + factionKey]) ? (safe + "_" + factionKey) : safe;
-  return `<img class="picon picon-art ${cls || ""}" src="assets/pieces/${varKey}.jpg?v=20270102b" alt="${label}" decoding="async" draggable="false" />`;
+  return `<img class="picon picon-art ${cls || ""}" src="assets/pieces/${varKey}.jpg?v=20270102c" alt="${label}" decoding="async" draggable="false" />`;
 }
