@@ -131,12 +131,12 @@ const NewspaperAAR = (function() {
       ? `${stObj.battle.name}大捷！${stObj.battle.playerSide}突破戰線`
       : `${stObj.battle.name}激戰失利 · 戰局陷入危急`;
 
-    const crestHtml = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(fKey, 26) : "";
+    const crestHtml = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(fKey, 48) : "";
     return `
       <div class="wartime-newspaper news-faction-${fKey} ${isWin ? "news-win" : "news-lose"}">
         <div class="news-masthead">
           <div class="news-meta-line"><span>EXTRA EDITION · ${stObj.battle.year}</span><span>${stObj.battle.location}</span><span>NO. ${Math.max(1, stObj.playerTurns)}</span></div>
-          <div class="news-paper-title">${crestHtml} ${mh.paper}</div>
+          <div class="news-title-row">${crestHtml}<div class="news-paper-title">${mh.paper}</div></div>
           <div class="news-paper-sub">${mh.sub}</div>
         </div>
         <div class="news-headline-row">

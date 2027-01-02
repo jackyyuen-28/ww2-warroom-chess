@@ -1189,7 +1189,7 @@ function openBrief(bid) {
   showScreen("brief", b.theme, pFaction);
   const briefStamp = $("brief-hq-stamp");
   if (briefStamp && fTheme) {
-    const crest = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(pFaction, 18) : fTheme.emblem;
+    const crest = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(pFaction, 24) : fTheme.emblem;
     briefStamp.innerHTML = `${crest} ${fTheme.hqTitle} // ${fTheme.stamp}`;
   }
   const natKey = getBattleNationKey(bid);
@@ -1228,16 +1228,22 @@ function openBrief(bid) {
     </div>`;
   }).join("");
 
+  const bigBriefCrest = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(pFaction, 68) : "";
   $("brief-body").innerHTML = `
     <div class="brief-hero-banner" style="background-image:url('assets/banners/${getBriefBannerKey(bid, b)}.jpg?v=20270102d')">
       <div class="brief-hero-scrim"></div>
       <div class="brief-hero-content">
-        <div id="brief-title-row">
-          <h2>${b.flagP} ${b.name}</h2>
-          <span class="en">${b.nameEn}</span>
-          <span class="stamp-badge">TOP SECRET // 作戰命令</span>
+        <div class="brief-hero-row">
+          ${bigBriefCrest}
+          <div>
+            <div id="brief-title-row">
+              <h2>${b.flagP} ${b.name}</h2>
+              <span class="en">${b.nameEn}</span>
+              <span class="stamp-badge">TOP SECRET // 作戰命令</span>
+            </div>
+            <div class="brief-meta">年份：${b.year} 年 ｜ 戰場：${b.location} ｜ 交戰：${b.playerSide} 對 ${b.aiSide} ${b.flagA}</div>
+          </div>
         </div>
-        <div class="brief-meta">年份：${b.year} 年 ｜ 戰場：${b.location} ｜ 交戰：${b.playerSide} 對 ${b.aiSide} ${b.flagA}</div>
       </div>
     </div>
     <div class="brief-cols">
@@ -1414,8 +1420,14 @@ function startBattle(bid, diff) {
   const hqPill = $("faction-hq-pill");
   if (hqPill && typeof getFactionTheme === "function") {
     const ft = getFactionTheme(pFaction);
-    const crest = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(pFaction, 16) : ft.emblem;
+    const crest = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(pFaction, 24) : ft.emblem;
     hqPill.innerHTML = `${crest} ${ft.hqTitle}`;
+  }
+  const hqStrip = $("hq-crest-strip");
+  if (hqStrip && typeof getFactionTheme === "function") {
+    const ft = getFactionTheme(pFaction);
+    const bigCrest = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(pFaction, 44) : "";
+    hqStrip.innerHTML = `${bigCrest}<div class="hq-strip-text"><div class="hq-strip-name">${ft.name}</div><div class="hq-strip-sub">${ft.hqTitle}</div></div>`;
   }
 
   if (st.loadout === "airdrop") {
