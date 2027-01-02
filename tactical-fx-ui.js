@@ -89,6 +89,7 @@ const NewspaperAAR = (function() {
     china:   { paper: "大公報 · 抗戰前線號外", sub: "中華民國戰區長官部戰報" },
     germany: { paper: "SIGNAL · 國防軍戰線特報", sub: "OKW 最高統帥部公報" },
     japan:   { paper: "大本營發表 · 戰時號外", sub: "帝國陸海軍戰況特報" },
+    france:  { paper: "COMBAT · 自由法國戰報", sub: "法蘭西解放前線特刊 · ÉDITION SPÉCIALE" },
   };
 
   function computeGrade(stObj, isWin) {
@@ -130,11 +131,12 @@ const NewspaperAAR = (function() {
       ? `${stObj.battle.name}大捷！${stObj.battle.playerSide}突破戰線`
       : `${stObj.battle.name}激戰失利 · 戰局陷入危急`;
 
+    const crestHtml = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(fKey, 26) : "";
     return `
-      <div class="wartime-newspaper ${isWin ? "news-win" : "news-lose"}">
+      <div class="wartime-newspaper news-faction-${fKey} ${isWin ? "news-win" : "news-lose"}">
         <div class="news-masthead">
           <div class="news-meta-line"><span>EXTRA EDITION · ${stObj.battle.year}</span><span>${stObj.battle.location}</span><span>NO. ${Math.max(1, stObj.playerTurns)}</span></div>
-          <div class="news-paper-title">${mh.paper}</div>
+          <div class="news-paper-title">${crestHtml} ${mh.paper}</div>
           <div class="news-paper-sub">${mh.sub}</div>
         </div>
         <div class="news-headline-row">

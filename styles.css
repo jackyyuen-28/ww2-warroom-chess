@@ -1390,6 +1390,154 @@ body.faction-japan .brief-card {
   box-shadow: inset 0 1px 0 rgba(245, 223, 176, 0.14), 0 4px 14px rgba(0,0,0,0.52);
 }
 
+/* Deepened cultural geometry & material details across all 8 national HQs */
+.faction-crest-img {
+  width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
+  vertical-align: middle; margin-right: 5px;
+  border: 1px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(0,0,0,.75);
+}
+.faction-crest-emblem {
+  display: inline-block; margin-right: 4px; font-size: 1.05em; line-height: 1;
+}
+
+/* US: stencil brass & aviation highlight */
+body.faction-us .stamp-badge {
+  background: rgba(207, 166, 78, 0.14); color: #f6dc8d; border: 1.5px dashed #cfa64e;
+  letter-spacing: 2px;
+}
+/* UK: Cabinet War Rooms crimson sealing-wax stamp */
+body.faction-uk .stamp-badge {
+  background: rgba(138, 32, 32, 0.82); color: #f7e9cb; border-color: #d4ae58;
+}
+/* HK: colonial red-brick & brass nautical double border */
+body.faction-hk .brief-card, body.faction-hk .panel-card {
+  border-style: double; border-width: 3px; border-color: #b87c42;
+}
+body.faction-hk .stamp-badge {
+  background: rgba(168, 52, 42, 0.88); color: #fbe6be; border-color: #e5ab58;
+}
+/* USSR: sharp Constructivist bars & iron buttons */
+body.faction-ussr .stamp-badge {
+  background: #b82920; color: #fce49e; border: 1.5px solid #f0c258; transform: none;
+}
+/* China: bronze corner notches on briefing & side cards + vermilion chop seal */
+body.faction-china .brief-card, body.faction-china .panel-card {
+  background-image:
+    linear-gradient(to right, #e4c474 8px, transparent 8px),
+    linear-gradient(to bottom, #e4c474 8px, transparent 8px),
+    linear-gradient(to left, #e4c474 8px, transparent 8px),
+    linear-gradient(to top, #e4c474 8px, transparent 8px);
+  background-size: 16px 2px, 2px 16px, 16px 2px, 2px 16px;
+  background-position: 0 0, 0 0, 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+/* Germany: crisp chamfered Bauhaus/Prussian steel corners & gunmetal buttons */
+body.faction-germany .brief-card, body.faction-germany .cmd-order-btn {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+body.faction-germany .btn:not(.ghost), body.faction-germany .cmd-order-btn {
+  background: linear-gradient(180deg, #cfd8e0 0%, #7d8892 100%);
+  color: #101418; border-color: #eef3f7;
+}
+body.faction-germany .stamp-badge {
+  background: #1d2226; color: #eef3f7; border: 1.5px solid #b8332c; transform: none; letter-spacing: 1.8px;
+}
+/* Japan: urushi lacquer depth, vermilion hanko seal & lacquer-gold buttons */
+body.faction-japan .stamp-badge {
+  background: #b0251c; color: #f8e9c8; border: 2px solid #ebd4a0;
+  transform: rotate(0deg); padding: 2px 7px; font-family: var(--font-serif);
+}
+body.faction-japan .btn:not(.ghost), body.faction-japan .cmd-order-btn {
+  background: linear-gradient(180deg, #c93d30 0%, #781c16 100%);
+  color: #fae6bc; border-color: #e6c67e;
+}
+
+/* 8. FREE FRANCE / FRANCE LIBRE: French Navy Blue, Champagne Gold & Tricolor Rule */
+body.faction-france {
+  --bg: #0c1422;
+  --panel: #142036;
+  --panel2: #0e1829;
+  --line: #2d446b;
+  --line-brass: #d9b866;
+  --accent: #7cb0f0;
+  --accent-bright: #f5dfb0;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(92, 144, 214, 0.13), transparent 46%),
+    radial-gradient(circle at 86% 88%, rgba(206, 62, 62, 0.08), transparent 46%);
+}
+body.faction-france #map-header,
+body.faction-france #game-top,
+body.faction-france #brief-header {
+  background: linear-gradient(180deg, #182844 0%, #0f1a2d 100%);
+  border-bottom: 4px solid transparent;
+  border-image: linear-gradient(90deg, #2153a8 0%, #2153a8 33.3%, #ebeef2 33.3%, #ebeef2 66.6%, #c93838 66.6%, #c93838 100%) 1;
+}
+body.faction-france .panel-card,
+body.faction-france .brief-card {
+  border: 1px solid #35507d;
+  border-top: 3px double #dfc070;
+  box-shadow: inset 0 1px 0 rgba(235, 218, 170, 0.14), 0 4px 14px rgba(0,0,0,0.48);
+}
+body.faction-france .stamp-badge {
+  background: rgba(33, 83, 168, 0.85); color: #f5efe0; border-color: #d9b866;
+}
+
+/* Faction-tinted inner enamel rings on chess pieces (outer player gold / ai crimson kept clear) */
+.piece.fac-germany { background: radial-gradient(circle at 50% 55%, #464e56 0%, #272d33 74%, #171b1f 100%) !important; }
+.piece.fac-ussr    { background: radial-gradient(circle at 50% 55%, #692826 0%, #401716 74%, #240c0b 100%) !important; }
+.piece.fac-japan   { background: radial-gradient(circle at 50% 55%, #5c2a24 0%, #341614 74%, #1a0b0a 100%) !important; }
+.piece.fac-china   { background: radial-gradient(circle at 50% 55%, #2e4b70 0%, #1b2f4a 74%, #101c2e 100%) !important; }
+.piece.fac-france  { background: radial-gradient(circle at 50% 55%, #2a4673 0%, #192b4a 74%, #0e192e 100%) !important; }
+.piece.fac-uk      { background: radial-gradient(circle at 50% 55%, #375742 0%, #213629 74%, #132018 100%) !important; }
+.piece.fac-hk      { background: radial-gradient(circle at 50% 55%, #663b2d 0%, #3d2219 74%, #21120d 100%) !important; }
+.piece.player.fac-germany, .piece.player.fac-ussr, .piece.player.fac-japan,
+.piece.player.fac-china, .piece.player.fac-france, .piece.player.fac-uk,
+.piece.player.fac-hk, .piece.player.fac-us {
+  border-color: #e6c86e !important;
+  box-shadow: 0 4px 8px rgba(0,0,0,.74), 0 0 0 1px rgba(230,200,110,.32), inset 0 1px 2px rgba(255,250,225,.32) !important;
+}
+.piece.ai.fac-germany, .piece.ai.fac-ussr, .piece.ai.fac-japan,
+.piece.ai.fac-china, .piece.ai.fac-france, .piece.ai.fac-uk,
+.piece.ai.fac-hk, .piece.ai.fac-us {
+  border-color: #e05d52 !important;
+  box-shadow: 0 4px 8px rgba(0,0,0,.78), 0 0 0 1px rgba(224,93,82,.35), inset 0 1px 2px rgba(255,210,205,.24) !important;
+}
+
+/* Faction-styled Wartime Newspaper AAR Editions */
+.wartime-newspaper.news-faction-japan {
+  background: linear-gradient(180deg, #f3ebd6, #e6d7b8);
+  border-top: 6px solid #b8291e; border-bottom: 4px solid #b8291e;
+}
+.wartime-newspaper.news-faction-japan .news-paper-title { color: #8c1c14; letter-spacing: 5px; }
+.wartime-newspaper.news-faction-china {
+  background: linear-gradient(180deg, #f0ead8, #e0d5ba);
+  border-top: 6px solid #1e4273; border-bottom: 3px double #b02e24;
+}
+.wartime-newspaper.news-faction-china .news-paper-title { color: #193661; }
+.wartime-newspaper.news-faction-ussr .news-masthead {
+  background: #8f1d18; color: #f9e3a2; padding: 8px 10px 6px; border-bottom: 3px solid #e6b84c;
+}
+.wartime-newspaper.news-faction-ussr .news-paper-title,
+.wartime-newspaper.news-faction-ussr .news-paper-sub,
+.wartime-newspaper.news-faction-ussr .news-meta-line { color: #f9e3a2; border-color: rgba(249,227,162,.4); }
+.wartime-newspaper.news-faction-germany {
+  background: linear-gradient(180deg, #e2e4e6, #cfd2d4);
+  border: 2px solid #2b2f33; border-top: 6px solid #222629;
+}
+.wartime-newspaper.news-faction-germany .news-paper-title { color: #14171a; letter-spacing: 6px; }
+.wartime-newspaper.news-faction-france .news-masthead {
+  border-top: 5px solid transparent;
+  border-image: linear-gradient(90deg, #1d4fa3 0%, #1d4fa3 33.3%, #f5f5f5 33.3%, #f5f5f5 66.6%, #bd2d2d 66.6%, #bd2d2d 100%) 1;
+  padding-top: 6px;
+}
+.wartime-newspaper.news-faction-hk {
+  border-top: 6px solid #a83c32; border-bottom: 3px double #9c7432;
+}
+.wartime-newspaper.news-faction-uk {
+  border-top: 6px solid #1e422e; border-bottom: 3px double #9e7c34;
+}
+
 
 /* ==========================================================================
  * P0 / P1 / P2 UPGRADE STYLES:

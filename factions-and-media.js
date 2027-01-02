@@ -246,6 +246,19 @@ const FACTION_THEMES = {
     oilGlaze: "rgba(196, 86, 60, 0.24)",
     frameGold: "#c9a05c",
   },
+  france: {
+    id: "france",
+    name: "自由法國與法蘭西陸軍 (France Libre)",
+    hqTitle: "ÉTAT-MAJOR GÉNÉRAL · FRANCE LIBRE",
+    emblem: "☨",
+    stamp: "TRÈS SECRET · FRANCE LIBRE",
+    cssClass: "faction-france",
+    accent: "#72a6e6",
+    accent2: "#e8c474",
+    bgTint: "#101929",
+    oilGlaze: "rgba(92, 134, 198, 0.24)",
+    frameGold: "#d4b464",
+  },
 };
 
 const FACTION_UNIT_NAMES = {
@@ -313,6 +326,15 @@ const FACTION_UNIT_NAMES = {
     mtb: "震洋／魚雷快艇", katyusha: "噴進炮火箭隊", armoredtrain: "滿鐵裝甲列車",
     kamikaze: "神風特別攻擊隊",
   },
+  france: {
+    infantry: "法軍步兵師", commando: "外籍兵團突擊隊", fighter: "D.520 戰鬥機",
+    bomber: "布雷蓋轟炸機", tank: "索姆亞 S35 / 勒克萊爾戰車", sub: "敘爾庫夫級潛艇",
+    destroyer: "莫加多爾級驅逐艦", battleship: "黎塞留級戰列艦", carrier: "貝亞恩號航母",
+    flagship: "法蘭西艦隊旗艦", transport: "自由法國船團", hq: "自由法國總司令部",
+    artillery: "75mm 野戰炮", td: "戰防炮連", engineer: "法軍工兵營",
+    cruiser: "阿爾及利亞重巡", partisan: "法國內地抵抗軍 (FFI)", mortar: "81mm 迫擊炮",
+    mtb: "魚雷快艇", katyusha: "火箭支援連", armoredtrain: "裝甲列車",
+  },
 };
 
 function detectFactionKey(flag, bid, side) {
@@ -324,12 +346,23 @@ function detectFactionKey(flag, bid, side) {
   if (f.includes("🇩🇪") || f.includes("⚡") || f.includes("🇮🇹")) return "germany";
   if (f.includes("🇯🇵")) return "japan";
   if (f.includes("🇺🇸")) return "us";
-  if (f.includes("🇬🇧") || f.includes("🇨🇦") || f.includes("🇦🇺") || f.includes("🇵🇱") || f.includes("🇫🇷") || f.includes("🇫🇮") || f.includes("🇳🇱")) return "uk";
+  if (f.includes("🇫🇷")) return "france";
+  if (f.includes("🇬🇧") || f.includes("🇨🇦") || f.includes("🇦🇺") || f.includes("🇵🇱") || f.includes("🇫🇮") || f.includes("🇳🇱")) return "uk";
   return side === "ai" ? "germany" : "us";
 }
 
 function getFactionTheme(key) {
   return FACTION_THEMES[key] || FACTION_THEMES.us;
+}
+
+window.FACTION_CREST_READY = false;
+function renderFactionCrestHTML(fKey, sizePx) {
+  const th = getFactionTheme(fKey);
+  const s = sizePx || 22;
+  if (window.FACTION_CREST_READY && th && th.id) {
+    return `<img class="faction-crest-img" src="assets/crests/${th.id}.jpg?v=20270102e" alt="${th.id}" style="width:${s}px;height:${s}px" decoding="async" draggable="false" />`;
+  }
+  return `<span class="faction-crest-emblem" style="color:${th.accent}">${th.emblem}</span>`;
 }
 
 function getFactionUnitName(type, factionKey) {

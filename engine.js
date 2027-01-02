@@ -1188,7 +1188,10 @@ function openBrief(bid) {
   const fTheme = (typeof getFactionTheme === "function") ? getFactionTheme(pFaction) : null;
   showScreen("brief", b.theme, pFaction);
   const briefStamp = $("brief-hq-stamp");
-  if (briefStamp && fTheme) briefStamp.textContent = `${fTheme.emblem} ${fTheme.hqTitle} // ${fTheme.stamp}`;
+  if (briefStamp && fTheme) {
+    const crest = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(pFaction, 18) : fTheme.emblem;
+    briefStamp.innerHTML = `${crest} ${fTheme.hqTitle} // ${fTheme.stamp}`;
+  }
   const natKey = getBattleNationKey(bid);
   const doc = NATION_DOCTRINES[natKey] || NATION_DOCTRINES.allies;
   const aiCards = Object.entries(AI_LEVELS).map(([k, lv]) => `
@@ -1411,7 +1414,8 @@ function startBattle(bid, diff) {
   const hqPill = $("faction-hq-pill");
   if (hqPill && typeof getFactionTheme === "function") {
     const ft = getFactionTheme(pFaction);
-    hqPill.textContent = `${ft.emblem} ${ft.hqTitle}`;
+    const crest = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(pFaction, 16) : ft.emblem;
+    hqPill.innerHTML = `${crest} ${ft.hqTitle}`;
   }
 
   if (st.loadout === "airdrop") {
@@ -1557,9 +1561,9 @@ function renderPieces() {
       const cell = cellEl(r, c);
       const def = PIECE_DEFS[p.type];
       const div = document.createElement("div");
-      div.className = `piece ${p.side} domain-${def.domain}`;
-      if (p.side === "player" && st.turn === "player" && !busy && !st.over) div.classList.add("movable");
       const uFac = p.side === "player" ? pFac : aFac;
+      div.className = `piece ${p.side} fac-${uFac || "us"} domain-${def.domain}`;
+      if (p.side === "player" && st.turn === "player" && !busy && !st.over) div.classList.add("movable");
       div.innerHTML = pieceIcon(p.type, "", uFac);
       const glyph = (typeof PIECE_GLYPH !== "undefined" && PIECE_GLYPH[p.type]) ? PIECE_GLYPH[p.type] : "";
       if (glyph) div.insertAdjacentHTML("beforeend", `<span class="unit-glyph">${glyph}</span>`);
