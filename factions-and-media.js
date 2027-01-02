@@ -355,12 +355,12 @@ function getFactionTheme(key) {
   return FACTION_THEMES[key] || FACTION_THEMES.us;
 }
 
-window.FACTION_CREST_READY = false;
+window.FACTION_CREST_READY = true;
 function renderFactionCrestHTML(fKey, sizePx) {
   const th = getFactionTheme(fKey);
   const s = sizePx || 22;
   if (window.FACTION_CREST_READY && th && th.id) {
-    return `<img class="faction-crest-img" src="assets/crests/${th.id}.jpg?v=20270102e" alt="${th.id}" style="width:${s}px;height:${s}px" decoding="async" draggable="false" />`;
+    return `<img class="faction-crest-img" src="assets/crests/${th.id}.jpg?v=20270103a" alt="${th.id}" style="width:${s}px;height:${s}px" decoding="async" draggable="false" />`;
   }
   return `<span class="faction-crest-emblem" style="color:${th.accent}">${th.emblem}</span>`;
 }
