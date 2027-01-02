@@ -1166,6 +1166,18 @@ function forceIcons(pieces) {
   ).join(" ");
 }
 
+function getBriefBannerKey(bid, b) {
+  const txt = `${b.theme || ""} ${b.location || ""} ${b.name || ""}`;
+  if (["alamein", "tobruk"].includes(b.theme) || /阿拉曼|托布魯克|北非|利比亞|突尼西亞|凱塞林|加查拉|馬雷斯|埃及|沙漠|西迪|巴爾迪亞|梅爾薩/.test(txt)) {
+    return "desert";
+  }
+  const th = (typeof BATTLE_THEATERS !== "undefined" && BATTLE_THEATERS[bid]) || "";
+  if (["hk", "china", "east", "pacific", "europe"].includes(th)) return th;
+  if (["moscow", "stalingrad", "kursk", "berlin"].includes(b.theme)) return "east";
+  if (["midway", "pearl", "coral", "tarawa", "leyte", "okinawa", "iwojima", "guadalcanal"].includes(b.theme)) return "pacific";
+  return "europe";
+}
+
 function openBrief(bid) {
   briefBid = bid; briefDiff = "veteran";
   const b = BATTLES[bid];
@@ -1214,12 +1226,17 @@ function openBrief(bid) {
   }).join("");
 
   $("brief-body").innerHTML = `
-    <div id="brief-title-row">
-      <h2>${b.flagP} ${b.name}</h2>
-      <span class="en">${b.nameEn}</span>
-      <span class="stamp-badge">TOP SECRET // 作戰命令</span>
+    <div class="brief-hero-banner" style="background-image:url('assets/banners/${getBriefBannerKey(bid, b)}.jpg?v=20270102d')">
+      <div class="brief-hero-scrim"></div>
+      <div class="brief-hero-content">
+        <div id="brief-title-row">
+          <h2>${b.flagP} ${b.name}</h2>
+          <span class="en">${b.nameEn}</span>
+          <span class="stamp-badge">TOP SECRET // 作戰命令</span>
+        </div>
+        <div class="brief-meta">年份：${b.year} 年 ｜ 戰場：${b.location} ｜ 交戰：${b.playerSide} 對 ${b.aiSide} ${b.flagA}</div>
+      </div>
     </div>
-    <div class="brief-meta">年份：${b.year} 年 ｜ 戰場：${b.location} ｜ 交戰：${b.playerSide} 對 ${b.aiSide} ${b.flagA}</div>
     <div class="brief-cols">
       <div>
         <div class="brief-card">
