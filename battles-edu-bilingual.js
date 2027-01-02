@@ -1211,6 +1211,42 @@
       "1945年4月30日深夜，紅旗終於插上柏林國會大廈圓頂。",
       "On April 30, 1945, the Soviet banner was raised atop the Reichstag dome."
     ),
+    hk_shingmun: E(
+      "Battle of Hong Kong: Shing Mun Redoubt", "Dec 9–10, 1941",
+      "城門碉堡是醉酒灣防線的心臟地帶，設有地下坑道與 5 座機槍堡（PB 400–403）。1941年12月9日夜，日軍第228聯隊擅自發動夜襲滲透，兵力嚴重不足的皇家蘇格蘭營死戰至天明後失守，迫使英軍提前退守港島。",
+      "Shing Mun Redoubt formed the heart of the Gin Drinkers' Line with underground tunnels linking five pillboxes. On the night of Dec 9, 1941, Japan's 228th Regiment infiltrated the complex, overwhelming an understrength Royal Scots company and cracking the mainland defence early.",
+      "再堅固的永久要塞若缺乏足夠守軍與兩翼聯絡，也難以在夜戰滲透下獨力支撐。",
+      "Even formidable concrete fortifications fail if starved of manpower and night-watch coordination.",
+      "今日城門郊野公園仍保存著當年刻有「Shaftesbury Avenue」等倫敦街名的戰地坑道指示牌。",
+      "Visitors to Shing Mun Country Park can still see wartime tunnel signs named after London streets like 'Shaftesbury Avenue'."
+    ),
+    hk_lyemun: E(
+      "Battle of Hong Kong: Lei Yue Mun Strait", "Dec 18, 1941",
+      "1941年12月18日晚，北角油庫起火濃煙蔽日，日軍趁夜色強渡最窄僅 500 米的鯉魚門海峽並猛攻西灣砲台與白沙灣。香港義勇防衛軍與皇家砲兵奮勇射擊，仍未能阻止日軍建立港島登陸場。",
+      "On the evening of Dec 18, 1941, burning oil tanks shrouded Victoria Harbour in smoke as Japanese assault boats crossed the narrow 500-metre Lei Yue Mun Strait toward Sai Wan Battery, overwhelming fierce resistance from HKVDC gunners.",
+      "狹窄水道與能見度低落會大大壓縮防禦方的預警時間，兩岸砲兵與海上快艇必須緊密聯動。",
+      "Narrow straits and low visibility compress defender reaction time, demanding tight sea-shore coordination.",
+      "鯉魚門砲台在戰前號稱「東方直布羅陀」，現已改建為香港抗戰及海防博物館。",
+      "Nicknamed the 'Gibraltar of the East', the former fortress is now the Hong Kong Museum of the War of Resistance and Coastal Defence."
+    ),
+    hk_aberdeen: E(
+      "Battle of Hong Kong: Admiral Chan Chak's Breakout", "Dec 25, 1941",
+      "1941年12月25日香港淪陷前夕，國民政府駐港指揮陳策將軍決心絕不投降，率中英情報與海軍人員共 68 人乘 5 艘皇家魚雷快艇由香港仔衝破日軍封鎖線，終經大鵬灣平安轉進內地。",
+      "On Christmas Day 1941, hours before Hong Kong surrendered, Chinese Admiral Chan Chak refused capture and led 68 Chinese and British personnel aboard five Royal Navy MTBs from Aberdeen through Japanese fire to reach Mirs Bay and mainland China.",
+      "在絕境中保持冷靜判斷、善用速度與熟悉地形的優勢，往往能創造出奇蹟般的突圍生機。",
+      "Even in defeat, audacity, speed, and resolute leadership can break an enemy blockade.",
+      "陳策將軍在突圍時左臂中彈仍奮力跳海逃生，事後獲英皇頒授 KBE 爵級司令勳章。",
+      "Despite being shot in the arm, Admiral Chan swam to safety and was knighted (KBE) by King George VI."
+    ),
+    hk_east_river: E(
+      "East River Column: Secret Rescue in Sai Kung", "1942",
+      "香港淪陷後，東江縱隊港九獨立大隊展開史稱「省港秘密大營救」的壯舉，翻越西貢崇山峻嶺並藉漁船夜渡大鵬灣，成功救出 800 多名文化界人士與數十名盟軍飛行員，全程無一人落入日軍手裡。",
+      "During Japan's occupation of Hong Kong in 1942, the East River Column's Hong Kong-Kowloon Brigade orchestrated a clandestine sea-and-mountain rescue across Sai Kung, evacuating over 800 writers, intellectuals, and downed Allied airmen without losing a single VIP to capture.",
+      "地方武裝與民眾情報網是游擊戰與敵後營救最堅實的隱形力量。",
+      "Local guerrilla networks and civilian intelligence form an irreplaceable lifeline behind enemy lines.",
+      "作家茅盾當年成功脫險後，將這場營救盛讚為「抗戰以來最偉大的搶救工作」。",
+      "Renowned author Mao Dun later hailed the operation as 'the greatest rescue mission of the entire war'."
+    ),
   };
 
   window.BATTLE_EDU = EDU;

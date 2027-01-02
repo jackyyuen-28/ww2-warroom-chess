@@ -936,22 +936,28 @@ const THEATER_META = {
 };
 
 const HK_GEO_OFFSET = {
-  hk_shamchun: { dx: -5.5, dy: -9.5 }, hk_gindrinkers: { dx: -8.5, dy: -3.8 },
+  hk_shamchun: { dx: -5.5, dy: -9.5 }, hk_shingmun:    { dx: -6.8, dy: -6.0 },
+  hk_gindrinkers: { dx: -8.5, dy: -3.8 }, hk_east_river: { dx:  9.5, dy: -7.5 },
   hk_kowloon:  { dx: -1.5, dy: -1.8 }, hk_devil:       { dx:  6.5, dy: -3.2 },
-  hk_northpoint:{ dx: 1.2, dy:  3.0 }, hk_wongnaichung:{ dx: -4.8, dy:  5.8 },
-  hk_jardine:  { dx:  6.8, dy:  4.8 }, hk_stanley:     { dx:  3.2, dy: 10.2 },
+  hk_lyemun:   { dx:  7.8, dy:  0.8 }, hk_northpoint:  { dx:  1.2, dy:  3.0 },
+  hk_wongnaichung:{ dx: -4.8, dy:  5.8 }, hk_jardine:    { dx:  6.8, dy:  4.8 },
+  hk_aberdeen: { dx: -3.5, dy:  9.8 }, hk_stanley:     { dx:  3.2, dy: 10.2 },
 };
 
 const HK_SUBMAP_COORDS = {
   /* Exact real GPS projected onto ArcGIS HK Shaded Relief (lon 113.78..114.48, lat 22.14..22.56) */
   hk_shamchun:     { x: 476, y: 46,  label: "① 深圳河前哨 (12.8)" },
-  hk_gindrinkers:  { x: 518, y: 222, label: "② 醉酒灣防線 (12.9)" },
-  hk_devil:        { x: 672, y: 326, label: "③ 魔鬼山要塞 (12.11)" },
-  hk_kowloon:      { x: 544, y: 306, label: "④ 九龍撤退 (12.12)" },
-  hk_northpoint:   { x: 604, y: 336, label: "⑤ 北角搶灘 (12.18)" },
-  hk_wongnaichung: { x: 572, y: 382, label: "⑥ 黃泥涌峽 (12.19)" },
-  hk_jardine:      { x: 632, y: 368, label: "⑦ 渣甸山嶺 (12.20)" },
-  hk_stanley:      { x: 626, y: 432, label: "⑧ 赤柱半島 (12.24)" },
+  hk_shingmun:     { x: 486, y: 174, label: "② 城門碉堡夜襲 (12.9)" },
+  hk_gindrinkers:  { x: 518, y: 222, label: "③ 醉酒灣防線 (12.9)" },
+  hk_devil:        { x: 672, y: 312, label: "④ 魔鬼山要塞 (12.11)" },
+  hk_kowloon:      { x: 544, y: 298, label: "⑤ 九龍撤退 (12.12)" },
+  hk_lyemun:       { x: 690, y: 344, label: "⑥ 鯉魚門渡海 (12.18)" },
+  hk_northpoint:   { x: 604, y: 332, label: "⑦ 北角搶灘 (12.18)" },
+  hk_wongnaichung: { x: 572, y: 378, label: "⑧ 黃泥涌峽 (12.19)" },
+  hk_jardine:      { x: 632, y: 368, label: "⑨ 渣甸山嶺 (12.20)" },
+  hk_stanley:      { x: 626, y: 432, label: "⑩ 赤柱半島 (12.24)" },
+  hk_aberdeen:     { x: 522, y: 424, label: "⑪ 陳策香港仔突圍 (12.25)" },
+  hk_east_river:   { x: 760, y: 196, label: "⑫ 東江縱隊大營救 (1942)" },
 };
 
 function getFilteredBattles() {
@@ -1416,6 +1422,9 @@ function startBattle(bid, diff) {
   st.aiFaction = aFaction;
   selected = null; selMoves = []; busy = false;
   showScreen("game", st.battle.theme, pFaction);
+  if (typeof WW2Audio !== "undefined" && typeof WW2Audio.setBattleMusic === "function") {
+    WW2Audio.setBattleMusic(pFaction, st.battle, "normal");
+  }
   $("game-title").innerHTML = `${st.battle.flagP} ${st.battle.name}（${st.battle.year}） · ${AI_LEVELS[diff].name}`;
   const hqPill = $("faction-hq-pill");
   if (hqPill && typeof getFactionTheme === "function") {
@@ -2498,8 +2507,16 @@ function renderTurn() {
   if (busy) { ti.textContent = ""; th.classList.remove("hidden"); }
   else {
     th.classList.add("hidden");
-    ti.textContent = inCheck(st, "player") ? "警報：司令部正遭受直接攻擊！" : "▶ 我軍回合 — 請下達作戰移動指令";
-    ti.className = inCheck(st, "player") ? "foe" : "you";
+    const chk = inCheck(st, "player");
+    ti.textContent = chk ? "警報：司令部正遭受直接攻擊！" : "▶ 我軍回合 — 請下達作戰移動指令";
+    ti.className = chk ? "foe" : "you";
+    if (!st._crisisMusicTriggered && typeof WW2Audio !== "undefined" && typeof WW2Audio.setBattleMusic === "function") {
+      const late = st.battle.turnLimit && st.playerTurns >= Math.ceil(st.battle.turnLimit * 0.72);
+      if (chk || late) {
+        st._crisisMusicTriggered = true;
+        WW2Audio.setBattleMusic(st.playerFaction, st.battle, "crisis");
+      }
+    }
   }
 }
 

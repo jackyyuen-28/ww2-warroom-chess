@@ -82,11 +82,12 @@
     dambusters: "night_raid", seelow: "night_raid", savo: "night_raid", northcape: "night_raid",
     matapan: "night_raid", xifengkou: "night_raid", xinkou: "night_raid", taranto: "night_raid",
     hk_gindrinkers: "night_raid", hk_wongnaichung: "night_raid", stnazaires: "night_raid",
+    hk_shingmun: "night_raid", hk_east_river: "night_raid",
     hundredreg: "night_raid",
     /* Tidal & Ice */
     leningrad: "tidal_ice", tarawa: "tidal_ice", jiangqiao: "tidal_ice", dunkirk: "tidal_ice",
     iwojima: "tidal_ice", peleliu: "tidal_ice", kwajalein: "tidal_ice", saipan: "tidal_ice",
-    okinawa: "tidal_ice", hk_kowloon: "tidal_ice", husky: "tidal_ice", salerno: "tidal_ice",
+    okinawa: "tidal_ice", hk_kowloon: "tidal_ice", hk_aberdeen: "tidal_ice", husky: "tidal_ice", salerno: "tidal_ice",
     anzio: "tidal_ice", dragoon: "tidal_ice", torch: "tidal_ice", dieppe: "tidal_ice",
     /* Supply Cut & Encirclement */
     uranus: "supply_cut", bagration: "supply_cut", falaise: "supply_cut", korsun: "supply_cut",
@@ -201,6 +202,26 @@
       zh: "⚡ 史實轉折：加拿大溫尼伯榴彈兵與香港義勇軍高射砲排發起決死反衝鋒（+30 CP 與掩護）！",
       en: "Historical Twist: Winnipeg Grenadiers & HKVDC launch a fierce countercharge (+30 CP & cover)!",
     },
+    hk_shingmun: {
+      turn: 4, type: "cp_and_cover", cp: 25, cover: 2,
+      zh: "⚡ 史實轉折：城門碉堡地下坑道通訊短暫恢復，皇家蘇格蘭營死守機槍射孔（+25 CP 與掩護）！",
+      en: "Historical Twist: Underground redoubt comms flicker back — Royal Scots hold the pillboxes (+25 CP & cover)!",
+    },
+    hk_lyemun: {
+      turn: 5, type: "cp_and_cover", cp: 30, cover: 2,
+      zh: "⚡ 史實轉折：鯉魚門海岸探照燈驟亮，義勇防衛軍岸砲群鎖定海峽渡船（+30 CP 與掩護）！",
+      en: "Historical Twist: Lei Yue Mun searchlights cut through smoke, fixing crossing craft in coastal gun sights (+30 CP & cover)!",
+    },
+    hk_aberdeen: {
+      turn: 3, type: "cp_and_cover", cp: 25, cover: 1,
+      zh: "⚡ 史實轉折：陳策將軍高喊「突圍往大鵬灣！」，第2魚雷快艇支隊全速衝破封鎖線（+25 CP）！",
+      en: "Historical Twist: Admiral Chan Chak rallies the 2nd MTB Flotilla for full-throttle breakout (+25 CP)!",
+    },
+    hk_east_river: {
+      turn: 4, type: "cp_and_cover", cp: 25, cover: 2,
+      zh: "⚡ 史實轉折：西貢漁村聯絡點點亮暗號燈火，東江縱隊秘密渡海路線暢通（+25 CP 與掩護）！",
+      en: "Historical Twist: Sai Kung village beacons glow — the East River Column sea escape route is clear (+25 CP & cover)!",
+    },
   };
 
   /* Helper for reusable win checks */
@@ -235,6 +256,33 @@
         const lostAll = coords.every(([r, c]) => st.board[r] && st.board[r][c] && st.board[r][c].side === "ai");
         if (lostAll) return { result: "lose", reason: loseMsg };
         if (st.playerTurns >= st.battle.turnLimit) return { result: "win", reason: winMsg };
+        return null;
+      },
+    };
+  }
+  function makeEvac(evacRow, evacNeed, evacTypes, evacLabel, winMsg, loseMsg) {
+    return {
+      zones: { evacRow, evacNeed, evacLabel },
+      aiEval(st) {
+        let v = -(st.evac || 0) * 180;
+        for (const p of piecesOf(st, "player")) {
+          if (evacTypes.includes(p.type)) {
+            const dist = Math.abs(evacRow - p.r);
+            v -= Math.max(0, 8 - dist) * 26;
+          }
+        }
+        return v;
+      },
+      endCheck(st) {
+        let reached = 0;
+        for (const p of piecesOf(st, "player")) {
+          if (evacTypes.includes(p.type) && p.r <= evacRow) reached++;
+        }
+        if (reached > (st.evac || 0)) st.evac = reached;
+        if ((st.evac || 0) >= evacNeed) return { result: "win", reason: winMsg };
+        const alive = piecesOf(st, "player").filter(p => evacTypes.includes(p.type)).length;
+        if (alive < evacNeed && (st.evac || 0) < evacNeed) return { result: "lose", reason: loseMsg };
+        if (st.playerTurns >= st.battle.turnLimit) return { result: "lose", reason: loseMsg };
         return null;
       },
     };
@@ -664,6 +712,279 @@
         },
       };
     })(),
+
+    /* 127. Hong Kong: Shing Mun Redoubt Night Assault (Dec 9, 1941) */
+    hk_shingmun: (function() {
+      const sv = makeSurvive([[4, 3], [4, 6]], "皇家蘇格蘭營死守城門碉堡坑道 12 回合，成功遲滯日軍第 228 聯隊夜襲！", "城門碉堡核心射孔 (F) 全面淪陷，醉酒灣防線北門洞開！");
+      return {
+        id: "hk_shingmun",
+        name: "香港保衛戰 · 城門碉堡夜襲",
+        nameEn: "SHING MUN REDOUBT · Night Tunnel Assault",
+        year: 1941,
+        location: "香港 · 城門水塘碉堡 (Shing Mun Redoubt, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "皇家蘇格蘭營與香港工兵",
+        aiSide: "日軍第228聯隊（若林東一）",
+        difficulty: 3,
+        diffText: "★★★☆☆ 夜戰坑道防禦 —— 1941 年 12 月 9 日深夜，日軍摸黑奇襲醉酒灣防線心臟「城門碉堡」PB 400–403！利用山地與地下坑道碉堡死守 12 回合。",
+        theme: "hk",
+        kind: "survive",
+        cols: 10, rows: 8,
+        terrain: [
+          "m.f..f..fm",
+          ".m..t.t.m.",
+          "f.t..m..tf",
+          "..m.B.B.m.",
+          ".t.F..F.t.",
+          ".f.t..t.f.",
+          "..m.cHc.m.",
+          "m..m...m.m",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 5), P("mortar", 5, 4), P("mortar", 5, 5),
+            P("engineer", 4, 3), P("engineer", 4, 6),
+            P("commando", 4, 2), P("commando", 4, 7),
+            P("infantry", 4, 4), P("infantry", 4, 5), P("infantry", 5, 3), P("infantry", 5, 6),
+          ],
+          ai: [
+            P("hq", 0, 4), P("mortar", 0, 3), P("mortar", 0, 6),
+            P("commando", 1, 2), P("commando", 1, 7),
+            P("partisan", 1, 4), P("partisan", 1, 5),
+            P("infantry", 2, 1), P("infantry", 2, 3), P("infantry", 2, 6), P("infantry", 2, 8),
+          ],
+        },
+        zones: sv.zones,
+        track: [
+          { label: "日軍夜襲滲透隊", side: "ai", types: ["commando", "partisan", "infantry"], total: 8, zeroGood: true },
+          { label: "城門碉堡守軍", side: "player", types: ["engineer", "commando", "infantry"], total: 8 },
+        ],
+        turnLimit: 12,
+        briefing: "1941年12月9日夜，日軍第228聯隊第3大隊違抗軍令擅自夜襲醉酒灣防線樞紐「城門碉堡」。守軍皇家蘇格蘭營僅一個連分散在多座獨立地下坑道與機槍堡內，須在漆黑山嶺與驟雨中死守核心據點！",
+        objectiveText: "堅守城門碉堡雙據點 (F) 滿 12 回合；或擊退日軍夜襲部隊；或攻陷敵方前進指揮所。",
+        loseText: "城門碉堡雙據點同時失守，或我方指揮部被突破。",
+        terrainNote: "滿山密林(f)與陡坡(m)不利重裝甲，正是工兵、突擊隊與迫擊炮的主場。第 4 回合觸發坑道反擊事件。",
+        forcesText: {
+          player: "迫擊炮×2 · 工兵×2 · 突擊隊×2 · 步兵×4 · 司令部",
+          ai: "迫擊炮×2 · 突擊隊×2 · 滲透分隊×2 · 步兵×4 · 指揮所",
+        },
+        aiEval: sv.aiEval, endCheck: sv.endCheck,
+        history: "城門碉堡原設計防禦時間可長達兩週，卻因兵力嚴重不足在 12 月 10 日凌晨失陷，迫使駐港英軍提前撤往九龍與港島。如今碉堡遺跡仍靜立於城門郊野公園山脊上。",
+        resultText: {
+          win: "皇家蘇格蘭營成功守住了城門碉堡！為醉酒灣防線與香港主力爭取了極其寶貴的部署時間！",
+          lose: "城門碉堡地下坑道遭突破……善用工兵卡住碉堡射孔並以迫擊炮壓制山脊滲透兵！",
+        },
+      };
+    })(),
+
+    /* 128. Hong Kong: Lei Yue Mun Strait & Sai Wan Hill (Dec 18, 1941) */
+    hk_lyemun: (function() {
+      const sv = makeSurvive([[5, 3], [5, 6]], "義勇軍與駐港岸砲部隊成功扼守鯉魚門海峽 12 回合，重創日軍渡海部隊！", "鯉魚門與西灣砲台雙陣地 (F) 失守，日軍奪取港島登陸橋頭堡！");
+      return {
+        id: "hk_lyemun",
+        name: "香港保衛戰 · 鯉魚門渡海要塞戰",
+        nameEn: "LEI YUE MUN · Strait Crossing Defence",
+        year: 1941,
+        location: "香港 · 鯉魚門海峽與西灣山 (Lei Yue Mun, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "香港義勇防衛軍與皇家砲兵",
+        aiSide: "日軍第230聯隊渡海編隊",
+        difficulty: 3,
+        diffText: "★★★☆☆ 狹窄海峽砲戰 —— 1941 年 12 月 18 日夜，僅 500 米寬的鯉魚門海峽被油庫黑煙籠罩。以海岸重砲、魚雷艇與岸防碉堡迎擊強渡！",
+        theme: "hk",
+        kind: "survive",
+        cols: 10, rows: 8,
+        terrain: [
+          "m.h.bb.h.m",
+          "~~~~~~~~~~",
+          "~~r~~~~r~~",
+          "~~~~~~~~~~",
+          "b.b.BB.b.b",
+          ".m.F..F.m.",
+          ".h.c.H.c.h",
+          "m..m..m..m",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 5), P("artillery", 5, 2), P("artillery", 5, 7),
+            P("mtb", 3, 2), P("mtb", 3, 7),
+            P("mortar", 6, 3), P("mortar", 6, 6),
+            P("infantry", 4, 3), P("infantry", 4, 6), P("infantry", 5, 4), P("infantry", 5, 5),
+          ],
+          ai: [
+            P("hq", 0, 5), P("destroyer", 1, 4), P("cruiser", 1, 5),
+            P("mtb", 1, 1), P("mtb", 1, 8),
+            P("fighter", 0, 2), P("bomber", 0, 7),
+            P("commando", 0, 3), P("commando", 0, 6),
+            P("infantry", 0, 1), P("infantry", 0, 8),
+          ],
+        },
+        zones: sv.zones,
+        track: [
+          { label: "日軍渡海艦隊", side: "ai", types: ["destroyer", "cruiser", "mtb"], total: 4, zeroGood: true },
+          { label: "鯉魚門守軍", side: "player", types: ["artillery", "mtb", "infantry"], total: 8 },
+        ],
+        turnLimit: 12,
+        briefing: "1941年12月18日晚，香港北角油庫大火遮天蔽日，日軍趁濃煙強渡全港最窄的鯉魚門海峽，直撲西灣砲台與白沙灣。香港義勇防衛軍第5連高射砲與海岸砲排在暗夜中奮戰到底！",
+        objectiveText: "堅守西灣與鯉魚門雙砲台陣地 (F) 滿 12 回合；或擊沉敵軍護航艦隊；或攻陷敵方渡海指揮部。",
+        loseText: "雙砲台陣地同時淪陷，或港島東部指揮部被攻陷。",
+        terrainNote: "海峽中央佈有暗礁(r)，魚雷快艇(mtb)可走日字跳越暗礁奇襲敵艦；岸防重砲可封鎖沙灘登陸點。第 5 回合探照燈開啟增援！",
+        forcesText: {
+          player: "海岸重炮×2 · 魚雷快艇×2 · 迫擊炮×2 · 步兵×4 · 司令部",
+          ai: "驅逐艦×1 · 重巡×1 · 魚雷艇×2 · 戰機×1 · 轟炸機×1 · 突擊隊×2 · 步兵×2 · 指揮部",
+        },
+        aiEval: sv.aiEval, endCheck: sv.endCheck,
+        history: "鯉魚門砲台在英國殖民時期被譽為「東方直布羅陀」，現已改建為香港海防博物館／香港抗戰及海防博物館，完整見證了 1941 年 12 月的渡海血戰。",
+        resultText: {
+          win: "鯉魚門海峽守軍成功擊退夜襲強渡！東方直布羅陀的探照燈依舊照耀維港！",
+          lose: "日軍成功在西灣強行登陸……善用魚雷快艇夜戰穿插暗礁並保護兩翼海岸砲陣地！",
+        },
+      };
+    })(),
+
+    /* 129. Hong Kong: Admiral Chan Chak's Aberdeen MTB Breakout (Dec 25, 1941) */
+    hk_aberdeen: (function() {
+      const ev = makeEvac(
+        0, 3, ["mtb", "transport"], "突圍駛出大鵬灣",
+        "陳策將軍與第2魚雷快艇支隊成功突破日軍海上封鎖，經大鵬灣平安轉進惠陽！",
+        "突圍艦艇不足 3 艘成功衝出第 1 列封鎖線，聖誕節海上大逃亡失敗！"
+      );
+      return {
+        id: "hk_aberdeen",
+        name: "香港保衛戰 · 陳策將軍香港仔魚雷艇突圍",
+        nameEn: "ABERDEEN BREAKOUT · Admiral Chan Chak's Escape",
+        year: 1941,
+        location: "香港 · 香港仔避風塘至大鵬灣 (Aberdeen to Mirs Bay, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "陳策將軍與皇家第2魚雷快艇支隊",
+        aiSide: "日軍支那方面艦隊封鎖編隊",
+        difficulty: 3,
+        diffText: "★★★☆☆ 聖誕節海上突圍 —— 1941 年 12 月 25 日香港陷落前夕，獨腳將軍陳策率 68 名中英人員搭上 5 艘魚雷艇，頂著密集砲火殺出血路！",
+        theme: "hk",
+        kind: "evac",
+        cols: 10, rows: 8,
+        terrain: [
+          "~~~~..~~~~",
+          "~~r~~~~r~~",
+          "m~~~..~~~m",
+          "~~~~r~~~~~",
+          "~~r~~~~r~~",
+          "~~~~~~r~~~",
+          ".p.~~~~.p.",
+          "mm.~~~~.mm",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: false,
+        pieces: {
+          player: [
+            P("flagship", 6, 4),
+            P("transport", 6, 5), P("transport", 5, 4),
+            P("mtb", 5, 2), P("mtb", 5, 7), P("mtb", 6, 3),
+            P("destroyer", 6, 6),
+          ],
+          ai: [
+            P("flagship", 0, 1),
+            P("cruiser", 1, 5), P("destroyer", 2, 3), P("destroyer", 2, 7),
+            P("mtb", 3, 2), P("mtb", 3, 8),
+            P("fighter", 0, 7),
+          ],
+        },
+        zones: ev.zones,
+        track: [
+          { label: "突圍船隊(魚雷艇/運輸船)", side: "player", types: ["mtb", "transport"], total: 5 },
+          { label: "日軍封鎖艦艇", side: "ai", types: ["cruiser", "destroyer", "mtb"], total: 5, zeroGood: true },
+        ],
+        turnLimit: 18,
+        briefing: "1941年12月25日聖誕節「黑色聖誕」，香港守軍決定投降。中華民國駐港總指揮陳策將軍決不投降，攜同英國情報官與海軍官兵乘魚雷快艇由鴨脷洲突圍！陳策左臂中彈仍跳海游往荒島，終在東江縱隊接應下全部獲救。",
+        objectiveText: "在 18 回合內，護送至少 3 艘魚雷艇或運輸船突破封鎖駛抵最北端第 1 列（大鵬灣出口）；或擊沉敵方旗艦。",
+        loseText: "旗艦遭擊沉、存活可突圍船隻少於 3 艘，或超過 18 回合。",
+        terrainNote: "滿布暗礁(r)的海道是魚雷艇(mtb)最佳掩護——牠可走日字跳越暗礁閃避敵巡洋艦直線艦砲！第 3 回合觸發突圍士氣爆發。",
+        forcesText: {
+          player: "魚雷快艇×3 · 運輸船×2 · 驅逐艦×1 · 旗艦",
+          ai: "重巡×1 · 驅逐艦×2 · 魚雷艇×2 · 戰機×1 · 封鎖旗艦",
+        },
+        aiEval: ev.aiEval, endCheck: ev.endCheck,
+        history: "陳策將軍因英勇指揮這次聖誕節大突圍獲英國頒發 KBE 爵級司令勳章，成為當時極少數獲英國封爵的中國將領，香港仔與南區至今留有相關歷史記憶。",
+        resultText: {
+          win: "奇蹟般的聖誕大突圍成功！陳策將軍與中英官兵安抵大鵬灣並順利轉入惠陽抗戰根據地！",
+          lose: "魚雷艇隊被日軍封鎖在南區海域……利用暗礁遮擋敵艦直線砲火並果斷分散突圍！",
+        },
+      };
+    })(),
+
+    /* 130. Hong Kong: East River Column Secret Rescue in Sai Kung (1942) */
+    hk_east_river: (function() {
+      const ev = makeEvac(
+        0, 3, ["partisan", "transport"], "秘密渡海營救",
+        "東江縱隊港九獨立大隊成功完成「省港秘密大營救」，文化名人與盟軍飛行員全數安抵大鵬灣！",
+        "待護送人員不足 3 支抵達撤離灣，秘密營救任務受挫！"
+      );
+      return {
+        id: "hk_east_river",
+        name: "香港抗戰 · 東江縱隊港九大隊秘密大營救",
+        nameEn: "EAST RIVER COLUMN · Sai Kung Secret Rescue",
+        year: 1942,
+        location: "香港 · 西貢山嶺至大鵬灣 (Sai Kung, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "東江縱隊港九獨立大隊",
+        aiSide: "日軍憲兵隊與掃蕩巡邏艇",
+        difficulty: 2,
+        diffText: "★★☆☆☆ 叢林游擊營救 —— 1942 年日據香港，東江縱隊與港九獨立大隊翻越西貢山嶺、避開雷區與日軍海上巡邏，護送 800 多名文化人士與盟軍飛行員安全撤離！",
+        theme: "hk",
+        kind: "evac",
+        cols: 10, rows: 8,
+        terrain: [
+          "~~~~.~~~~~",
+          "~~r~~~~r~~",
+          "b.f..b..f.",
+          ".m.x.f.x.m",
+          "f..m.=.m.f",
+          ".f..f.f..f",
+          "..c.f.f.c.",
+          "m..m.H.m.m",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 7, 5),
+            P("partisan", 5, 2), P("partisan", 5, 4), P("partisan", 5, 6), P("partisan", 5, 8),
+            P("engineer", 6, 4), P("commando", 6, 6),
+            P("infantry", 6, 2), P("infantry", 6, 8),
+          ],
+          ai: [
+            P("hq", 2, 5),
+            P("mtb", 1, 2), P("mtb", 1, 7),
+            P("commando", 3, 2), P("commando", 3, 6),
+            P("infantry", 2, 1), P("infantry", 2, 8), P("infantry", 3, 4),
+          ],
+        },
+        zones: ev.zones,
+        track: [
+          { label: "秘密護送游擊隊", side: "player", types: ["partisan"], total: 4 },
+          { label: "日軍掃蕩巡邏隊", side: "ai", types: ["mtb", "commando", "infantry"], total: 7, zeroGood: true },
+        ],
+        turnLimit: 16,
+        briefing: "香港淪陷後，數百名滯港抗日作家、學者與盟軍跳傘飛行員危在旦夕。東江縱隊港九獨立大隊展開驚心動魄的「秘密大營救」，沿西貢崇山峻嶺與夜海小艇打通一條奇蹟生命線，被茅盾譽為「抗戰以來最偉大的搶救工作」！",
+        objectiveText: "在 16 回合內，護送至少 3 支游擊隊(partisan)安全穿過西貢雷區與封鎖，抵達第 1 列大鵬灣接應點！",
+        loseText: "大隊指揮所失守、存活游擊隊少於 3 支，或超過 16 回合。",
+        terrainNote: "游擊隊(partisan)走「日」字且無視雷區(x)與山地(m)！善用叢林暗道靈活穿插，避開日軍海岸魚雷艇封鎖線。第 4 回合漁村接應燈號亮起！",
+        forcesText: {
+          player: "游擊隊×4 · 工兵×1 · 突擊隊×1 · 步兵×2 · 指揮所",
+          ai: "巡邏魚雷艇×2 · 突擊隊×2 · 步兵×3 · 前進據點",
+        },
+        aiEval: ev.aiEval, endCheck: ev.endCheck,
+        history: "東江縱隊港九獨立大隊是日據香港期間唯一始終堅持武裝抗日的地方部隊，不僅成功營救何香凝、鄒韜奮、柳亞子等名流，也先後營救了包括美軍陳納德飛虎隊員在內的數十名盟軍飛行員。",
+        resultText: {
+          win: "港九獨立大隊在夜色與浪花中圓滿完成秘密大營救！所有被營救人員平安脫險！",
+          lose: "封鎖線太嚴密，未能完成撤離……善用游擊隊無視雷區與山地的日字機動高速穿插！",
+        },
+      };
+    })(),
   };
 
   Object.assign(BATTLES, NEW_BATTLES);
@@ -676,6 +997,10 @@
     ortona:        { lon: 14.40, lat: 42.35, lx: 12, ly: 8, anchor: "start" },
     ghost_army:    { lon: 6.17,  lat: 49.12, lx: -12, ly: 14, anchor: "end" },
     tali_ihantala: { lon: 28.88, lat: 60.75, lx: 14, ly: -8, anchor: "start" },
+    hk_shingmun:   { lon: 114.15, lat: 22.39, lx: 12, ly: -4, anchor: "start" },
+    hk_lyemun:     { lon: 114.24, lat: 22.29, lx: 12, ly: 2, anchor: "start" },
+    hk_aberdeen:   { lon: 114.15, lat: 22.24, lx: 12, ly: 6, anchor: "start" },
+    hk_east_river: { lon: 114.27, lat: 22.38, lx: 12, ly: -6, anchor: "start" },
   };
   const NEW_SHORT = {
     castle_itter: "奧地利·伊特爾堡",
@@ -684,6 +1009,10 @@
     ortona: "義大利·奧爾托納",
     ghost_army: "法國·幽靈軍團",
     tali_ihantala: "芬蘭·塔利伊漢塔拉",
+    hk_shingmun: "香港·城門碉堡",
+    hk_lyemun: "香港·鯉魚門",
+    hk_aberdeen: "香港·香港仔突圍",
+    hk_east_river: "香港·東江大營救",
   };
   const NEW_PLACE = {
     castle_itter: "奧地利",
@@ -692,6 +1021,10 @@
     ortona: "義大利",
     ghost_army: "法盧邊境",
     tali_ihantala: "芬蘭",
+    hk_shingmun: "香港",
+    hk_lyemun: "香港",
+    hk_aberdeen: "香港",
+    hk_east_river: "香港",
   };
   const NEW_THEATERS = {
     castle_itter: "europe",
@@ -700,6 +1033,10 @@
     ortona: "europe",
     ghost_army: "europe",
     tali_ihantala: "east",
+    hk_shingmun: "hk",
+    hk_lyemun: "hk",
+    hk_aberdeen: "hk",
+    hk_east_river: "hk",
   };
 
   if (typeof MAP_POS !== "undefined") Object.assign(MAP_POS, NEW_POS);
@@ -713,7 +1050,7 @@
     MAJOR_PINS.add("ghost_army");
   }
   if (typeof BATTLE_ORDER !== "undefined") {
-    for (const id of ["dambusters", "ortona", "tali_ihantala", "ghost_army", "tengo", "castle_itter"]) {
+    for (const id of ["dambusters", "ortona", "tali_ihantala", "ghost_army", "tengo", "castle_itter", "hk_shingmun", "hk_lyemun", "hk_aberdeen", "hk_east_river"]) {
       if (!BATTLE_ORDER.includes(id)) BATTLE_ORDER.push(id);
     }
   }
@@ -725,6 +1062,10 @@
       ortona:        { p: ["montgomery", "leclerc"], a: ["kesselring", "student"] },
       ghost_army:    { p: ["bradley", "patton"], a: ["rundstedt", "model"] },
       tali_ihantala: { p: ["mannerheim"], a: ["govorov", "zhukov"] },
+      hk_shingmun:   { p: ["maltby", "lawson"], a: ["sakai", "sano"] },
+      hk_lyemun:     { p: ["rose", "wallis"], a: ["sano", "sakai"] },
+      hk_aberdeen:   { p: ["chanchak", "maltby"], a: ["sakai", "sano"] },
+      hk_east_river: { p: ["chanchak", "osborn"], a: ["sakai", "isogai"] },
     });
   }
 

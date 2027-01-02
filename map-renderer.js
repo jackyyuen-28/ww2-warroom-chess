@@ -533,20 +533,23 @@ const MapRenderer = (function() {
       const ty = cy + Math.sin(a) * dist;
       const rad = sq * (0.14 + hash2(i, 3, seed) * 0.11);
 
-      /* Ground shadow to SE */
-      ctx.fillStyle = "rgba(12, 18, 10, 0.34)";
+      /* Ground shadow to SE (sharper contrast so forest pops off plains) */
+      ctx.fillStyle = "rgba(8, 14, 6, 0.46)";
       ctx.beginPath();
-      ctx.arc(tx + rad * 0.28, ty + rad * 0.32, rad * 1.02, 0, Math.PI * 2);
+      ctx.arc(tx + rad * 0.30, ty + rad * 0.34, rad * 1.05, 0, Math.PI * 2);
       ctx.fill();
 
       /* Canopy base */
-      ctx.fillStyle = mapStyle === "paper" ? "rgba(92, 104, 72, 0.75)" : (i % 2 === 0 ? pal.forestLeaf1 : pal.forestLeaf2);
+      ctx.fillStyle = mapStyle === "paper" ? "rgba(88, 102, 68, 0.80)" : (i % 2 === 0 ? pal.forestLeaf1 : pal.forestLeaf2);
       ctx.beginPath();
       ctx.arc(tx, ty, rad, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = mapStyle === "paper" ? "rgba(44, 52, 34, 0.45)" : "rgba(18, 32, 16, 0.42)";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
 
       /* NW sunlit foliage highlight */
-      ctx.fillStyle = mapStyle === "paper" ? "rgba(132, 140, 104, 0.45)" : "rgba(148, 178, 114, 0.28)";
+      ctx.fillStyle = mapStyle === "paper" ? "rgba(146, 156, 114, 0.50)" : "rgba(164, 198, 122, 0.36)";
       ctx.beginPath();
       ctx.arc(tx - rad * 0.25, ty - rad * 0.25, rad * 0.55, 0, Math.PI * 2);
       ctx.fill();
@@ -560,7 +563,7 @@ const MapRenderer = (function() {
     const r = sq * 0.46;
 
     /* Shadow slope (SE) */
-    ctx.fillStyle = "rgba(32, 28, 24, 0.45)";
+    ctx.fillStyle = "rgba(24, 20, 18, 0.56)";
     ctx.beginPath();
     ctx.moveTo(px, py);
     ctx.lineTo(px + r, py + r * 0.95);
@@ -569,7 +572,7 @@ const MapRenderer = (function() {
     ctx.fill();
 
     /* Sunlit slope (NW) */
-    ctx.fillStyle = pal.winter ? "rgba(218, 224, 228, 0.55)" : "rgba(164, 156, 140, 0.42)";
+    ctx.fillStyle = pal.winter ? "rgba(232, 238, 244, 0.68)" : "rgba(182, 172, 152, 0.52)";
     ctx.beginPath();
     ctx.moveTo(px, py);
     ctx.lineTo(px - r * 0.9, py + r * 0.85);
@@ -577,14 +580,21 @@ const MapRenderer = (function() {
     ctx.closePath();
     ctx.fill();
 
-    /* Crisp ridge crest line */
-    ctx.strokeStyle = "rgba(42, 38, 32, 0.5)";
-    ctx.lineWidth = 1.2;
+    /* Crisp ridge crest line & peak highlight */
+    ctx.strokeStyle = "rgba(32, 28, 22, 0.68)";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(px - r * 0.55, py + r * 0.52);
+    ctx.moveTo(px - r * 0.58, py + r * 0.55);
     ctx.lineTo(px, py);
-    ctx.lineTo(px + r * 0.55, py + r * 0.58);
+    ctx.lineTo(px + r * 0.58, py + r * 0.60);
     ctx.stroke();
+    ctx.fillStyle = pal.winter ? "rgba(255,255,255,0.75)" : "rgba(222,212,190,0.45)";
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px - r * 0.22, py + r * 0.24);
+    ctx.lineTo(px + r * 0.14, py + r * 0.22);
+    ctx.closePath();
+    ctx.fill();
   }
 
   function drawUrbanBlocks(ctx, cx, cy, sq, seed, isDenseHouse) {
@@ -604,9 +614,12 @@ const MapRenderer = (function() {
       ctx.fillRect(-bw / 2 + 2.5, -bh / 2 + 2.5, bw, bh);
       /* Roof */
       ctx.fillStyle = isDenseHouse
-        ? (i % 2 === 0 ? "#8a5a44" : "#785342")
-        : (i % 2 === 0 ? "#8e887d" : "#78746c");
+        ? (i % 2 === 0 ? "#a05e42" : "#8a523b")
+        : (i % 2 === 0 ? "#9c9588" : "#827c72");
       ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+      ctx.strokeStyle = "rgba(22, 18, 14, 0.55)";
+      ctx.lineWidth = 0.9;
+      ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
       /* Roof ridge line */
       ctx.strokeStyle = "rgba(255, 245, 225, 0.25)";
       ctx.lineWidth = 1;
@@ -676,10 +689,15 @@ const MapRenderer = (function() {
   }
 
   function drawMinefield(ctx, cx, cy, sq, seed) {
-    /* Barbed wire coils & tactical warning stakes */
+    /* Barbed wire coils & subtle amber-red perimeter warning */
     ctx.save();
-    ctx.strokeStyle = "rgba(44, 38, 32, 0.75)";
+    ctx.strokeStyle = "rgba(235, 168, 56, 0.65)";
     ctx.lineWidth = 1.1;
+    ctx.setLineDash([3, 3]);
+    ctx.strokeRect(cx - sq * 0.42, cy - sq * 0.42, sq * 0.84, sq * 0.84);
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(44, 38, 32, 0.78)";
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(cx - sq * 0.36, cy - sq * 0.14);
     ctx.lineTo(cx + sq * 0.36, cy + sq * 0.14);
@@ -699,12 +717,15 @@ const MapRenderer = (function() {
 
   function drawMarshReeds(ctx, cx, cy, sq, seed) {
     ctx.save();
-    ctx.fillStyle = "rgba(46, 76, 72, 0.42)";
+    ctx.fillStyle = "rgba(38, 84, 82, 0.52)";
     ctx.beginPath();
-    ctx.ellipse(cx, cy, sq * 0.32, sq * 0.18, 0.2, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, sq * 0.35, sq * 0.21, 0.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "rgba(96, 118, 72, 0.7)";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "rgba(96, 152, 148, 0.48)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(120, 148, 84, 0.82)";
+    ctx.lineWidth = 1.3;
     for (let i = 0; i < 5; i++) {
       const rx = cx + (hash2(i, 20, seed) - 0.5) * sq * 0.5;
       const ry = cy + (hash2(i, 21, seed) - 0.5) * sq * 0.35;
@@ -738,7 +759,11 @@ const MapRenderer = (function() {
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#34322d"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.strokeStyle = "#262420"; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.strokeStyle = "rgba(232, 224, 200, 0.35)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.78, -r * 0.18); ctx.lineTo(-r * 0.22, -r * 0.82); ctx.lineTo(r * 0.52, -r * 0.62);
+    ctx.stroke();
     /* Firing slit embrasures */
     ctx.strokeStyle = "#141311"; ctx.lineWidth = 2.2;
     ctx.beginPath();

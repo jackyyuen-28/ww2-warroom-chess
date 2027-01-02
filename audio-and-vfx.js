@@ -17,47 +17,33 @@ const WW2Audio = (function() {
   let currentTrackIdx = 0;
   let unlocked = false;
 
-  /* Real Public-Domain Classical Orchestral Recordings (Wikimedia Commons) */
+  /* Real Public-Domain Classical Orchestral & Folk Recordings (Wikimedia Commons) */
   const CLASSICAL_PLAYLIST = [
-    {
-      key: "warroom",
-      title: "貝多芬 · 第七號交響曲〈第二樂章〉",
-      url: "https://upload.wikimedia.org/wikipedia/commons/0/0c/JOHN_MICHEL_CELLO-BEETHOVEN_SYMPHONY_7_Allegretto.ogg",
-    },
-    {
-      key: "us",
-      title: "德伏札克 · 第九號〈新世界〉交響曲",
-      url: "https://upload.wikimedia.org/wikipedia/commons/b/bd/Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27%2C_op._95_-_iii._molto_vivace.ogg",
-    },
-    {
-      key: "uk",
-      title: "霍爾斯特 · 行星組曲〈火星：戰爭使者〉",
-      url: "https://upload.wikimedia.org/wikipedia/commons/5/54/Gustav_Holst_-_the_planets%2C_op._32_-_i._mars%2C_the_bringer_of_war.ogg",
-    },
-    {
-      key: "ussr",
-      title: "柴可夫斯基 · 〈1812 序曲〉",
-      url: "https://upload.wikimedia.org/wikipedia/commons/0/04/Pyotr_Ilyich_Tchaikovsky_-_1812_overture.ogg",
-    },
-    {
-      key: "china",
-      title: "貝多芬 · 第五號〈命運〉交響曲",
-      url: "https://upload.wikimedia.org/wikipedia/commons/5/5b/Ludwig_van_Beethoven_-_Symphonie_5_c-moll_-_1._Allegro_con_brio.ogg",
-    },
-    {
-      key: "germany",
-      title: "華格納 · 〈女武神的騎行〉",
-      url: "https://upload.wikimedia.org/wikipedia/commons/2/29/Richard_Wagner_-_Ride_of_the_Valkyries.ogg",
-    },
-    {
-      key: "japan",
-      title: "穆索斯基 · 〈荒山之夜〉",
-      url: "https://upload.wikimedia.org/wikipedia/commons/c/ca/Modest_Mussorgsky_-_night_on_bald_mountain.ogg",
-    },
+    { key: "warroom",  title: "貝多芬 · 第七號交響曲〈第二樂章〉",      url: "https://upload.wikimedia.org/wikipedia/commons/0/0c/JOHN_MICHEL_CELLO-BEETHOVEN_SYMPHONY_7_Allegretto.ogg" },
+    { key: "us",       title: "德伏札克 · 第九號〈新世界〉交響曲",        url: "https://upload.wikimedia.org/wikipedia/commons/b/bd/Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27%2C_op._95_-_iii._molto_vivace.ogg" },
+    { key: "us_march", title: "蘇沙 · 〈星條旗永不落〉進行曲",            url: "https://commons.wikimedia.org/wiki/Special:FilePath/John_Philip_Sousa_-_Stars_and_Stripes_Forever.ogg" },
+    { key: "uk",       title: "霍爾斯特 · 行星組曲〈火星：戰爭使者〉",    url: "https://upload.wikimedia.org/wikipedia/commons/5/54/Gustav_Holst_-_the_planets%2C_op._32_-_i._mars%2C_the_bringer_of_war.ogg" },
+    { key: "uk_march", title: "艾爾加 · 〈威風凜凜〉進行曲",              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Pomp_and_Circumstance.ogg" },
+    { key: "hk",       title: "蘇格蘭風笛 · 〈勇者蘇格蘭〉(香港駐軍)",    url: "https://commons.wikimedia.org/wiki/Special:FilePath/Scotland_the_Brave_-_United_States_Air_Force_Pipe_Band.oga" },
+    { key: "france",   title: "法國國歌 · 〈馬賽曲〉",                    url: "https://commons.wikimedia.org/wiki/Special:FilePath/La_Marseillaise.ogg" },
+    { key: "fr_bizet", title: "比才 · 〈卡門〉第一幕前奏曲",              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Carmen_-_Prelude_to_Act_1.ogg" },
+    { key: "ussr",     title: "柴可夫斯基 · 〈1812 序曲〉",               url: "https://upload.wikimedia.org/wikipedia/commons/0/04/Pyotr_Ilyich_Tchaikovsky_-_1812_overture.ogg" },
+    { key: "ussr_folk",title: "俄羅斯民謠 · 〈卡林卡 (Kalinka)〉",        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Kalinka.ogg" },
+    { key: "china",    title: "華彥鈞 · 二胡名曲〈二泉映月〉",            url: "https://commons.wikimedia.org/wiki/Special:FilePath/%E4%BA%8C%E6%B3%89%E6%98%A0%E6%9C%88.ogg" },
+    { key: "cn_river", title: "東北民樂 · 二胡〈江河水〉",                url: "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%B1%9F%E6%B2%B3%E6%B0%B4.ogg" },
+    { key: "cn_fate",  title: "貝多芬 · 第五號〈命運〉交響曲",            url: "https://upload.wikimedia.org/wikipedia/commons/5/5b/Ludwig_van_Beethoven_-_Symphonie_5_c-moll_-_1._Allegro_con_brio.ogg" },
+    { key: "germany",  title: "華格納 · 〈女武神的騎行〉",                url: "https://upload.wikimedia.org/wikipedia/commons/2/29/Richard_Wagner_-_Ride_of_the_Valkyries.ogg" },
+    { key: "japan",    title: "日本十三弦箏 · 〈傳統古箏獨奏〉",          url: "https://commons.wikimedia.org/wiki/Special:FilePath/Koto_performance.ogg" },
+    { key: "jp_dark",  title: "穆索斯基 · 〈荒山之夜〉",                  url: "https://upload.wikimedia.org/wikipedia/commons/c/ca/Modest_Mussorgsky_-_night_on_bald_mountain.ogg" },
+    { key: "crisis",   title: "威爾第 · 安魂曲〈震怒之日 Dies Irae〉",    url: "https://commons.wikimedia.org/wiki/Special:FilePath/ICBSA_Verdi_-_Messa_da_requiem_parte_03,_Dies_irae.ogg" },
   ];
 
+  const KEY_TO_IDX = {};
+  CLASSICAL_PLAYLIST.forEach((t, i) => { KEY_TO_IDX[t.key] = i; });
   const THEME_TO_IDX = {
-    warroom: 0, us: 1, uk: 2, hk: 2, ussr: 3, china: 4, germany: 5, japan: 6
+    warroom: KEY_TO_IDX.warroom, us: KEY_TO_IDX.us, uk: KEY_TO_IDX.uk, hk: KEY_TO_IDX.hk,
+    france: KEY_TO_IDX.france, ussr: KEY_TO_IDX.ussr, china: KEY_TO_IDX.china,
+    germany: KEY_TO_IDX.germany, japan: KEY_TO_IDX.japan, crisis: KEY_TO_IDX.crisis
   };
 
   let bgmAudio = null;
@@ -99,16 +85,27 @@ const WW2Audio = (function() {
     stopSynthFallback();
     updateTrackPills();
     if (!musicEnabled) return;
-    const bassSeq = [110, 0, 110, 0, 98, 0, 110, 0, 87.3, 0, 98, 0, 110, 0, 82.4, 0];
-    const melSeq  = [220, 0, 261.6, 0, 293.7, 261.6, 246.9, 0, 220, 0, 196, 0, 220, 0, 0, 0];
+    /* 8 culturally distinct scales for offline / Safari synth fallback */
+    const SCALES = {
+      china:   { bass: [146.8, 0, 146.8, 0, 110, 0, 146.8, 0], mel: [293.7, 329.6, 392.0, 440.0, 493.9, 440.0, 392.0, 0], wave: "triangle" },
+      japan:   { bass: [146.8, 0, 0, 155.6, 146.8, 0, 110, 0], mel: [293.7, 311.1, 392.0, 440.0, 466.2, 440.0, 311.1, 0], wave: "sine" },
+      hk:      { bass: [146.8, 146.8, 146.8, 146.8, 146.8, 146.8, 146.8, 146.8], mel: [293.7, 329.6, 369.9, 440.0, 493.9, 440.0, 369.9, 329.6], wave: "sawtooth" },
+      ussr:    { bass: [110, 0, 164.8, 0, 110, 0, 146.8, 0], mel: [220, 261.6, 293.7, 329.6, 349.2, 329.6, 261.6, 0], wave: "sawtooth" },
+      germany: { bass: [98, 0, 98, 0, 110, 0, 82.4, 0], mel: [196, 233.1, 293.7, 233.1, 220, 196, 174.6, 0], wave: "sawtooth" },
+      france:  { bass: [130.8, 0, 196, 0, 130.8, 0, 174.6, 0], mel: [261.6, 261.6, 329.6, 392.0, 523.3, 440.0, 392.0, 0], wave: "triangle" },
+      uk:      { bass: [110, 0, 110, 0, 98, 0, 87.3, 0], mel: [220, 246.9, 293.7, 329.6, 293.7, 246.9, 220, 0], wave: "triangle" },
+      us:      { bass: [130.8, 0, 146.8, 0, 164.8, 0, 196, 0], mel: [261.6, 329.6, 392.0, 329.6, 293.7, 392.0, 261.6, 0], wave: "triangle" },
+      crisis:  { bass: [110, 103.8, 98, 92.5, 110, 103.8, 98, 82.4], mel: [440, 415.3, 392, 370, 349.2, 329.6, 293.7, 220], wave: "sawtooth" },
+    };
+    const sc = SCALES[currentTheme] || SCALES.uk;
     synthTimer = setInterval(() => {
       if (!musicEnabled) return;
       const c = ensureCtx();
       if (!c || c.state !== "running") return;
-      const i = synthStep++ % bassSeq.length;
-      if (bassSeq[i]) tone(masterMusicGain, "sawtooth", bassSeq[i], bassSeq[i], 0.45, 0.22, 0, 320);
-      if (melSeq[i]) tone(masterMusicGain, "triangle", melSeq[i], melSeq[i], 0.42, 0.12, 0, 850);
-      if (i % 4 === 0) noise(masterMusicGain, 0.08, 1200, 0.09, 0, "bandpass");
+      const i = synthStep++ % sc.bass.length;
+      if (sc.bass[i]) tone(masterMusicGain, sc.wave, sc.bass[i], sc.bass[i], 0.44, 0.16, 0, 340);
+      if (sc.mel[i])  tone(masterMusicGain, sc.wave, sc.mel[i], sc.mel[i], 0.40, 0.11, 0, 920);
+      if (i % 4 === 0) noise(masterMusicGain, 0.08, 1200, 0.08, 0, "bandpass");
     }, 360);
   }
 
@@ -146,6 +143,38 @@ const WW2Audio = (function() {
       });
     }
     updateTrackPills();
+  }
+
+  function setBattleMusic(factionKey, battle, situation) {
+    let pickKey = factionKey || "warroom";
+    if (situation === "crisis") {
+      pickKey = (factionKey === "uk") ? "uk" : ((factionKey === "germany") ? "germany" : "crisis");
+    } else if (battle) {
+      const kind = battle.kind || "";
+      const isEvacOrSurvive = kind === "survive" || kind === "evac";
+      const hasSea = (battle.terrain || []).some(r => r.includes("~"));
+      if (factionKey === "china") {
+        pickKey = (kind === "evac" || kind === "survive") ? "cn_river" : (battle.id === "nanjing" || battle.id === "changsha" ? "china" : "cn_fate");
+      } else if (factionKey === "hk") {
+        pickKey = (battle.id === "hk_east_river") ? "china" : ((battle.id === "hk_stanley" || battle.id === "hk_aberdeen") ? "uk_march" : "hk");
+      } else if (factionKey === "ussr") {
+        pickKey = (kind === "destroy" || kind === "zone") && !isEvacOrSurvive ? "ussr_folk" : "ussr";
+      } else if (factionKey === "us") {
+        pickKey = hasSea ? "us" : "us_march";
+      } else if (factionKey === "uk") {
+        pickKey = isEvacOrSurvive ? "uk" : "uk_march";
+      } else if (factionKey === "france") {
+        pickKey = isEvacOrSurvive ? "fr_bizet" : "france";
+      } else if (factionKey === "japan") {
+        pickKey = hasSea ? "jp_dark" : "japan";
+      } else if (factionKey === "germany") {
+        pickKey = isEvacOrSurvive ? "cn_fate" : "germany";
+      }
+    }
+    const targetIdx = (pickKey in KEY_TO_IDX) ? KEY_TO_IDX[pickKey] : (THEME_TO_IDX[factionKey] ?? 0);
+    currentTheme = (situation === "crisis") ? "crisis" : (factionKey || "warroom");
+    if (currentTrackIdx === targetIdx && bgmAudio && !bgmAudio.paused) return;
+    playClassicalIndex(targetIdx);
   }
 
   function setMusicTheme(themeKey) {
@@ -350,7 +379,7 @@ const WW2Audio = (function() {
   }
 
   return {
-    unlockOnGesture, setMusicTheme, nextTrack, setMusicEnabled, setSfxEnabled,
+    unlockOnGesture, setMusicTheme, setBattleMusic, nextTrack, setMusicEnabled, setSfxEnabled,
     isMusicEnabled, isSfxEnabled, playUnitMove, playUnitCapture, playEvent, updateTrackPills
   };
 })();
