@@ -936,28 +936,43 @@ const THEATER_META = {
 };
 
 const HK_GEO_OFFSET = {
-  hk_shamchun: { dx: -5.5, dy: -9.5 }, hk_shingmun:    { dx: -6.8, dy: -6.0 },
-  hk_gindrinkers: { dx: -8.5, dy: -3.8 }, hk_east_river: { dx:  9.5, dy: -7.5 },
-  hk_kowloon:  { dx: -1.5, dy: -1.8 }, hk_devil:       { dx:  6.5, dy: -3.2 },
-  hk_lyemun:   { dx:  7.8, dy:  0.8 }, hk_northpoint:  { dx:  1.2, dy:  3.0 },
-  hk_wongnaichung:{ dx: -4.8, dy:  5.8 }, hk_jardine:    { dx:  6.8, dy:  4.8 },
-  hk_aberdeen: { dx: -3.5, dy:  9.8 }, hk_stanley:     { dx:  3.2, dy: 10.2 },
+  hk_shamchun: { dx: -5.5, dy: -9.5 }, hk_taipo:       { dx: -1.8, dy: -7.8 },
+  hk_shingmun: { dx: -6.8, dy: -6.0 }, hk_gindrinkers: { dx: -8.5, dy: -3.8 },
+  hk_cicala:   { dx: -10.5, dy: -2.0 }, hk_kaitak:     { dx:  2.2, dy: -3.2 },
+  hk_east_river: { dx: 9.5, dy: -7.5 }, hk_kowloon:    { dx: -1.5, dy: -1.8 },
+  hk_devil:    { dx:  6.5, dy: -3.2 }, hk_lyemun:      { dx:  7.8, dy:  0.8 },
+  hk_northpoint:{ dx: 1.2, dy:  3.0 }, hk_kaitak_1944: { dx:  4.2, dy:  1.2 },
+  hk_leightonhill:{ dx: -1.2, dy: 4.0 }, hk_wongnaichung:{ dx: -4.8, dy: 5.8 },
+  hk_mountbutler:{ dx: 3.5, dy: 5.2 }, hk_jardine:     { dx:  6.8, dy:  4.8 },
+  hk_bennetshill:{ dx: -6.2, dy: 7.4 }, hk_aberdeen:   { dx: -3.5, dy:  9.8 },
+  hk_repulsebay:{ dx: 0.4, dy: 10.6 }, hk_stanley:     { dx:  3.2, dy: 10.2 },
+  hk_lantau:   { dx: -14.2, dy: 4.2 }, hk_liberation_1945:{ dx: -5.8, dy: 13.8 },
 };
 
 const HK_SUBMAP_COORDS = {
   /* Exact real GPS projected onto ArcGIS HK Shaded Relief (lon 113.78..114.48, lat 22.14..22.56) */
   hk_shamchun:     { x: 476, y: 46,  label: "① 深圳河前哨 (12.8)" },
-  hk_shingmun:     { x: 486, y: 174, label: "② 城門碉堡夜襲 (12.9)" },
-  hk_gindrinkers:  { x: 518, y: 222, label: "③ 醉酒灣防線 (12.9)" },
-  hk_devil:        { x: 672, y: 312, label: "④ 魔鬼山要塞 (12.11)" },
-  hk_kowloon:      { x: 544, y: 298, label: "⑤ 九龍撤退 (12.12)" },
-  hk_lyemun:       { x: 690, y: 344, label: "⑥ 鯉魚門渡海 (12.18)" },
-  hk_northpoint:   { x: 604, y: 332, label: "⑦ 北角搶灘 (12.18)" },
-  hk_wongnaichung: { x: 572, y: 378, label: "⑧ 黃泥涌峽 (12.19)" },
-  hk_jardine:      { x: 632, y: 368, label: "⑨ 渣甸山嶺 (12.20)" },
-  hk_stanley:      { x: 626, y: 432, label: "⑩ 赤柱半島 (12.24)" },
-  hk_aberdeen:     { x: 522, y: 424, label: "⑪ 陳策香港仔突圍 (12.25)" },
-  hk_east_river:   { x: 760, y: 196, label: "⑫ 東江縱隊大營救 (1942)" },
+  hk_taipo:        { x: 528, y: 120, label: "② 大埔道伏擊 (12.8)" },
+  hk_kaitak:       { x: 590, y: 274, label: "③ 啟德空襲 (12.8)" },
+  hk_shingmun:     { x: 486, y: 174, label: "④ 城門碉堡 (12.9)" },
+  hk_gindrinkers:  { x: 518, y: 222, label: "⑤ 醉酒灣防線 (12.9)" },
+  hk_cicala:       { x: 454, y: 258, label: "⑥ 蟬號藍巴勒 (12.10)" },
+  hk_devil:        { x: 672, y: 312, label: "⑦ 魔鬼山要塞 (12.11)" },
+  hk_kowloon:      { x: 544, y: 298, label: "⑧ 九龍撤退 (12.12)" },
+  hk_lyemun:       { x: 690, y: 344, label: "⑨ 鯉魚門渡海 (12.18)" },
+  hk_northpoint:   { x: 604, y: 332, label: "⑩ 北角搶灘 (12.18)" },
+  hk_wongnaichung: { x: 572, y: 378, label: "⑪ 黃泥涌峽 (12.19)" },
+  hk_mountbutler:  { x: 616, y: 356, label: "⑫ 畢拿山反攻 (12.19)" },
+  hk_jardine:      { x: 632, y: 368, label: "⑬ 渣甸山嶺 (12.20)" },
+  hk_repulsebay:   { x: 586, y: 416, label: "⑭ 淺水灣傾城 (12.20)" },
+  hk_leightonhill: { x: 562, y: 348, label: "⑮ 禮頓山巷戰 (12.22)" },
+  hk_bennetshill:  { x: 540, y: 398, label: "⑯ 班納山水塘 (12.23)" },
+  hk_stanley:      { x: 626, y: 432, label: "⑰ 赤柱半島 (12.24)" },
+  hk_aberdeen:     { x: 522, y: 424, label: "⑱ 陳策突圍 (12.25)" },
+  hk_east_river:   { x: 760, y: 196, label: "⑲ 東江大營救 (1942)" },
+  hk_lantau:       { x: 306, y: 348, label: "⑳ 大嶼山夜襲 (1943)" },
+  hk_kaitak_1944:  { x: 638, y: 292, label: "㉑ 飛虎空襲維港 (1944)" },
+  hk_liberation_1945:{ x: 472, y: 468, label: "㉒ 夏慤重光掃雷 (1945)" },
 };
 
 function getFilteredBattles() {
@@ -1234,6 +1249,13 @@ function openBrief(bid) {
     </div>`;
   }).join("");
 
+  const qObj = (typeof window.BATTLE_QUOTES !== "undefined" && window.BATTLE_QUOTES[bid]) ? window.BATTLE_QUOTES[bid] : null;
+  const quoteHtml = qObj ? `
+    <blockquote class="brief-literary-quote">
+      <div class="blq-zh">「${qObj.zh}」</div>
+      ${qObj.en ? `<div class="blq-en">${qObj.en}</div>` : ""}
+      <footer class="blq-by">—— ${qObj.by}</footer>
+    </blockquote>` : "";
   const bigBriefCrest = (typeof renderFactionCrestHTML === "function") ? renderFactionCrestHTML(pFaction, 68) : "";
   $("brief-body").innerHTML = `
     <div class="brief-hero-banner" style="background-image:url('assets/banners/${getBriefBannerKey(bid, b)}.jpg?v=20270102d')">
@@ -1252,6 +1274,7 @@ function openBrief(bid) {
         </div>
       </div>
     </div>
+    ${quoteHtml}
     <div class="brief-cols">
       <div>
         <div class="brief-card">

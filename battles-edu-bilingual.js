@@ -1247,6 +1247,96 @@
       "作家茅盾當年成功脫險後，將這場營救盛讚為「抗戰以來最偉大的搶救工作」。",
       "Renowned author Mao Dun later hailed the operation as 'the greatest rescue mission of the entire war'."
     ),
+    hk_cicala: E(
+      "HMS Cicala in Rambler Channel", "Dec 10–21, 1941",
+      "英國皇家海軍昆蟲級內河砲艦「蟬號」（HMS Cicala）在藍巴勒海峽以 6 吋艦炮猛烈轟擊青山公路日軍縱隊，與「知更鳥號」聯手重創敵軍砲兵與運輸隊，直至 12 月 21 日遭日機群圍攻沉沒於鴨脷洲外海。",
+      "Royal Navy Insect-class gunboat HMS Cicala steamed through Rambler Channel alongside HMS Robin, pounding Japanese columns on Castle Peak Road with 6-inch guns until dive-bombers sank her off Ap Lei Chau on Dec 21.",
+      "淺吃水砲艦能駛入大型戰艦無法通行的狹窄水道，對沿海公路形成致命側翼打擊。",
+      "Shallow-draft gunboats turn narrow coastal channels into mobile artillery platforms against road-bound columns.",
+      "丁尼生名詩〈尤利西斯〉名句「奮力追求、探尋、絕不屈服」正好寫照了蟬號官兵的勇氣。",
+      "Tennyson's line 'To strive, to seek, to find, and not to yield' captures the defiant spirit of HMS Cicala's crew."
+    ),
+    hk_kaitak: E(
+      "First-Day Raid on Kai Tak Airfield", "Dec 8, 1941",
+      "1941年12月8日上午8時，日本陸軍航空隊突襲啟德機場，摧毀香港僅存的少數皇家空軍飛機與民航機，使守軍在整場 18 天保衛戰中完全失去空中支援。",
+      "At 8 a.m. on Dec 8, 1941, Japanese aircraft bombed Kai Tak Airfield, destroying most of Hong Kong's few RAF and civilian planes and stripping defenders of air cover for the rest of the battle.",
+      "開戰首小時的制空權喪失，往往決定了整場島嶼防衛戰的戰略被動。",
+      "Losing air superiority in the opening hour leaves ground and naval defenders exposed for the entire campaign.",
+      "同年寫就的飛行員經典詩作〈高飛〉(High Flight) 成為二戰所有盟軍空軍的精神頌歌。",
+      "Written in 1941 by pilot John Gillespie Magee Jr., 'High Flight' became the anthem of Allied aviators."
+    ),
+    hk_taipo: E(
+      "Tai Po Road & Tolo Harbour Ambush", "Dec 8–9, 1941",
+      "日軍第38師團越過深圳河後沿九廣鐵路與大埔公路南下，駐港旁遮普營與皇家工兵炸毀多處鐵路橋樑並布設地雷，遲滯日軍進軍，掩護主力退入醉酒灣防線。",
+      "Forward elements of the Punjab Regiment and Royal Engineers demolished railway bridges and laid mines along Tai Po Road and Tolo Harbour, buying vital time for the main force to man the Gin Drinkers' Line.",
+      "遲滯防禦的目標不是死拚消耗，而是用空間換取時間，讓後方防線得以完成備戰。",
+      "A delaying action trades ground for time so the main defensive line can prepare.",
+      "距此不遠的零丁洋正是南宋文天祥寫下千古名句「留取丹心照汗青」之處。",
+      "Nearby Lingdingyang inspired Wen Tianxiang's timeless Song-dynasty poem of steadfast loyalty."
+    ),
+    hk_mountbutler: E(
+      "Mount Butler & CSM John Osborn VC", "Dec 19, 1941",
+      "1941年12月19日，加拿大溫尼伯榴彈兵在畢拿山展開慘烈仰攻，軍士長約翰·奧士本以身軀撲蓋滾入戰友間的敵軍手榴彈壯烈犧牲，成為香港保衛戰唯一獲頒維多利亞十字勳章（VC）者。",
+      "During the ferocious climb up Mount Butler on Dec 19, 1941, Company Sergeant Major John Osborn of the Winnipeg Grenadiers threw himself on a Japanese grenade to save his men, earning Hong Kong's only Victoria Cross.",
+      "山地奪峰戰缺乏重火力支援時，士氣、小隊協作與無畏犧牲成為決定勝負的核心。",
+      "On steep jungle ridges stripped of armor, small-unit grit and leadership decide every yard.",
+      "詩作〈在法蘭德斯戰場〉所寫「把火炬交到你手中，請高高舉起」正是對陣亡勇士的致敬。",
+      "John McCrae's 'In Flanders Fields' echoes the enduring duty to remember those who fell."
+    ),
+    hk_repulsebay: E(
+      "Repulse Bay Hotel & Love in a Fallen City", "Dec 20, 1941",
+      "淺水灣酒店在 1941 年 12 月一度成為記者、平民與駐港軍人固守的避難所；而在華語文學史上，張愛玲以這場戰火寫成不朽名作《傾城之戀》，讓淺水灣的灰磚牆永遠留存於人們記憶之中。",
+      "Repulse Bay Hotel sheltered trapped civilians, journalists, and soldiers during fierce fighting in Dec 1941—immortalized by Eileen Chang's 1943 novella 'Love in a Fallen City'.",
+      "戰爭不僅是地圖上的推進與防禦，也深刻改寫無數普通市民與文學作品的命運。",
+      "History lives both in military maps and in the human stories literature preserves.",
+      "張愛玲寫道：「香港的陷落成全了她。但是在這不可理喻的世界裡，誰知道甚麼是因，甚麼是果？」",
+      "Eileen Chang wrote: 'Hong Kong's fall had brought her fulfillment. Yet who can tell cause from effect?'"
+    ),
+    hk_leightonhill: E(
+      "Leighton Hill & Wan Chai Urban Fight", "Dec 22, 1941",
+      "戰事後期，港島守軍依託禮頓山高地與灣仔密集唐樓阻擊日軍西進中環。翌年滯港詩人戴望舒遭日軍拘捕，於香港域多利監獄牆壁刻下感動無數華人的〈獄中題壁〉。",
+      "Defenders fought block-by-block across Leighton Hill and Wan Chai tenements to shield Central. Months later, poet Dai Wangshu scratched his immortal defiance poem onto the wall of Victoria Prison.",
+      "密集城市建築能大幅抵消進攻方的裝甲優勢，把決戰拉回步兵與工兵的巷戰節奏。",
+      "Dense urban streets neutralize enemy armor and reward agile infantry and engineer tactics.",
+      "戴望舒在獄中寫下：「如果我死在這裡，朋友啊，不要悲傷，我會永遠地生存，在你們的心上。」",
+      "Dai Wangshu's verse remains one of the most poignant Chinese wartime poems of Hong Kong."
+    ),
+    hk_bennetshill: E(
+      "Bennet's Hill & Aberdeen Reservoir", "Dec 23, 1941",
+      "當大潭與黃泥涌水塘失守後，班納山下的香港仔水塘成為港島最後的生命水源。守軍死守兩翼水域之間的中央窄堤，在斷水斷糧的邊緣苦撐至聖誕節前夕。",
+      "With eastern reservoirs lost, Aberdeen Reservoir beneath Bennet's Hill became Hong Kong Island's final water lifeline, fiercely defended along its narrow central dam until Christmas Eve.",
+      "水源與後勤往往比單一武器更決定一場圍城戰能支撐多久。",
+      "Control of water and vital utilities often decides a siege faster than battlefield firepower.",
+      "英國詩人魯伯特·布魯克的〈戰士〉常於陣亡英軍紀念儀式中被吟誦。",
+      "Rupert Brooke's 'The Soldier' evokes the devotion of young soldiers far from home."
+    ),
+    hk_lantau: E(
+      "Lantau Island & East River Column", "1943",
+      "香港淪陷期間，東江縱隊港九獨立大隊大嶼山中隊利用鳳凰山密林與漁村情報網，多次夜襲日軍梅窩哨站與海上巡邏線，是日據時期堅持武裝抗日的重要支點。",
+      "Throughout the occupation, the East River Column's Lantau detachment used Phoenix Mountain trails and local fishing boats to raid Japanese outposts at Mui Wo and Silvermine Bay.",
+      "離島與山地游擊隊憑藉地理熟稔與民眾支持，能在敵軍後方維持長期的牽制力量。",
+      "Island guerrillas armed with local knowledge can harass occupying garrisons far beyond their numbers.",
+      "詩人戴望舒 1942 年寫於日據香港的〈元日祝福〉預言：「焦土上會有新的萌芽。」",
+      "Dai Wangshu's 1942 Hong Kong poem foretold: 'Upon scorched earth, new shoots shall rise.'"
+    ),
+    hk_kaitak_1944: E(
+      "1944 Flying Tigers Raid on Victoria Harbour", "Oct 1944",
+      "1944年10月起，陳納德領導的美軍第14航空隊（飛虎隊）多次自華南基地起飛空襲香港啟德與維多利亞港船塢，癱瘓日軍修船與補給線；港九大隊更成功營救多名跳傘的盟軍飛行員。",
+      "From October 1944, Chennault's US 14th Air Force (Flying Tigers) struck Japanese docks, airfields, and shipping across Victoria Harbour, aided on the ground by local guerrillas rescuing downed pilots.",
+      "遠程空中打擊與地面敵後情報網協同作戰，是瓦解日軍海上補給鏈的利器。",
+      "Long-range air strikes paired with local resistance rescue networks severely crippled Axis logistics.",
+      "杜甫〈聞官軍收河南河北〉那股「收復河山、喜極而泣」的歡騰，正映照著抗戰轉折的盼望。",
+      "Du Fu's jubilant poem celebrates the long-awaited turning of the tide toward liberation."
+    ),
+    hk_liberation_1945: E(
+      "1945 Liberation of Hong Kong (Harcourt's Fleet)", "Aug 30, 1945",
+      "1945年8月30日，英國海軍少將夏慤率太平洋艦隊航母與掃雷艦突破南丫海峽水雷區進入維港，結束了香港長達三年零八個月的日據黑暗歲月。9月16日日軍正式簽署投降書。",
+      "On August 30, 1945, Rear-Admiral Cecil Harcourt's British Pacific Fleet swept mines through Lamma Channel and sailed into Victoria Harbour, ending three years and eight months of occupation.",
+      "即使戰局已定，入港前的掃雷與防範最後反撲依然需要萬全的護航編隊。",
+      "Even at war's end, minesweeping and vigilant fleet escorts remain vital to secure victory.",
+      "香港和平紀念日年年必誦比尼恩〈致陣亡者〉：「日落時分，旭日初昇，我們銘記他們。」",
+      "Laurence Binyon's 'For the Fallen' is recited every Remembrance Sunday in Hong Kong."
+    ),
   };
 
   window.BATTLE_EDU = EDU;

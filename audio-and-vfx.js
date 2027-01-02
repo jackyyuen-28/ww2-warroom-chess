@@ -156,7 +156,9 @@ const WW2Audio = (function() {
       if (factionKey === "china") {
         pickKey = (kind === "evac" || kind === "survive") ? "cn_river" : (battle.id === "nanjing" || battle.id === "changsha" ? "china" : "cn_fate");
       } else if (factionKey === "hk") {
-        pickKey = (battle.id === "hk_east_river") ? "china" : ((battle.id === "hk_stanley" || battle.id === "hk_aberdeen") ? "uk_march" : "hk");
+        pickKey = (battle.id === "hk_east_river" || battle.id === "hk_lantau") ? "china"
+          : (battle.id === "hk_kaitak_1944" ? "us_march"
+          : ((battle.id === "hk_stanley" || battle.id === "hk_aberdeen" || battle.id === "hk_cicala" || battle.id === "hk_liberation_1945") ? "uk_march" : "hk"));
       } else if (factionKey === "ussr") {
         pickKey = (kind === "destroy" || kind === "zone") && !isEvacOrSurvive ? "ussr_folk" : "ussr";
       } else if (factionKey === "us") {

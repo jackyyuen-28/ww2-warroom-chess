@@ -82,12 +82,13 @@
     dambusters: "night_raid", seelow: "night_raid", savo: "night_raid", northcape: "night_raid",
     matapan: "night_raid", xifengkou: "night_raid", xinkou: "night_raid", taranto: "night_raid",
     hk_gindrinkers: "night_raid", hk_wongnaichung: "night_raid", stnazaires: "night_raid",
-    hk_shingmun: "night_raid", hk_east_river: "night_raid",
+    hk_shingmun: "night_raid", hk_east_river: "night_raid", hk_lantau: "night_raid",
     hundredreg: "night_raid",
     /* Tidal & Ice */
     leningrad: "tidal_ice", tarawa: "tidal_ice", jiangqiao: "tidal_ice", dunkirk: "tidal_ice",
     iwojima: "tidal_ice", peleliu: "tidal_ice", kwajalein: "tidal_ice", saipan: "tidal_ice",
-    okinawa: "tidal_ice", hk_kowloon: "tidal_ice", hk_aberdeen: "tidal_ice", husky: "tidal_ice", salerno: "tidal_ice",
+    okinawa: "tidal_ice", hk_kowloon: "tidal_ice", hk_aberdeen: "tidal_ice", hk_liberation_1945: "tidal_ice",
+    husky: "tidal_ice", salerno: "tidal_ice",
     anzio: "tidal_ice", dragoon: "tidal_ice", torch: "tidal_ice", dieppe: "tidal_ice",
     /* Supply Cut & Encirclement */
     uranus: "supply_cut", bagration: "supply_cut", falaise: "supply_cut", korsun: "supply_cut",
@@ -222,6 +223,26 @@
       zh: "⚡ 史實轉折：西貢漁村聯絡點點亮暗號燈火，東江縱隊秘密渡海路線暢通（+25 CP 與掩護）！",
       en: "Historical Twist: Sai Kung village beacons glow — the East River Column sea escape route is clear (+25 CP & cover)!",
     },
+    hk_cicala: {
+      turn: 4, type: "cp_and_cover", cp: 30, cover: 2,
+      zh: "⚡ 史實轉折：蟬號巡江艦主砲連發精準命中青山公路日軍縱隊，「知更鳥號」火力全開（+30 CP 與掩護）！",
+      en: "Historical Twist: HMS Cicala's 6-inch shells hammer the Castle Peak Road column alongside HMS Robin (+30 CP & cover)!",
+    },
+    hk_repulsebay: {
+      turn: 4, type: "cp_and_cover", cp: 30, cover: 2,
+      zh: "⚡ 傾城之牆：砲火驟歇，淺水灣酒店灰磚牆下避過彈雨，守軍趁隙護送受困平民轉進（+30 CP 與 2 回合掩護）！",
+      en: "Love in a Fallen City: Guns briefly hush along Repulse Bay Hotel's brick wall as civilians slip out (+30 CP & 2-turn cover)!",
+    },
+    hk_mountbutler: {
+      turn: 4, type: "cp_and_cover", cp: 30, cover: 2,
+      zh: "⚡ 史實轉折：奧士本軍士長捨身撲向手榴彈，全體溫尼伯榴彈兵含淚死戰高地（+30 CP 與掩護）！",
+      en: "Historical Twist: CSM Osborn's VC sacrifice rallies the Winnipeg Grenadiers on Mount Butler (+30 CP & cover)!",
+    },
+    hk_liberation_1945: {
+      turn: 4, type: "cp_and_cover", cp: 35, cover: 2,
+      zh: "⚡ 史實轉折：英國太平洋艦隊掃除南丫海峽水雷，維港市民揮舞旗幟迎接香港重光（+35 CP 與掩護）！",
+      en: "Historical Twist: Mines cleared through Lamma Channel — liberation awaits in Victoria Harbour (+35 CP & cover)!",
+    },
   };
 
   /* Helper for reusable win checks */
@@ -304,6 +325,15 @@
         for (const [r, c] of coords) if (st.board[r] && st.board[r][c] && st.board[r][c].side === "player") held++;
         if (held >= need) return { result: "win", reason: `${labelTxt}：已成功奪取 ${held}/${coords.length} 處核心目標！` };
         if (st.playerTurns >= st.battle.turnLimit) return { result: "lose", reason: `超過 ${st.battle.turnLimit} 回合，未能攻佔足夠目標據點。` };
+        return null;
+      },
+    };
+  }
+  function makeDestroy(turnLimit, loseMsg) {
+    return {
+      aiEval(st) { return -st.playerTurns * 3; },
+      endCheck(st) {
+        if (st.playerTurns >= turnLimit) return { result: "lose", reason: loseMsg };
         return null;
       },
     };
@@ -985,6 +1015,650 @@
         },
       };
     })(),
+
+    /* 131. HMS Cicala in Rambler Channel (Dec 10, 1941) */
+    hk_cicala: (function() {
+      const ht = makeHunt(["artillery", "tank", "bomber"], "蟬號巡江艦與知更鳥號清掃藍巴勒海峽兩岸日軍火力，重創青山公路縱隊！");
+      return {
+        id: "hk_cicala",
+        name: "香港保衛戰 · 蟬號藍巴勒海峽清剿戰",
+        nameEn: "HMS CICALA · Rambler Channel Sweep",
+        year: 1941,
+        location: "香港 · 藍巴勒海峽與青山公路 (Rambler Channel, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "皇家海軍內河砲艦「蟬號」與「知更鳥號」",
+        aiSide: "日軍第38師團青山公路砲兵與空軍",
+        difficulty: 3,
+        diffText: "★★★☆☆ 狹長海峽砲艦掃蕩 —— 操控傳奇內河砲艦「蟬號」沿藍巴勒海峽機動，岸轟青山公路日軍重砲與戰車，並擊退俯衝轟炸機！",
+        theme: "hk",
+        kind: "hunt",
+        cols: 8, rows: 10,
+        terrain: [
+          "m.~~~.h=",
+          "m.~~~.=.",
+          ".~~~~.=m",
+          ".~r~~.h.",
+          "m.~~~.=.",
+          ".~~r~.=h",
+          "m.~~~.c.",
+          ".~~~~.=.",
+          "m.~~~.c.",
+          ".~~~~.=.",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: false,
+        pieces: {
+          player: [
+            P("flagship", 7, 2), P("cruiser", 6, 3), P("destroyer", 5, 1),
+            P("mtb", 4, 2), P("mtb", 4, 4),
+            P("infantry", 6, 1), P("infantry", 5, 5), P("mortar", 7, 5),
+          ],
+          ai: [
+            P("hq", 0, 7), P("artillery", 1, 6), P("artillery", 2, 6), P("tank", 4, 6),
+            P("bomber", 0, 3), P("bomber", 0, 4),
+            P("commando", 1, 7), P("commando", 2, 7),
+            P("infantry", 3, 6), P("infantry", 2, 5), P("infantry", 3, 5),
+          ],
+        },
+        track: [
+          { label: "青山公路日軍重砲/戰車/轟炸機", side: "ai", types: ["artillery", "tank", "bomber"], total: 5, zeroGood: true },
+          { label: "皇家海軍海峽分隊", side: "player", types: ["flagship", "cruiser", "destroyer", "mtb"], total: 5 },
+        ],
+        turnLimit: 16,
+        briefing: "1941年12月10日，英國皇家海軍昆蟲級內河砲艦「蟬號」（HMS Cicala）在何顯理少校指揮下，與姊妹艦「知更鳥號」冒著日機俯衝轟炸駛入藍巴勒海峽！艦上兩門 6 吋主砲沿著窄長水道橫掃青山公路日軍行軍縱隊與砲陣地，堪稱香港海戰最英勇的傳奇。",
+        objectiveText: "在 16 回合內清掃青山公路與海峽上空全部 5 支日軍重砲、戰車與轟炸機；或攻陷敵軍前進指揮所。",
+        loseText: "蟬號旗艦遭擊沉，或超過 16 回合未能清剿目標。",
+        terrainNote: "8×10 縱長海峽棋盤！善用暗礁(r)遮蔽與魚雷艇(mtb)日字機動，配合「蟬號」與「知更鳥號」的強大直線／斜線艦炮火力橫掃東岸公路。",
+        forcesText: {
+          player: "蟬號旗艦 · 知更鳥號重巡 · 驅逐艦×1 · 魚雷快艇×2 · 迫擊炮×1 · 步兵×2",
+          ai: "重砲×2 · 戰車×1 · 轟炸機×2 · 突擊隊×2 · 步兵×3 · 指揮所",
+        },
+        aiEval: ht.aiEval, endCheck: ht.endCheck,
+        history: "蟬號在香港保衛戰期間多次重創青山公路日軍，其艇員英勇抵抗數十架日機空襲直至 12 月 21 日於鴨脷洲外海遭擊沉，至今仍受香港海戰史研究者敬仰。",
+        resultText: {
+          win: "蟬號主砲的怒吼迴盪整個藍巴勒海峽！日軍青山公路砲兵與空襲編隊遭徹底清剿！",
+          lose: "藍巴勒海峽遭敵軍轟炸封鎖……善用魚雷艇牽制敵機並以艦炮精準點殺公路重砲！",
+        },
+      };
+    })(),
+
+    /* 132. Kai Tak Airfield First-Day Raid (Dec 8, 1941) */
+    hk_kaitak: (function() {
+      const ht = makeHunt(["fighter", "bomber"], "啟德防空網與孤鷹戰機成功擊退日軍首日空襲編隊！");
+      return {
+        id: "hk_kaitak",
+        name: "香港保衛戰 · 啟德機場空襲與孤鷹迎擊",
+        nameEn: "KAI TAK AIRFIELD · First-Day Air Raid",
+        year: 1941,
+        location: "香港 · 啟德機場與九龍灣 (Kai Tak, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "啟德皇家空軍與防空砲兵",
+        aiSide: "日軍第23軍航空隊奇襲編隊",
+        difficulty: 3,
+        diffText: "★★★☆☆ 橫向跑道防空戰 —— 1941 年 12 月 8 日清晨 8 時，日軍戰機突襲啟德！以僅存戰機與防空砲迎擊全部 5 架敵機。",
+        theme: "hk",
+        kind: "hunt",
+        cols: 11, rows: 8,
+        terrain: [
+          "m.f..H..f.m",
+          ".c..aaa..c.",
+          "..aaaaaaa..",
+          "..aaaaaaa..",
+          ".p..c.c..p.",
+          "~~~~~~~~~~~",
+          "~~r~~~~~r~~",
+          "~~~~~~~~~~~",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 4, 5), P("fighter", 3, 4), P("fighter", 3, 6), P("bomber", 3, 3),
+            P("artillery", 4, 0), P("artillery", 4, 10), P("mortar", 4, 3),
+            P("infantry", 2, 1), P("infantry", 2, 9), P("infantry", 4, 4), P("infantry", 4, 6),
+          ],
+          ai: [
+            P("hq", 0, 5), P("fighter", 0, 2), P("fighter", 0, 8),
+            P("bomber", 0, 1), P("bomber", 0, 3), P("bomber", 0, 7),
+            P("commando", 1, 3), P("infantry", 1, 7), P("infantry", 1, 8),
+          ],
+        },
+        track: [
+          { label: "日軍空襲機隊", side: "ai", types: ["fighter", "bomber"], total: 5, zeroGood: true },
+          { label: "啟德護場防空兵", side: "player", types: ["fighter", "bomber", "artillery"], total: 5 },
+        ],
+        turnLimit: 14,
+        briefing: "1941年12月8日清晨 8 時，珍珠港遭襲後數小時，日軍航空隊自廣州飛臨獅子山下突襲啟德機場！當時香港僅有極少數老舊雙翼機與零星防空高射砲，守軍依然誓死升空迎敵。",
+        objectiveText: "在 14 回合內擊落全部 5 架日軍戰機與轟炸機；或攻克敵軍前進指揮部。",
+        loseText: "啟德指揮站失守，或超過 14 回合仍未肅清敵機。",
+        terrainNote: "11×7 寬幅橫向機場！戰機與轟炸機可沿開闊跑道高速升空攔截，兩翼防空重砲封鎖低空滲透。",
+        forcesText: {
+          player: "戰機×2 · 轟炸機×1 · 防空重砲×2 · 迫擊炮×1 · 步兵×4 · 指揮站",
+          ai: "戰機×2 · 轟炸機×3 · 突擊隊×1 · 步兵×2 · 指揮所",
+        },
+        aiEval: ht.aiEval, endCheck: ht.endCheck,
+        history: "開戰首日日軍空襲摧毀了啟德機場多數民航與皇家空軍機體，使香港守軍在整個十八天保衛戰中完全喪失制空權。",
+        resultText: {
+          win: "啟德孤鷹守住了九龍灣領空！日軍第一波奇襲編隊全數覆沒！",
+          lose: "啟德跑道淪陷於烈火……優先使用戰機斜線截擊與防空砲交叉封鎖！",
+        },
+      };
+    })(),
+
+    /* 133. Tai Po Road & Tolo Harbour Ambush (Dec 8, 1941) */
+    hk_taipo: (function() {
+      const cp = makeCapture([[2, 3], [2, 7]], 2, "大埔公路阻擊");
+      return {
+        id: "hk_taipo",
+        name: "香港保衛戰 · 大埔道與吐露港伏擊戰",
+        nameEn: "TAI PO ROAD · Tolo Harbour Funnel",
+        year: 1941,
+        location: "香港 · 大埔公路與九廣鐵路 (Tai Po Road, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "旁遮普營與裝甲偵察車連",
+        aiSide: "日軍第38師團先鋒縱隊",
+        difficulty: 3,
+        diffText: "★★★☆☆ 山海漏斗反擊奪點 —— 趁日軍先鋒沿九廣鐵路與大埔公路南下，切入側翼奪回 2 處關鍵隘口 (F)！",
+        theme: "hk",
+        kind: "zone",
+        cols: 10, rows: 8,
+        terrain: [
+          "m.f..=..~~",
+          ".m.x.=.r~~",
+          "f..F.=.F~~",
+          ".m.=.=.m~~",
+          "f..=.x.=~~",
+          ".f.=.=.f~~",
+          "..c.=Hc.~~",
+          "m.m..m..~~",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 5), P("tank", 5, 3), P("artillery", 6, 4),
+            P("mortar", 5, 2), P("mortar", 5, 6),
+            P("engineer", 4, 5), P("engineer", 4, 4), P("commando", 5, 4),
+            P("infantry", 4, 2), P("infantry", 4, 3), P("infantry", 5, 5), P("infantry", 4, 6),
+          ],
+          ai: [
+            P("hq", 0, 5), P("tank", 1, 5), P("tank", 2, 5), P("artillery", 0, 4),
+            P("commando", 1, 2), P("commando", 1, 6),
+            P("infantry", 2, 1), P("infantry", 2, 2), P("infantry", 2, 4), P("infantry", 2, 6), P("infantry", 3, 4),
+          ],
+        },
+        zones: cp.zones,
+        track: [
+          { label: "大埔隘口據點", side: "ai", types: ["tank", "infantry"], total: 7, zeroGood: true },
+          { label: "伏擊工步主力", side: "player", types: ["engineer", "commando", "infantry"], total: 7 },
+        ],
+        turnLimit: 16,
+        briefing: "日軍渡過深圳河後兵分兩路沿大埔公路與九廣鐵路南下。旁遮普營與工兵爆破隊在吐露港畔的狹長山海走廊炸毀鐵橋、布設地雷，務求遲滯敵軍主力推進速度。",
+        objectiveText: "在 16 回合內奪回大埔公路兩處關鍵隘口據點 (F)；或攻克敵軍前進指揮部。",
+        loseText: "指揮部失守，或超過 16 回合仍未能控制 2 處據點。",
+        terrainNote: "西側大帽山密林(m/f)與東側吐露港(~)形成狹窄漏斗，善用工兵排雷開路並切斷日軍補給線！",
+        forcesText: {
+          player: "偵察戰車×1 · 重砲×1 · 迫擊炮×2 · 工兵×2 · 突擊隊×1 · 步兵×4 · 指揮部",
+          ai: "戰車×2 · 重砲×1 · 突擊隊×2 · 步兵×5 · 指揮所",
+        },
+        aiEval: cp.aiEval, endCheck: cp.endCheck,
+        history: "新界阻擊戰雖難以阻擋日軍優勢兵力，卻成功掩護了駐港主力按計畫完成爆破並有序撤入醉酒灣防線。",
+        resultText: {
+          win: "旁遮普營與工兵成功封鎖大埔公路與鐵路走廊，吐露港防線穩如磐石！",
+          lose: "日軍突破山海走廊……記得優先用工兵清除地雷(x)並以側翼包圍切斷敵軍補給！",
+        },
+      };
+    })(),
+
+    /* 134. Mount Butler & CSM Osborn VC (Dec 19, 1941) */
+    hk_mountbutler: (function() {
+      const cp = makeCapture([[3, 1], [3, 4], [3, 7]], 2, "畢拿山高地反攻");
+      return {
+        id: "hk_mountbutler",
+        name: "香港保衛戰 · 畢拿山反攻與奧士本勳章",
+        nameEn: "MOUNT BUTLER · CSM Osborn VC",
+        year: 1941,
+        location: "香港 · 畢拿山主峰 (Mount Butler, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "加拿大溫尼伯榴彈兵（奧士本軍士長）",
+        aiSide: "日軍第228聯隊山脊守軍",
+        difficulty: 4,
+        diffText: "★★★★☆ 純步兵同心高地戰 —— 全圖無坦克！率奧士本軍士長與溫尼伯榴彈兵仰攻畢拿山奪取 3 座山峰中的至少 2 座。",
+        theme: "hk",
+        kind: "zone",
+        cols: 9, rows: 9,
+        terrain: [
+          "m.f.H.f.m",
+          ".m.t.t.m.",
+          "f.m.B.m.f",
+          ".F.fFf.F.",
+          "m.t.m.t.m",
+          ".f.m.m.f.",
+          "f.t...t.f",
+          ".m.cHc.m.",
+          "m.f...f.m",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 7, 4), P("commando", 5, 2), P("commando", 5, 4), P("commando", 5, 6),
+            P("engineer", 6, 2), P("engineer", 6, 6), P("mortar", 6, 3), P("mortar", 6, 5),
+            P("infantry", 5, 1), P("infantry", 5, 3), P("infantry", 5, 5), P("infantry", 5, 7), P("infantry", 6, 4),
+          ],
+          ai: [
+            P("hq", 0, 4), P("commando", 1, 2), P("commando", 1, 6), P("partisan", 1, 4), P("partisan", 2, 4),
+            P("mortar", 1, 3), P("mortar", 1, 5),
+            P("infantry", 2, 1), P("infantry", 2, 3), P("infantry", 2, 5), P("infantry", 2, 7), P("infantry", 3, 3),
+          ],
+        },
+        zones: cp.zones,
+        track: [
+          { label: "畢拿山日軍高地部隊", side: "ai", types: ["commando", "partisan", "infantry"], total: 9, zeroGood: true },
+          { label: "溫尼伯榴彈兵突擊隊", side: "player", types: ["commando", "engineer", "infantry"], total: 10 },
+        ],
+        turnLimit: 16,
+        briefing: "1941年12月19日，加拿大溫尼伯榴彈兵 A 連在畢拿山與日軍展開驚天地泣鬼神的近身肉搏。軍士長約翰·奧士本（John Osborn）在敵軍手榴彈滾入戰友身邊的剎那，奮不顧身以身體撲蓋炸彈壯烈犧牲，成為香港保衛戰唯一獲頒維多利亞十字勳章的英雄！",
+        objectiveText: "在 16 回合內奪下畢拿山 3 處山脊據點 (F) 中的至少 2 處；或攻陷敵方山頂指揮所。",
+        loseText: "我方指揮部失守，或超過 16 回合未能奪下 2 處山脊據點。",
+        terrainNote: "9×9 同心圓山地迷陣！全圖無重裝甲，全憑突擊隊跳躍、工兵破壘與迫擊炮曲射火力逐嶺奪峰。",
+        forcesText: {
+          player: "突擊隊×3 · 工兵×2 · 迫擊炮×2 · 步兵×5 · 指揮部",
+          ai: "突擊隊×2 · 滲透兵×2 · 迫擊炮×2 · 步兵×5 · 指揮所",
+        },
+        aiEval: cp.aiEval, endCheck: cp.endCheck,
+        history: "奧士本的英勇事蹟被銘刻於香港公園紀念碑與加拿大國家戰爭紀念館，至今仍象徵著跨國軍人守護香港的無畏精神。",
+        resultText: {
+          win: "溫尼伯榴彈兵奪回了畢拿山脊！奧士本軍士長的勇氣化作港島上空永不熄滅的火炬！",
+          lose: "山脊火力太猛……善用突擊隊與工兵從兩翼繞過中央碉堡，配合迫擊炮覆蓋壓制！",
+        },
+      };
+    })(),
+
+    /* 135. Repulse Bay Hotel & Eileen Chang's Love in a Fallen City (Dec 20, 1941) */
+    hk_repulsebay: (function() {
+      const ev = makeEvac(
+        0, 3, ["infantry"], "淺水灣平民護送",
+        "淺水灣酒店受困平民與傷員在砲火中順利沿淺水灣道突圍轉往赤柱！傾城之戀，化險為夷！",
+        "未能護送至少 3 支平民護衛隊突破封鎖抵達北側撤離道路！"
+      );
+      return {
+        id: "hk_repulsebay",
+        name: "香港保衛戰 · 淺水灣酒店突圍（傾城之戀）",
+        nameEn: "REPULSE BAY HOTEL · Love in a Fallen City",
+        year: 1941,
+        location: "香港 · 淺水灣酒店 (Repulse Bay Hotel, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "淺水灣守軍與平民護衛隊",
+        aiSide: "日軍南區包圍聯隊",
+        difficulty: 3,
+        diffText: "★★★☆☆ 文學名場景突圍戰 —— 砲火震撼張愛玲《傾城之戀》中的淺水灣酒店！死守灰磚牆掩護至少 3 支隊伍突出重圍。",
+        theme: "hk",
+        kind: "evac",
+        cols: 10, rows: 8,
+        terrain: [
+          "m..===..mm",
+          ".f..=..f.m",
+          "m.c.=.c.m.",
+          ".h.u.u.h..",
+          "h.B.=.B.h.",
+          ".c.h.h.c..",
+          "bb.bHb.bbb",
+          "~~~~~~~~~~",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 4), P("commando", 5, 2), P("commando", 5, 7),
+            P("engineer", 5, 3), P("engineer", 5, 6), P("mortar", 6, 2), P("mortar", 6, 7),
+            P("infantry", 5, 1), P("infantry", 5, 4), P("infantry", 5, 5), P("infantry", 5, 8), P("infantry", 6, 3),
+          ],
+          ai: [
+            P("hq", 0, 5), P("artillery", 0, 4), P("mortar", 1, 3),
+            P("commando", 1, 6), P("commando", 2, 2),
+            P("infantry", 2, 1), P("infantry", 2, 3), P("infantry", 2, 5), P("infantry", 2, 7), P("infantry", 3, 2),
+          ],
+        },
+        zones: ev.zones,
+        track: [
+          { label: "平民護衛隊(待撤步兵)", side: "player", types: ["infantry"], total: 5 },
+          { label: "日軍南區包圍兵", side: "ai", types: ["artillery", "commando", "infantry"], total: 8, zeroGood: true },
+        ],
+        turnLimit: 18,
+        briefing: "1941年12月，淺水灣酒店一度被數十名外國記者、平民與駐港軍人死守。而在文學記憶裡，這場炮火更成就了張愛玲《傾城之戀》中白流蘇與范柳原在灰磚牆下的一段驚世情緣——整座城市的傾覆，成了兩人相依為命的見證。",
+        objectiveText: "在 18 回合內，護送至少 3 支平民護衛步兵穿過淺水灣酒店街區抵達最北側第 1 列撤離公路；或攻克敵軍前進指揮部。",
+        loseText: "海濱臨時指揮所失守、存活步兵不足 3 支，或超過 18 回合。",
+        terrainNote: "本戰專屬【破牆巷戰】：步兵與工兵可斜向穿越酒店房屋(h)／廢墟(u)／城區(c)掩護推進！第 4 回合觸發「傾城之牆」砲火驟歇事件。",
+        forcesText: {
+          player: "突擊隊×2 · 工兵×2 · 迫擊炮×2 · 平民護衛步兵×5 · 指揮部",
+          ai: "重砲×1 · 迫擊炮×1 · 突擊隊×2 · 步兵×5 · 指揮所",
+        },
+        aiEval: ev.aiEval, endCheck: ev.endCheck,
+        history: "張愛玲 1943 年寫就《傾城之戀》，以淺水灣酒店為舞臺寫下「在這不可理喻的世界裡，誰知道甚麼是因，甚麼是果？」。史實上酒店守軍堅持至彈盡糧絕，掩護多名平民安全撤向赤柱。",
+        resultText: {
+          win: "「香港的陷落成全了她。」淺水灣酒店的灰磚牆與守軍的勇氣，護送人們走出了漫天烽煙！",
+          lose: "淺水灣道遭封鎖……善用【破牆巷戰】斜向穿屋繞開砲火，保護護衛步兵向北突圍！",
+        },
+      };
+    })(),
+
+    /* 136. Leighton Hill & Wan Chai Street Fighting (Dec 22, 1941) */
+    hk_leightonhill: (function() {
+      const sv = makeSurvive([[4, 2], [4, 6]], "守軍憑藉灣仔唐樓與禮頓山碉堡死守 14 回合，成功護住中環門戶！", "禮頓山與灣仔雙陣地 (F) 失守，中環最後防線門戶洞開！");
+      return {
+        id: "hk_leightonhill",
+        name: "香港保衛戰 · 禮頓山與灣仔唐樓巷戰",
+        nameEn: "LEIGHTON HILL · Wan Chai Street Fight",
+        year: 1941,
+        location: "香港 · 禮頓山與灣仔 (Leighton Hill & Wan Chai, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "米德爾塞克斯機槍營與港島守軍",
+        aiSide: "日軍港島西進主力",
+        difficulty: 3,
+        diffText: "★★★☆☆ 密集唐樓巷戰死守 —— 在高密度灣仔唐樓、廢墟與電車路之間死守 14 回合，捍衛中環最後門戶。",
+        theme: "hk",
+        kind: "survive",
+        cols: 9, rows: 8,
+        terrain: [
+          "c.h.H.h.c",
+          ".h.u=u.h.",
+          "h.c.=.c.h",
+          ".u.B=B.u.",
+          "h.F.=.F.h",
+          ".c.h=h.c.",
+          "..c.H.c..",
+          "h.h...h.h",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 4), P("tank", 5, 4), P("mortar", 5, 2), P("mortar", 5, 6),
+            P("engineer", 4, 3), P("engineer", 4, 5), P("commando", 4, 1), P("commando", 4, 7),
+            P("infantry", 4, 2), P("infantry", 4, 4), P("infantry", 4, 6), P("infantry", 5, 3),
+          ],
+          ai: [
+            P("hq", 0, 4), P("tank", 1, 4), P("tank", 2, 4), P("artillery", 0, 0),
+            P("commando", 1, 2), P("commando", 1, 6),
+            P("infantry", 2, 1), P("infantry", 2, 2), P("infantry", 2, 3), P("infantry", 2, 5), P("infantry", 2, 6),
+          ],
+        },
+        zones: sv.zones,
+        track: [
+          { label: "日軍西進裝甲隊", side: "ai", types: ["tank", "artillery"], total: 3, zeroGood: true },
+          { label: "灣仔巷戰守軍", side: "player", types: ["tank", "engineer", "commando", "infantry"], total: 9 },
+        ],
+        turnLimit: 14,
+        briefing: "1941年12月22日，戰火燒進灣仔與禮頓山。詩人戴望舒翌年在香港域多利監獄寫下《獄中題壁》，記錄了這座島嶼在鋼鐵與血火中不屈的尊嚴。守軍在密集唐樓與廢墟街壘間寸土必爭！",
+        objectiveText: "堅守禮頓山與灣仔雙陣地 (F) 滿 14 回合；或擊毀全部敵軍裝甲與重砲；或攻陷敵方指揮部。",
+        loseText: "雙陣地同時淪陷，或指揮部失守。",
+        terrainNote: "9×8 高密度港島唐樓格狀街區！善用【破牆巷戰】斜向穿越民宅(h)與廢墟(u)，側襲沿中央大道推進的日軍戰車。",
+        forcesText: {
+          player: "裝甲偵察車×1 · 迫擊炮×2 · 工兵×2 · 突擊隊×2 · 步兵×4 · 指揮部",
+          ai: "戰車×2 · 重砲×1 · 突擊隊×2 · 步兵×5 · 指揮所",
+        },
+        aiEval: sv.aiEval, endCheck: sv.endCheck,
+        history: "禮頓山是香港保衛戰後期中環門戶最關鍵的天然屏障，日軍多次強攻均付出慘重傷亡。",
+        resultText: {
+          win: "「我會永遠地生存，在你們的心上。」守軍穩穩扼守禮頓山與灣仔街壘！",
+          lose: "灣仔防線遭到突破……善用中央大道兩側碉堡與破牆步兵夾擊敵軍坦克！",
+        },
+      };
+    })(),
+
+    /* 137. Bennet's Hill & Aberdeen Reservoir Dam (Dec 23, 1941) */
+    hk_bennetshill: (function() {
+      const sv = makeSurvive([[4, 3], [4, 6]], "守軍死守班納山與香港仔水塘雙堤 14 回合，保住港島最後飲水命脈！", "香港仔水塘雙堤陣地 (F) 全面失守，港島徹底斷水！");
+      return {
+        id: "hk_bennetshill",
+        name: "香港保衛戰 · 班納山與香港仔水塘死守戰",
+        nameEn: "BENNET'S HILL · Aberdeen Reservoir Dam",
+        year: 1941,
+        location: "香港 · 班納山與香港仔水塘 (Bennet's Hill, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "皇家蘇格蘭與香港義勇軍混編守軍",
+        aiSide: "日軍南區突破部隊",
+        difficulty: 3,
+        diffText: "★★★☆☆ 雙水塘咽喉守衛 —— 兩翼水塘(~)迫使敵軍只能擠過中央窄堤！死守 14 回合保住港島最後水源。",
+        theme: "hk",
+        kind: "survive",
+        cols: 10, rows: 8,
+        terrain: [
+          "~~.mH=m.~~",
+          "~~~.===~~~",
+          "~~~f=f.~~~",
+          "~~m.B.m.~~",
+          ".m.F==F.m.",
+          ".f.t..t.f.",
+          "..c.H.c...",
+          "m..m..m..m",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 4), P("artillery", 6, 5), P("mortar", 5, 2), P("mortar", 5, 7),
+            P("engineer", 4, 3), P("engineer", 4, 6), P("commando", 4, 2),
+            P("infantry", 4, 4), P("infantry", 4, 5), P("infantry", 5, 3), P("infantry", 5, 6), P("infantry", 5, 4),
+          ],
+          ai: [
+            P("hq", 0, 4), P("tank", 1, 4), P("artillery", 1, 5), P("artillery", 1, 6),
+            P("commando", 2, 3), P("commando", 2, 5),
+            P("infantry", 2, 4), P("infantry", 2, 6), P("infantry", 3, 3), P("infantry", 3, 5), P("infantry", 3, 7),
+          ],
+        },
+        zones: sv.zones,
+        track: [
+          { label: "日軍裝甲與重砲", side: "ai", types: ["tank", "artillery"], total: 3, zeroGood: true },
+          { label: "水塘守堤部隊", side: "player", types: ["engineer", "mortar", "infantry"], total: 9 },
+        ],
+        turnLimit: 14,
+        briefing: "戰役最後數日，港島大潭與黃泥涌水塘相繼失守，全港百萬軍民僅靠班納山下的香港仔水塘維持最後飲水供應。守軍在無水無援的絕境下依託水塘大壩展開殊死阻擊。",
+        objectiveText: "堅守水塘雙堤據點 (F) 滿 14 回合；或擊毀敵軍裝甲與重砲；或攻陷敵方指揮部。",
+        loseText: "水塘雙堤同時失守，或指揮部被突破。",
+        terrainNote: "兩翼廣闊水塘水域(~)形成極窄中央堤壩咽喉！只要牢牢卡住中央碉堡(B)與堤壩(==)，敵軍裝甲根本無處展伸。",
+        forcesText: {
+          player: "重砲×1 · 迫擊炮×2 · 工兵×2 · 突擊隊×1 · 步兵×5 · 指揮部",
+          ai: "戰車×1 · 重砲×2 · 突擊隊×2 · 步兵×5 · 指揮所",
+        },
+        aiEval: sv.aiEval, endCheck: sv.endCheck,
+        history: "水源斷絕與彈藥耗盡最終迫使香港總督楊慕琦於 1941 年 12 月 25 日聖誕節宣布無條件投降。",
+        resultText: {
+          win: "香港仔水塘大壩屹立不倒！守軍奇蹟般守護了這座城市的生命泉源！",
+          lose: "班納山防線遭強行突破……優先以工兵卡住碉堡並封鎖中央堤壩通道！",
+        },
+      };
+    })(),
+
+    /* 138. Lantau Island Silvermine Bay Guerrilla Night Raid (1943) */
+    hk_lantau: (function() {
+      const ds = makeDestroy(18, "超過 18 回合仍未攻克梅窩日軍哨站，游擊隊被迫退入大嶼山深處。");
+      return {
+        id: "hk_lantau",
+        name: "香港抗戰 · 大嶼山銀礦灣游擊夜襲",
+        nameEn: "LANTAU ISLAND · Mui Wo Guerrilla Raid",
+        year: 1943,
+        location: "香港 · 大嶼山銀礦灣與梅窩 (Lantau, Hong Kong)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "東江縱隊港九大隊大嶼山中隊",
+        aiSide: "日軍梅窩憲兵隊與海上哨艇",
+        difficulty: 2,
+        diffText: "★★☆☆☆ 離島雙棲主動進攻 —— 港戰少見的「我方反攻關」！乘夜色率大嶼山游擊隊與漁民快艇奇襲梅窩日軍據點！",
+        theme: "hk",
+        kind: "destroy",
+        cols: 10, rows: 9,
+        terrain: [
+          "~~~~~~~~~~",
+          "~r~bBBb~r~",
+          "~~~.HH.~~~",
+          "~~b.ff.b~~",
+          "~r.mffm.r~",
+          "~~f.mm.f~~",
+          "~~b.ff.b~~",
+          "~r~~~~~~r~",
+          "~~~.~~.~~~",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 4), P("partisan", 5, 2), P("partisan", 5, 4), P("partisan", 5, 5), P("partisan", 5, 7),
+            P("commando", 6, 2), P("commando", 6, 7), P("engineer", 6, 5),
+            P("mtb", 7, 2), P("mtb", 7, 7), P("infantry", 6, 3), P("infantry", 6, 6),
+          ],
+          ai: [
+            P("hq", 2, 4), P("artillery", 1, 3), P("mtb", 1, 0), P("mtb", 1, 9),
+            P("commando", 2, 3), P("infantry", 2, 5), P("infantry", 3, 4), P("infantry", 3, 5), P("infantry", 3, 2),
+          ],
+        },
+        track: [
+          { label: "梅窩日軍守備隊", side: "ai", types: ["artillery", "mtb", "commando", "infantry"], total: 8, zeroGood: true },
+          { label: "大嶼山游擊中隊", side: "player", types: ["partisan", "commando", "mtb"], total: 8 },
+        ],
+        turnLimit: 18,
+        briefing: "日據時期，東江縱隊港九獨立大隊大嶼山中隊依托鳳凰山密林與銀礦灣漁民接應，多次夜襲日軍梅窩哨站與海運補給線，讓這座離島始終飄揚著抗日烽火。",
+        objectiveText: "在 18 回合內主動反攻，攻陷／將死日軍梅窩憲兵指揮所 (H)！",
+        loseText: "游擊指揮點失守，或超過 18 回合。",
+        terrainNote: "10×9 離島山海雙棲戰場！兩翼暗礁漁艇(mtb)與山地游擊隊(partisan)皆走日字，可立體穿插直取敵軍司令部。",
+        forcesText: {
+          player: "游擊隊×4 · 突擊隊×2 · 漁民快艇×2 · 工兵×1 · 步兵×2 · 指揮點",
+          ai: "海岸砲×1 · 巡邏艇×2 · 突擊隊×1 · 步兵×4 · 憲兵指揮所",
+        },
+        aiEval: ds.aiEval, endCheck: ds.endCheck,
+        history: "抗戰勝利前夕，銀礦灣村落曾遭日軍慘烈報復（銀礦灣事件），大嶼山居民的犠牲永遠銘刻在香港抗戰史上。",
+        resultText: {
+          win: "大嶼山游擊中隊一舉端掉日軍梅窩哨站！銀礦灣夜色中傳來勝利的歡呼！",
+          lose: "梅窩據點防禦嚴密……善用游擊隊與快艇雙翼夾擊並配合夜戰奇襲突破！",
+        },
+      };
+    })(),
+
+    /* 139. 1944 US 14th Air Force Raid on Victoria Harbour Dockyards */
+    hk_kaitak_1944: (function() {
+      const ht = makeHunt(["cruiser", "destroyer", "transport"], "第14航空隊飛虎戰機與 B-25 徹底摧毀維港日軍船塢與運輸艦隊！");
+      return {
+        id: "hk_kaitak_1944",
+        name: "香港抗戰 · 1944 飛虎隊空襲維港船塢",
+        nameEn: "1944 VICTORIA HARBOUR · Flying Tigers Raid",
+        year: 1944,
+        location: "香港 · 維多利亞港與太古／紅磡船塢 (Victoria Harbour, 1944)",
+        flagP: "🇺🇸", flagA: "🇯🇵",
+        playerSide: "美軍第14航空隊（飛虎隊）與港九游擊隊",
+        aiSide: "日軍香港海軍根據地防空與艦隊",
+        difficulty: 2,
+        diffText: "★★☆☆☆ 全空軍主力編隊爽關 —— 駕馭 P-51 野馬與 B-25 轟炸機橫掃維港，擊沉全部 5 艘日軍艦艇！",
+        theme: "pacific",
+        kind: "hunt",
+        cols: 11, rows: 8,
+        terrain: [
+          "m.a..a..a.m",
+          ".p..ppp..p.",
+          "~~~~~~~~~~~",
+          "~~r~~~~~r~~",
+          "~~~~~~~~~~~",
+          "b..b.b.b..b",
+          ".m.f.H.f.m.",
+          "m..m...m..m",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: true,
+        pieces: {
+          player: [
+            P("hq", 6, 5), P("fighter", 5, 2), P("fighter", 5, 5), P("fighter", 5, 8),
+            P("bomber", 5, 3), P("bomber", 5, 4), P("bomber", 5, 7),
+            P("partisan", 5, 1), P("partisan", 5, 9), P("commando", 6, 2),
+          ],
+          ai: [
+            P("hq", 1, 5), P("cruiser", 2, 5), P("destroyer", 2, 2), P("destroyer", 2, 8),
+            P("transport", 3, 4), P("transport", 3, 6),
+            P("fighter", 0, 2), P("fighter", 0, 8), P("artillery", 1, 1), P("artillery", 1, 9),
+          ],
+        },
+        track: [
+          { label: "維港日軍停泊艦艇", side: "ai", types: ["cruiser", "destroyer", "transport"], total: 5, zeroGood: true },
+          { label: "飛虎隊空襲機群", side: "player", types: ["fighter", "bomber"], total: 6 },
+        ],
+        turnLimit: 16,
+        briefing: "1944年10月起，陳納德將軍指揮的美軍第 14 航空隊（飛虎隊）多次越過華南山嶺空襲香港維多利亞港、紅磡船塢與太古船塢！港九獨立大隊更冒死將跳傘獲救的克爾中尉等盟軍飛行員安全護送歸隊。",
+        objectiveText: "在 16 回合內炸毀並擊沉維港內全部 5 艘日軍重巡、驅逐艦與運輸船；或摧毀敵方海軍基地。",
+        loseText: "前進聯絡指揮點遭攻破，或超過 16 回合。",
+        terrainNote: "11×8 空海立體維港戰場！我方坐擁 3 架 P-51 戰機＋3 架轟炸機，享受空海壓倒性制空權轟炸快感。",
+        forcesText: {
+          player: "P-51 戰機×3 · B-25 轟炸機×3 · 游擊隊×2 · 突擊隊×1 · 聯絡部",
+          ai: "重巡×1 · 驅逐艦×2 · 運輸船×2 · 戰機×2 · 防空炮×2 · 海軍基地",
+        },
+        aiEval: ht.aiEval, endCheck: ht.endCheck,
+        history: "美軍第 14 航空隊的轟炸嚴重癱瘓了日軍在南中國海的修復與補給能力，重創了日軍在香港的軍事運輸體系。",
+        resultText: {
+          win: "維港船塢騰起沖天火光！飛虎隊圓滿完成對香港日軍艦隊的重創打擊！",
+          lose: "敵軍防空網仍存……善用 P-51 先掃蕩敵機，再以轟炸機直線重創停泊港內的船隻！",
+        },
+      };
+    })(),
+
+    /* 140. 1945 Liberation of Hong Kong Fleet Minesweeping (Aug 30, 1945) */
+    hk_liberation_1945: (function() {
+      const ds = makeDestroy(18, "超過 18 回合仍未能清除南丫海峽威脅、重光香港！");
+      return {
+        id: "hk_liberation_1945",
+        name: "香港重光 · 1945 夏慤艦隊掃雷決戰",
+        nameEn: "1945 LIBERATION OF HONG KONG · Harcourt's Fleet",
+        year: 1945,
+        location: "香港 · 南丫海峽與維多利亞港 (Lamma Channel, 1945)",
+        flagP: "🇭🇰", flagA: "🇯🇵",
+        playerSide: "英國太平洋艦隊（夏慤少將）",
+        aiSide: "日軍「震洋」特攻快艇與殘餘艦隊",
+        difficulty: 3,
+        diffText: "★★★☆☆ 12×8 艦隊重光終章 —— 駕馭航母、巡洋艦、驅逐艦與艦載機突破水雷陣與震洋特攻，迎接香港重光！",
+        theme: "pacific",
+        kind: "destroy",
+        cols: 12, rows: 8,
+        terrain: [
+          "c.p..pp..p.c",
+          "~~~~~~~~~~~~",
+          "~~r~~xx~~r~~",
+          "~~~~~~~~~~~~",
+          "~x~~r~~r~~x~",
+          "~~~~~~~~~~~~",
+          "~~~~~~~~~~~~",
+          "m~~~~~~~~~~m",
+        ],
+        playerDir: -1, aiDir: 1,
+        promotion: false,
+        pieces: {
+          player: [
+            P("flagship", 6, 5), P("carrier", 6, 6), P("cruiser", 6, 4),
+            P("destroyer", 6, 2), P("destroyer", 6, 9),
+            P("fighter", 5, 3), P("fighter", 5, 8), P("mtb", 5, 1), P("mtb", 5, 10),
+          ],
+          ai: [
+            P("flagship", 1, 5), P("destroyer", 1, 6), P("sub", 3, 4),
+            P("mtb", 2, 1), P("mtb", 2, 3), P("mtb", 2, 8), P("mtb", 2, 10),
+            P("kamikaze", 1, 2), P("kamikaze", 1, 9),
+          ],
+        },
+        track: [
+          { label: "日軍特攻艇與殘餘艦隊", side: "ai", types: ["mtb", "kamikaze", "sub", "destroyer"], total: 8, zeroGood: true },
+          { label: "英國太平洋艦隊主力", side: "player", types: ["flagship", "carrier", "cruiser", "destroyer"], total: 5 },
+        ],
+        turnLimit: 18,
+        briefing: "1945年8月30日，英國海軍少將夏慤（Cecil Harcourt）率領「不屈號」航母與太平洋艦隊駛入南丫海峽與維多利亞港接收香港！入港途中仍須慎防未清除水雷與日軍南丫島「震洋」自殺快艇的最後反撲——這一天，長達三年零八個月的黑暗終於迎來黎明。",
+        objectiveText: "在 18 回合內肅清封鎖並擊沉敵方殘餘旗艦，正式重光香港！",
+        loseText: "艦隊旗艦遭特攻擊沉，或超過 18 回合。",
+        terrainNote: "全香港戰區最大 12×8 海域終章！海域遍佈水雷(x)與暗礁(r)，善用艦載機提前獵殺震洋特攻艇(mtb)與神風機。",
+        forcesText: {
+          player: "夏慤旗艦 · 不屈號航母 · 重巡×1 · 驅逐艦×2 · 艦載戰機×2 · 快艇×2",
+          ai: "殘餘旗艦 · 驅逐艦×1 · 潛艇×1 · 震洋快艇×4 · 特攻機×2",
+        },
+        aiEval: ds.aiEval, endCheck: ds.endCheck,
+        history: "1945年9月16日，日本駐港陸海軍在港督府簽署投降書，夏慤代表中英兩國受降，香港正式重光。每年和平紀念日市民仍齊聚和平紀念碑緬懷所有逝者。",
+        resultText: {
+          win: "「日落時分，旭日初昇，我們銘記他們。」夏慤艦隊凱旋駛入維多利亞港，香港正式重光！",
+          lose: "南丫海峽仍有暗雷與特攻艇威脅……務必先以戰機清理特攻威脅再護送主力艦前進！",
+        },
+      };
+    })(),
   };
 
   Object.assign(BATTLES, NEW_BATTLES);
@@ -1001,6 +1675,16 @@
     hk_lyemun:     { lon: 114.24, lat: 22.29, lx: 12, ly: 2, anchor: "start" },
     hk_aberdeen:   { lon: 114.15, lat: 22.24, lx: 12, ly: 6, anchor: "start" },
     hk_east_river: { lon: 114.27, lat: 22.38, lx: 12, ly: -6, anchor: "start" },
+    hk_cicala:     { lon: 114.11, lat: 22.35, lx: -12, ly: -4, anchor: "end" },
+    hk_kaitak:     { lon: 114.20, lat: 22.33, lx: 12, ly: -2, anchor: "start" },
+    hk_taipo:      { lon: 114.18, lat: 22.43, lx: 12, ly: -8, anchor: "start" },
+    hk_mountbutler:{ lon: 114.20, lat: 22.27, lx: 12, ly: 4, anchor: "start" },
+    hk_repulsebay: { lon: 114.20, lat: 22.23, lx: 12, ly: 8, anchor: "start" },
+    hk_leightonhill:{ lon: 114.18, lat: 22.27, lx: -12, ly: 4, anchor: "end" },
+    hk_bennetshill:{ lon: 114.16, lat: 22.25, lx: -12, ly: 6, anchor: "end" },
+    hk_lantau:     { lon: 113.99, lat: 22.26, lx: -12, ly: 4, anchor: "end" },
+    hk_kaitak_1944:{ lon: 114.21, lat: 22.31, lx: 12, ly: 2, anchor: "start" },
+    hk_liberation_1945:{ lon: 114.12, lat: 22.19, lx: -12, ly: 10, anchor: "end" },
   };
   const NEW_SHORT = {
     castle_itter: "奧地利·伊特爾堡",
@@ -1013,6 +1697,16 @@
     hk_lyemun: "香港·鯉魚門",
     hk_aberdeen: "香港·香港仔突圍",
     hk_east_river: "香港·東江大營救",
+    hk_cicala: "香港·蟬號藍巴勒",
+    hk_kaitak: "香港·啟德空襲",
+    hk_taipo: "香港·大埔道伏擊",
+    hk_mountbutler: "香港·畢拿山反攻",
+    hk_repulsebay: "香港·淺水灣傾城",
+    hk_leightonhill: "香港·禮頓山巷戰",
+    hk_bennetshill: "香港·班納山水塘",
+    hk_lantau: "香港·大嶼山夜襲",
+    hk_kaitak_1944: "香港·1944飛虎空襲",
+    hk_liberation_1945: "香港·1945重光掃雷",
   };
   const NEW_PLACE = {
     castle_itter: "奧地利",
@@ -1025,6 +1719,16 @@
     hk_lyemun: "香港",
     hk_aberdeen: "香港",
     hk_east_river: "香港",
+    hk_cicala: "香港",
+    hk_kaitak: "香港",
+    hk_taipo: "香港",
+    hk_mountbutler: "香港",
+    hk_repulsebay: "香港",
+    hk_leightonhill: "香港",
+    hk_bennetshill: "香港",
+    hk_lantau: "香港大嶼山",
+    hk_kaitak_1944: "香港維港",
+    hk_liberation_1945: "香港南丫海峽",
   };
   const NEW_THEATERS = {
     castle_itter: "europe",
@@ -1037,6 +1741,16 @@
     hk_lyemun: "hk",
     hk_aberdeen: "hk",
     hk_east_river: "hk",
+    hk_cicala: "hk",
+    hk_kaitak: "hk",
+    hk_taipo: "hk",
+    hk_mountbutler: "hk",
+    hk_repulsebay: "hk",
+    hk_leightonhill: "hk",
+    hk_bennetshill: "hk",
+    hk_lantau: "hk",
+    hk_kaitak_1944: "hk",
+    hk_liberation_1945: "hk",
   };
 
   if (typeof MAP_POS !== "undefined") Object.assign(MAP_POS, NEW_POS);
@@ -1050,7 +1764,12 @@
     MAJOR_PINS.add("ghost_army");
   }
   if (typeof BATTLE_ORDER !== "undefined") {
-    for (const id of ["dambusters", "ortona", "tali_ihantala", "ghost_army", "tengo", "castle_itter", "hk_shingmun", "hk_lyemun", "hk_aberdeen", "hk_east_river"]) {
+    for (const id of [
+      "dambusters", "ortona", "tali_ihantala", "ghost_army", "tengo", "castle_itter",
+      "hk_shingmun", "hk_lyemun", "hk_aberdeen", "hk_east_river",
+      "hk_kaitak", "hk_taipo", "hk_cicala", "hk_mountbutler", "hk_repulsebay",
+      "hk_leightonhill", "hk_bennetshill", "hk_lantau", "hk_kaitak_1944", "hk_liberation_1945"
+    ]) {
       if (!BATTLE_ORDER.includes(id)) BATTLE_ORDER.push(id);
     }
   }
@@ -1066,8 +1785,104 @@
       hk_lyemun:     { p: ["rose", "wallis"], a: ["sano", "sakai"] },
       hk_aberdeen:   { p: ["chanchak", "maltby"], a: ["sakai", "sano"] },
       hk_east_river: { p: ["chanchak", "osborn"], a: ["sakai", "isogai"] },
+      hk_cicala:     { p: ["rose", "chanchak"], a: ["sakai", "sano"] },
+      hk_kaitak:     { p: ["dowding", "maltby"], a: ["sakai", "sano"] },
+      hk_taipo:      { p: ["jones", "maltby"], a: ["sakai", "sano"] },
+      hk_mountbutler:{ p: ["osborn", "lawson"], a: ["sano", "sakai"] },
+      hk_repulsebay: { p: ["maltby", "wallis"], a: ["sano", "sakai"] },
+      hk_leightonhill:{ p: ["wallis", "jones"], a: ["sakai", "sano"] },
+      hk_bennetshill:{ p: ["maltby", "rose"], a: ["sano", "sakai"] },
+      hk_lantau:     { p: ["chanchak", "osborn"], a: ["isogai", "sakai"] },
+      hk_kaitak_1944:{ p: ["chennault", "chanchak"], a: ["isogai", "sakai"] },
+      hk_liberation_1945:{ p: ["chanchak", "cunningham"], a: ["isogai", "sakai"] },
     });
   }
+
+  /* ========================================================================
+   * 3B. Literary & Poetic Epigraphs (Wartime Poems & Literature in Briefings)
+   * ======================================================================== */
+  window.BATTLE_QUOTES = {
+    hk_repulsebay: {
+      zh: "香港的陷落成全了她。但是在這不可理喻的世界裡，誰知道甚麼是因，甚麼是果？誰知道呢？也許就因為要成全她，一個大都市傾覆了。",
+      en: "Hong Kong's fall had brought her fulfillment. Yet in this unreasonable world, who can tell cause from effect?",
+      by: "張愛玲《傾城之戀》（1943 · 淺水灣酒店）",
+    },
+    hk_cicala: {
+      zh: "雖然我們如今已不如往昔強健，無法撼動天地，但我們仍是我們——一顆顆堅毅的心靈，奮力追求、探尋、絕不屈服。",
+      en: "To strive, to seek, to find, and not to yield.",
+      by: "丁尼生〈尤利西斯〉(Alfred, Lord Tennyson, Ulysses)",
+    },
+    hk_kaitak: {
+      zh: "我已掙脫大地的沉重束縛，駕著銀翼在歡笑的雲霄起舞……伸手便能觸碰上帝的容顏。",
+      en: "Oh! I have slipped the surly bonds of Earth / And danced the skies on laughter-silvered wings.",
+      by: "約翰·馬吉〈高飛〉(John Gillespie Magee Jr., High Flight, 1941)",
+    },
+    hk_taipo: {
+      zh: "辛苦遭逢起一經，干戈寥落四周星。……人生自古誰無死，留取丹心照汗青。",
+      en: "What man since time began has escaped death? Let a loyal heart shine forever in the pages of history.",
+      by: "文天祥〈過零丁洋〉",
+    },
+    hk_mountbutler: {
+      zh: "我們把火炬交到你垂落的手中，請高高舉起；若你背棄了我們這些長眠者，我們便無法安息。",
+      en: "To you from failing hands we throw / The torch; be yours to hold it high.",
+      by: "約翰·麥克雷〈在法蘭德斯戰場〉(John McCrae, In Flanders Fields)",
+    },
+    hk_leightonhill: {
+      zh: "如果我死在這裡，朋友啊，不要悲傷，我會永遠地生存，在你們的心上。",
+      en: "If I die here, my friend, do not grieve; I will live forever in your heart.",
+      by: "戴望舒〈獄中題壁〉（1942 · 寫於香港域多利監獄）",
+    },
+    hk_bennetshill: {
+      zh: "若我陣亡，只需這樣想著：在這片異國的土地上，有一個角落永遠屬於我們所守護的家園。",
+      en: "If I should die, think only this of me: / That there's some corner of a foreign field / That is for ever England.",
+      by: "魯伯特·布魯克〈戰士〉(Rupert Brooke, The Soldier)",
+    },
+    hk_lantau: {
+      zh: "新的年歲帶給我們新的希望。祝福！我們的土地，血染的土地，焦土上會有新的萌芽。",
+      en: "The new year brings us new hope. Blessed be our land—upon scorched earth, new shoots shall rise.",
+      by: "戴望舒〈元日祝福〉（1942 · 寫於日據香港）",
+    },
+    hk_kaitak_1944: {
+      zh: "劍外忽傳收薊北，初聞涕淚滿衣裳。……白日放歌須縱酒，青春作伴好還鄉。",
+      en: "News suddenly comes of our northern lands reclaimed; my tears wet my robe before I sing aloud toward home.",
+      by: "杜甫〈聞官軍收河南河北〉",
+    },
+    hk_liberation_1945: {
+      zh: "他們永遠不會老去，不像我們留存於世的人漸漸衰老。歲月無法令他們疲憊……每當日落與清晨，我們必將銘記他們。",
+      en: "They shall grow not old, as we that are left grow old... At the going down of the sun and in the morning / We will remember them.",
+      by: "勞倫斯·比尼恩〈致陣亡者〉(Laurence Binyon, For the Fallen · 和平紀念日誦詩)",
+    },
+    hk_stanley: {
+      zh: "我們將在海灘作戰，在登陸場作戰，在田野與街道作戰，在山丘作戰——我們絕不投降。",
+      en: "We shall fight on the beaches, we shall fight in the fields and in the streets, we shall fight in the hills; we shall never surrender.",
+      by: "溫斯頓·邱吉爾（1940 下議院演說）",
+    },
+    hk_wongnaichung: {
+      zh: "誠既勇兮又以武，終剛強兮不可凌。身既死兮神以靈，魂魄毅兮為鬼雄。",
+      en: "Though their bodies fall, their spirit stands immortal—heroes among ghosts.",
+      by: "屈原〈國殤〉",
+    },
+    dunkirk: {
+      zh: "奇蹟並非從天而降，而是無數無名小船劃過英吉利海峽暗夜浪花所拼出的信念。",
+      en: "We shall go on to the end... until, in God's good time, the New World steps forth to the rescue and the liberation of the old.",
+      by: "溫斯頓·邱吉爾（1940 敦克爾克演說）",
+    },
+    bob: {
+      zh: "人類戰爭史上，從未有這麼多人欠這麼少人如此之多。",
+      en: "Never in the field of human conflict was so much owed by so many to so few.",
+      by: "溫斯頓·邱吉爾（1940 不列顛空戰）",
+    },
+    stalingrad: {
+      zh: "伏爾加河對岸已沒有我們的土地。每一座焦黑的斷垣，都是保衛家園的最後堡壘。",
+      en: "There is no land for us beyond the Volga.",
+      by: "瓦西里·崔可夫（史達林格勒第62集團軍）",
+    },
+    shanghai: {
+      zh: "但使龍城飛將在，不教胡馬度陰山。",
+      en: "While the steadfast guardians stand upon the ramparts, no invader may pass unchallenged.",
+      by: "王昌齡〈出塞〉",
+    },
+  };
 
   /* ========================================================================
    * 4. Gameplay 2.0: 12 Historical Pre-Battle Tactical Dilemmas (ZH / EN)
