@@ -1531,6 +1531,8 @@ function renderPieces() {
         if (attacked(st, "player", r, c)) cellEl(r, c).classList.add("enemy-threat");
   }
 
+  const pFac = (typeof detectFactionKey === "function") ? detectFactionKey(st.battle.flagP, st.bid, "player") : null;
+  const aFac = (typeof detectFactionKey === "function") ? detectFactionKey(st.battle.flagA, st.bid, "ai") : null;
   for (let r = 0; r < st.rows; r++) {
     for (let c = 0; c < st.cols; c++) {
       const p = st.board[r][c];
@@ -1540,7 +1542,10 @@ function renderPieces() {
       const div = document.createElement("div");
       div.className = `piece ${p.side} domain-${def.domain}`;
       if (p.side === "player" && st.turn === "player" && !busy && !st.over) div.classList.add("movable");
-      div.innerHTML = pieceIcon(p.type);
+      const uFac = p.side === "player" ? pFac : aFac;
+      div.innerHTML = pieceIcon(p.type, "", uFac);
+      const glyph = (typeof PIECE_GLYPH !== "undefined" && PIECE_GLYPH[p.type]) ? PIECE_GLYPH[p.type] : "";
+      if (glyph) div.insertAdjacentHTML("beforeend", `<span class="unit-glyph">${glyph}</span>`);
 
       if (window.heroSystemEnabled && p.hero && WW2_HEROES[p.hero]) {
         const h = WW2_HEROES[p.hero];
@@ -1710,6 +1715,7 @@ function doPlayerMove(mv) {
 
 function showPromoteChoice(mv) {
   busy = true; renderTurn();
+  const pFac = (typeof detectFactionKey === "function") ? detectFactionKey(st.battle.flagP, st.bid, "player") : null;
   const ov = document.createElement("div");
   ov.className = "promote-overlay";
   ov.innerHTML = `<div class="promote-box">
@@ -1717,7 +1723,7 @@ function showPromoteChoice(mv) {
     <div class="promote-sub">步兵抵達敵方底線，選擇整編後的精銳兵種</div>
     <div class="promote-opts">${mv.promote.map(t => `
       <button class="promote-opt" data-t="${t}">
-        <span class="po-icon">${pieceIcon(t)}</span>
+        <span class="po-icon">${pieceIcon(t, "", pFac)}</span>
         <b>${PIECE_DEFS[t].name}</b>
         <small>${PIECE_DEFS[t].chess}</small>
       </button>`).join("")}</div>
@@ -2465,7 +2471,9 @@ function renderTurn() {
 }
 
 function renderBanners() {
-  const lost = side => st.captured[side].map(t => pieceIcon(t)).join("");
+  const pFac = (typeof detectFactionKey === "function") ? detectFactionKey(st.battle.flagP, st.bid, "player") : null;
+  const aFac = (typeof detectFactionKey === "function") ? detectFactionKey(st.battle.flagA, st.bid, "ai") : null;
+  const lost = side => st.captured[side].map(t => pieceIcon(t, "", side === "player" ? pFac : aFac)).join("");
   $("ai-banner").innerHTML = `<span>${st.battle.flagA} <b>${st.battle.aiSide}</b>（${AI_LEVELS[st.aiDiff].name}）</span><span class="lost">${lost("ai")}</span>`;
   $("player-banner").innerHTML = `<span>${st.battle.flagP} <b>${st.battle.playerSide}</b>（我方）</span><span class="lost">${lost("player")}</span>`;
 }
@@ -2502,16 +2510,19 @@ function zoneChips(zones, label) {
 }
 
 function renderForces() {
+  const pFac = (typeof detectFactionKey === "function") ? detectFactionKey(st.battle.flagP, st.bid, "player") : null;
+  const aFac = (typeof detectFactionKey === "function") ? detectFactionKey(st.battle.flagA, st.bid, "ai") : null;
   const mk = (side, name, flag) => {
     const counts = {}, lost = {};
     for (const p of st.battle.pieces[side]) counts[p.type] = (counts[p.type] || 0) + 1;
     for (const t of st.captured[side]) lost[t] = (lost[t] || 0) + 1;
+    const fac = side === "player" ? pFac : aFac;
     let icons = "";
     for (const [t, n] of Object.entries(counts)) {
       for (let i = 0; i < n; i++) {
         const dead = (lost[t] || 0) > 0;
         if (dead) lost[t]--;
-        icons += `<span class="${dead ? "dead" : ""}" title="${PIECE_DEFS[t].name}">${pieceIcon(t)}</span>`;
+        icons += `<span class="${dead ? "dead" : ""}" title="${PIECE_DEFS[t].name}">${pieceIcon(t, "", fac)}</span>`;
       }
     }
     return `<div class="fl-side"><div class="fl-name">${flag} ${name}</div><div class="fl-units">${icons}</div></div>`;

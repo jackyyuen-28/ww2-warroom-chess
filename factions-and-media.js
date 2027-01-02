@@ -118,7 +118,9 @@ const HERO_PORTRAITS = {
 ;
 
 const UNIT_PHOTOS = {
-    "commando":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/The_Commando_Memorial_%287%29.jpg/330px-The_Commando_Memorial_%287%29.jpg",
+    "infantry":  "https://commons.wikimedia.org/wiki/Special:FilePath/Omaha_Beach_wounded_soldiers,_1944-06-06_SC_189910-S.jpg?width=250",
+    "partisan":  "https://commons.wikimedia.org/wiki/Special:FilePath/Partisans_on_Sutjeska_1943.jpg?width=250",
+    "commando":  "https://commons.wikimedia.org/wiki/Special:FilePath/Royal_Marine_Commandos_attached_to_3rd_Division_for_the_assault_on_Sword_Beach_move_through_Colleville-sur-Orne_on_their_way_to_relieve_forces_at_Pegasus_Bridge,_Normandy,_6_June_1944._B5067.jpg?width=250",
     "fighter":  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Spitfire_-_Season_Premiere_Airshow_2018_%28cropped%29.jpg/330px-Spitfire_-_Season_Premiere_Airshow_2018_%28cropped%29.jpg",
     "bomber":  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/B17_-_Chino_Airshow_2014_%28framed%29.jpg/330px-B17_-_Chino_Airshow_2014_%28framed%29.jpg",
     "tank":  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/M4_Sherman_tank_-_Flickr_-_Joost_J._Bakker_IJmuiden.jpg/330px-M4_Sherman_tank_-_Flickr_-_Joost_J._Bakker_IJmuiden.jpg",
@@ -128,10 +130,10 @@ const UNIT_PHOTOS = {
     "carrier":  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/USS_Philippine_Sea_%28CVA-47%29_underway_at_sea_on_9_July_1955_%2880-G-K-18429%29.jpg/330px-USS_Philippine_Sea_%28CVA-47%29_underway_at_sea_on_9_July_1955_%2880-G-K-18429%29.jpg",
     "flagship":  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/King_George_V_class_battleship_1945.jpg/330px-King_George_V_class_battleship_1945.jpg",
     "transport":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Jeremiah_O.Brien_2022-c.jpg/330px-Jeremiah_O.Brien_2022-c.jpg",
-    "hq":  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/SHAEF_Shoulder_Patch.svg/330px-SHAEF_Shoulder_Patch.svg.png",
+    "hq":  "https://commons.wikimedia.org/wiki/Special:FilePath/Normandy_bunker_command_post.JPG?width=250",
     "artillery":  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/25_Pounder_Gun.JPG/330px-25_Pounder_Gun.JPG",
     "td":  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Aberdean_proving_grounds_036.JPG/330px-Aberdean_proving_grounds_036.JPG",
-    "engineer":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Royal_Engineers_Preparing_Site_for_Bridge_Buidling_in_Afghanistan_MOD_45153761.jpg/330px-Royal_Engineers_Preparing_Site_for_Bridge_Buidling_in_Afghanistan_MOD_45153761.jpg",
+    "engineer":  "https://commons.wikimedia.org/wiki/Special:FilePath/Double_Treadway_M1_Pontoon_Bridges_built_by_1139th_at_B%C3%BCren,_Germany,_December_11,_1944.jpg?width=250",
     "kamikaze":  "https://upload.wikimedia.org/wikipedia/commons/6/63/Kamikaze_WW2_USN.gif",
     "cruiser":  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/USS_Bremerton_%28CA-130%29_off_San_Francisco_in_1955.JPG/330px-USS_Bremerton_%28CA-130%29_off_San_Francisco_in_1955.JPG",
     "mortar":  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/M2-Mortar.jpg/330px-M2-Mortar.jpg",

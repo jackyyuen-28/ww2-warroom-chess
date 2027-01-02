@@ -253,6 +253,20 @@ const PIECE_DEFS = {
 
 const DOMAIN_NAME = { land: "陸", water: "海", air: "空" };
 
-function pieceIcon(type, cls) {
-  return `<svg viewBox="0 0 48 48" class="picon ${cls || ""}">${ICON_SVG[type] || ICON_SVG.infantry}</svg>`;
+const PIECE_GLYPH = {
+  infantry: "步", commando: "突", fighter: "戰", bomber: "轟", tank: "坦",
+  sub: "潛", destroyer: "驅", battleship: "艦", carrier: "母", flagship: "旗",
+  transport: "運", hq: "司", artillery: "炮", td: "殲", engineer: "工",
+  kamikaze: "特", cruiser: "巡", partisan: "游", mortar: "迫", mtb: "艇",
+  katyusha: "火", armoredtrain: "列"
+};
+
+function pieceIcon(type, cls, factionKey) {
+  const safe = PIECE_DEFS[type] ? type : "infantry";
+  const label = (PIECE_DEFS[safe] && PIECE_DEFS[safe].name) || safe;
+  const url = (typeof getUnitPhotoUrl === "function") ? getUnitPhotoUrl(safe, factionKey) : "";
+  if (url) {
+    return `<img class="picon picon-photo ${cls || ""}" src="${url}" alt="${label}" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false" />`;
+  }
+  return `<svg viewBox="0 0 48 48" class="picon ${cls || ""}">${ICON_SVG[safe] || ICON_SVG.infantry}</svg>`;
 }
